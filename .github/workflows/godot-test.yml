@@ -1,0 +1,27 @@
+name: Sugar Spark Godot Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8
+        run: |
+          wget https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip Godot_v4.8-stable_linux.x86_64.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+
+      - name: Import project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Test project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 5
