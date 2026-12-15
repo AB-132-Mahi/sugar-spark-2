@@ -6,6 +6,14 @@ const COLORS := [
     Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
     Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
 ]
+const SUGAR_TEXTURES := [
+    preload("res://game/assets/sugar_azure.svg"),
+    preload("res://game/assets/sugar_rose.svg"),
+    preload("res://game/assets/sugar_amber.svg"),
+    preload("res://game/assets/sugar_violet.svg"),
+    preload("res://game/assets/sugar_mint.svg"),
+    preload("res://game/assets/sugar_coral.svg")
+]
 const SAVE_PATH := "user://sugar_spark_progress.cfg"
 
 var board: Array = []
@@ -305,6 +313,7 @@ func _refresh_board() -> void:
             cell.scale = Vector2.ONE
             cell.pivot_offset = cell.size / 2.0
             if piece == -2:
+                cell.icon = null
                 cell.text = "🪨"
                 cell.disabled = true
                 cell.modulate = Color.WHITE
@@ -312,8 +321,12 @@ func _refresh_board() -> void:
                 cell.add_theme_stylebox_override("normal", _cell_style())
                 continue
             cell.disabled = false
-            cell.text = TYPES[piece]
+            cell.text = ""
+            cell.icon = SUGAR_TEXTURES[piece]
+            cell.icon_max_width = 38
+            cell.expand_icon = true
             if specials.has(Vector2i(x, y)):
+                cell.icon = null
                 var special_name: String = specials[Vector2i(x, y)]
                 if special_name == "rainbow":
                     cell.text = "🌈"
