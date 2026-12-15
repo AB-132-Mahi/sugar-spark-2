@@ -221,9 +221,10 @@ func _start_level() -> void:
 func _start_selected_level(value: int) -> void:
     level = clampi(value, 1, unlocked_level)
     score = 0
-    moves = maxi(18, 30 - int(level / 60))
+    # Keep late-game goals demanding but achievable on the 10×10 board.
+    moves = maxi(20, 30 - int(level / 100))
     collected = 0
-    target = 30 + int(level * 1.5)
+    target = 30 + int(level * 0.5)
     if level % 5 == 0:
         var boss_index := int(level / 5 - 1) % 3
         if boss_index == 1:
