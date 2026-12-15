@@ -191,6 +191,15 @@ func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
     idle_tween.tween_property(character, "scale", Vector2.ONE * (1.0 + strength), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     idle_tween.tween_property(character, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+func _apply_sparky_cosmetics(art: TextureRect, accessory_badge: Label) -> void:
+    # Keep Sparky recognizable while making the equipped outfit and accessory visible.
+    art.modulate = Color.WHITE.lerp(OUTFIT_COLORS[equipped_outfit], 0.24)
+    var accessory_icons := ["⭐", "👑", "🌙", "🥽", "🦸", "☄️", "☁️", "🪽", "🌈", "✨", "🎩", "👑", "⚡", "💎", "🌺", "🌌", "🏅", "🪄", "🔥", "💫"]
+    accessory_badge.text = accessory_icons[equipped_accessory]
+    accessory_badge.add_theme_font_size_override("font_size", 28)
+    accessory_badge.add_theme_color_override("font_color", Color("#FFE16A"))
+    accessory_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
 func _make_layout() -> VBoxContainer:
     _make_background()
     var margin := MarginContainer.new()
@@ -236,6 +245,9 @@ func _show_home() -> void:
     sparky_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     sparky_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     layout.add_child(sparky_art)
+    var home_accessory_badge := _make_label("", 28, Color("#FFE16A"))
+    _apply_sparky_cosmetics(sparky_art, home_accessory_badge)
+    layout.add_child(home_accessory_badge)
     _animate_sparky_idle(sparky_art, 0.02)
     layout.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A")))
     layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
@@ -318,7 +330,10 @@ func _show_rewards() -> void:
     preview_art.custom_minimum_size = Vector2(64, 96)
     preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     preview_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    var preview_badge := _make_label("", 24, Color("#FFE16A"))
+    _apply_sparky_cosmetics(preview_art, preview_badge)
     preview_row.add_child(preview_art)
+    preview_row.add_child(preview_badge)
     var preview_text := _make_label("✨ SPARKY STYLE PREVIEW ✨\n%s\n%s" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A"))
     preview_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preview_row.add_child(preview_text)
@@ -468,7 +483,10 @@ func _show_game(rebuild_board: bool = true) -> void:
     sparky_portrait.custom_minimum_size = Vector2(86, 129)
     sparky_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     sparky_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    var gameplay_accessory_badge := _make_label("", 24, Color("#FFE16A"))
+    _apply_sparky_cosmetics(sparky_portrait, gameplay_accessory_badge)
     sparky_row.add_child(sparky_portrait)
+    sparky_row.add_child(gameplay_accessory_badge)
     _animate_sparky_idle(sparky_portrait, 0.025)
     message_label = _make_label("Sparky • %s • %s: Let's make some magic, Champion!" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 16, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
