@@ -18,6 +18,7 @@ const SUGAR_TEXTURES := [
 const SAVE_PATH := "user://sugar_spark_progress.cfg"
 const SFX_SWAP := preload("res://game/assets/audio/tile-swap.ogg")
 const SFX_MATCH := preload("res://game/assets/audio/tile-match.ogg")
+const SPARKY_TEXTURE := preload("res://game/assets/sparky.webp")
 const OUTFIT_NAMES := ["Classic Star", "Azure Hero", "Rose Radiance", "Amber Adventurer", "Violet Voyager", "Mint Guardian", "Coral Comet", "Crystal Knight", "Golden Champion", "Starlight Suit", "Festival Spark", "Legendary Glow"]
 const ACCESSORY_NAMES := ["Star Badge", "Spark Crown", "Moon Clip", "Crystal Goggles", "Hero Cape", "Comet Scarf", "Cloud Headband", "Golden Wings", "Rainbow Pin", "Starlight Halo", "Explorer Hat", "Royal Crown", "Lightning Brooch", "Gem Pendant", "Festival Garland", "Aurora Mask", "Champion Medal", "Sugar Wand", "Phoenix Feather", "Magic Circlet"]
 const OUTFIT_COLORS := [Color("#3B82F6"), Color("#38BDF8"), Color("#F472B6"), Color("#F59E0B"), Color("#8B5CF6"), Color("#34D399"), Color("#FB7185"), Color("#64748B"), Color("#EAB308"), Color("#A78BFA"), Color("#14B8A6"), Color("#FDE68A")]
@@ -185,6 +186,13 @@ func _show_home() -> void:
     layout.add_child(spacer)
     layout.add_child(_make_label("✨ SUGAR SPARK 2.0 ✨", 34, Color("#FFD86B")))
     layout.add_child(_make_label("A MAGICAL SUGAR ADVENTURE", 16, Color("#D9C8FF")))
+    var sparky_art := TextureRect.new()
+    sparky_art.texture = SPARKY_TEXTURE
+    sparky_art.custom_minimum_size = Vector2(190, 285)
+    sparky_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    sparky_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    sparky_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    layout.add_child(sparky_art)
     layout.add_child(_make_label("⭐ SPARKY ⭐\nHey Champion! Ready to make some magic?", 23, Color("#FFE16A")))
     layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
     layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
@@ -258,8 +266,17 @@ func _show_rewards() -> void:
     preview_style.bg_color = OUTFIT_COLORS[equipped_outfit].darkened(0.55)
     preview_style.set_corner_radius_all(14)
     preview.add_theme_stylebox_override("panel", preview_style)
+    var preview_row := HBoxContainer.new()
+    var preview_art := TextureRect.new()
+    preview_art.texture = SPARKY_TEXTURE
+    preview_art.custom_minimum_size = Vector2(64, 96)
+    preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    preview_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    preview_row.add_child(preview_art)
     var preview_text := _make_label("✨ SPARKY STYLE PREVIEW ✨\n%s\n%s" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A"))
-    preview.add_child(preview_text)
+    preview_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    preview_row.add_child(preview_text)
+    preview.add_child(preview_row)
     layout.add_child(preview)
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -385,8 +402,17 @@ func _show_game(rebuild_board: bool = true) -> void:
         _create_board()
     else:
         _create_board_cells()
+    var sparky_row := HBoxContainer.new()
+    var sparky_portrait := TextureRect.new()
+    sparky_portrait.texture = SPARKY_TEXTURE
+    sparky_portrait.custom_minimum_size = Vector2(86, 129)
+    sparky_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    sparky_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    sparky_row.add_child(sparky_portrait)
     message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
-    layout.add_child(message_label)
+    message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    sparky_row.add_child(message_label)
+    layout.add_child(sparky_row)
     layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
