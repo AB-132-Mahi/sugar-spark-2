@@ -2,6 +2,7 @@ extends Control
 
 const SIZE := 10
 const TYPES := ["◆", "●", "✦", "♦", "★", "⬟"]
+const TYPE_NAMES := ["AZURE", "ROSE", "AMBER", "VIOLET", "MINT", "CORAL"]
 const COLORS := [
     Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
     Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
@@ -33,6 +34,7 @@ var score := 0
 var moves := 30
 var collected := 0
 var target := 30
+var target_type := -1
 var level := 1
 var unlocked_level := 1
 var coins := 0
@@ -289,7 +291,7 @@ func _show_help() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar; five-piece matches create RAINBOW Sugar; T/L matches create WRAPPED Sugar.\n\n5. Special Sugar clears rows, columns or matching colours. Larger matches create FIRE, LIGHTNING, CRYSTAL BOMB and rare MAGIC STAR Sugar. Swap special pieces to activate them; special-to-special swaps combine their effects. Stone blockers stop falling Sugar.\n\n6. Unlock boosters at levels 20, 50, 100 and 250. Every fifth level has a villain challenge. Earn stars and coins to keep progressing!", 19))
+    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar; five-piece matches create RAINBOW Sugar; T/L matches create WRAPPED Sugar.\n\n5. Special Sugar clears rows, columns or matching colours. Larger matches create FIRE, LIGHTNING, CRYSTAL BOMB and rare MAGIC STAR Sugar. Swap special pieces to activate them; special-to-special swaps combine their effects. Stone blockers stop falling Sugar. Some levels require a specific Sugar colour, shown in the objective at the top.\n\n6. Unlock boosters at levels 20, 50, 100 and 250. Every fifth level has a villain challenge. Earn stars and coins to keep progressing!", 19))
     layout.add_child(_make_button("GOT IT — LET'S PLAY", func(): _return_from_help(was_in_game)))
     layout.add_child(_make_button("⌂ HOME", _show_home, 46))
 
@@ -387,7 +389,12 @@ func _start_selected_level(value: int) -> void:
     # Keep late-game goals demanding but achievable on the 10×10 board.
     moves = maxi(20, 30 - int(level / 100))
     collected = 0
-    target = 30 + int(level * 0.5)
+    target_type = -1
+    if level % 4 == 0:
+        target_type = int(level / 4 - 1) % TYPES.size()
+        target = 18 + int(level * 0.25)
+    else:
+        target = 30 + int(level * 0.5)
     if level % 5 == 0:
         var boss_index := int(level / 5 - 1) % 3
         if boss_index == 1:
@@ -426,7 +433,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     hud.add_child(score_label)
     hud.add_child(moves_label)
     layout.add_child(hud)
-    goal_label = _make_label("COLLECT 0 / %d" % target, 18, Color("#FFE16A"))
+    goal_label = _make_label(_level_objective_text(), 18, Color("#FFE16A"))
     layout.add_child(goal_label)
     board_panel = PanelContainer.new()
     board_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -486,15 +493,28 @@ func _create_board() -> void:
     var blocker_positions: Array[Vector2i] = []
     if level >= 10:
         var boss_obstacles := 0
-        if level % 15 == 5: boss_obstacles = 3
+        if level % 15 == 5:
+            boss_obstacles = 3
         var obstacle_count := mini(2 + int(level / 25) + boss_obstacles, 12)
-        var placement_attempts := 0
-        while blocker_positions.size() < obstacle_count and placement_attempts < 100:
-            placement_attempts += 1
-            var obstacle := Vector2i(randi_range(2, 7), randi_range(3, 7))
-            if not blocker_positions.has(obstacle):
+        if level % 10 == 0:
+            var formations := [
+                [Vector2i(4, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6), Vector2i(4, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(5, 4)],
+                [Vector2i(3, 3), Vector2i(6, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)]
+            ]
+            var formation: Array = formations[int(level / 10) % formations.size()]
+            for obstacle in formation:
+                if blocker_positions.size() >= obstacle_count:
+                    break
                 blocker_positions.append(obstacle)
-                board[obstacle.y][obstacle.x] = -2
+        else:
+            var placement_attempts := 0
+            while blocker_positions.size() < obstacle_count and placement_attempts < 100:
+                placement_attempts += 1
+                var obstacle := Vector2i(randi_range(2, 7), randi_range(3, 7))
+                if not blocker_positions.has(obstacle):
+                    blocker_positions.append(obstacle)
+        for obstacle in blocker_positions:
+            board[obstacle.y][obstacle.x] = -2
     var board_attempts := 0
     while not _board_has_valid_move() and board_attempts < 100:
         board_attempts += 1
@@ -664,7 +684,10 @@ func _level_objective_text() -> String:
     if level % 5 == 0:
         var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
         boss = "  •  BOSS: " + villains[int(level / 5 - 1) % villains.size()]
-    return "COLLECT %d / %d%s" % [collected, target, boss]
+    var objective_name := "ANY SUGAR"
+    if target_type >= 0:
+        objective_name = TYPE_NAMES[target_type] + " SUGAR"
+    return "COLLECT %s  %d / %d%s" % [objective_name, collected, target, boss]
 
 func _find_matches() -> Dictionary:
     var found := {}
@@ -809,13 +832,16 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             board[blocker.y][blocker.x] = -1
             specials.erase(blocker)
         var count := 0
+        var objective_count := 0
         for point in clear_set:
             if board[point.y][point.x] >= 0:
                 count += 1
+                if target_type < 0 or board[point.y][point.x] == target_type:
+                    objective_count += 1
                 board[point.y][point.x] = -1
                 specials.erase(point)
         score += count * 10 * chain
-        collected += count
+        collected += objective_count
         if count > 0 and not clear_set.is_empty():
             var popup_point: Vector2i = clear_set.keys()[0]
             _spawn_score_popup(count * 10 * chain, popup_point)
@@ -940,7 +966,7 @@ func _show_result(won: bool, rating: int) -> void:
     else:
         layout.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
         layout.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
-        layout.add_child(_make_label("Goal: %d     Collected: %d" % [target, collected], 18))
+        layout.add_child(_make_label(_level_objective_text(), 18))
         if failed_attempts >= 10:
             layout.add_child(_make_label("💡 Sparky's tip: Focus on the lower rows to create cascading matches!", 17, Color("#FFE16A")))
         layout.add_child(_make_button("TRY AGAIN", func(): _start_selected_level(level), 58))
@@ -1034,9 +1060,11 @@ func _use_hammer() -> void:
         var forced := {target_cell: true}
         await _resolve_matches(forced)
     else:
+        var removed_type: int = board[target_cell.y][target_cell.x]
         board[target_cell.y][target_cell.x] = -1
         specials.erase(target_cell)
-        collected += 1
+        if target_type < 0 or removed_type == target_type:
+            collected += 1
         score += 30
         for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
             var neighbour: Vector2i = target_cell + direction
