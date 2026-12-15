@@ -49,6 +49,7 @@ var owned_accessories := 1
 var equipped_outfit := 0
 var equipped_accessory := 0
 var music_enabled := true
+var sfx_enabled := true
 var music_player: AudioStreamPlayer
 var game_active := false
 
@@ -95,6 +96,7 @@ func _load_progress() -> void:
         equipped_outfit = int(cfg.get_value("wardrobe", "equipped_outfit", 0))
         equipped_accessory = int(cfg.get_value("wardrobe", "equipped_accessory", 0))
         music_enabled = bool(cfg.get_value("audio", "music_enabled", true))
+        sfx_enabled = bool(cfg.get_value("audio", "sfx_enabled", true))
     owned_outfits = maxi(1, owned_outfits)
     owned_accessories = maxi(1, owned_accessories)
     equipped_outfit = clampi(equipped_outfit, 0, OUTFIT_NAMES.size() - 1)
@@ -123,6 +125,7 @@ func _save_progress() -> void:
     cfg.set_value("wardrobe", "equipped_outfit", equipped_outfit)
     cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
     cfg.set_value("audio", "music_enabled", music_enabled)
+    cfg.set_value("audio", "sfx_enabled", sfx_enabled)
     cfg.save(SAVE_PATH)
 
 func _clear_screen() -> void:
@@ -170,12 +173,21 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     return button
 
 func _play_sfx(stream: AudioStream) -> void:
+    if not sfx_enabled:
+        return
     var player := AudioStreamPlayer.new()
     player.stream = stream
     player.volume_db = -7.0
     add_child(player)
     player.finished.connect(player.queue_free)
     player.play()
+
+func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
+    character.pivot_offset = character.custom_minimum_size / 2.0
+    var idle_tween := character.create_tween()
+    idle_tween.set_loops()
+    idle_tween.tween_property(character, "scale", Vector2.ONE * (1.0 + strength), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    idle_tween.tween_property(character, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _make_layout() -> VBoxContainer:
     _make_background()
@@ -202,6 +214,11 @@ func _toggle_music() -> void:
     _save_progress()
     _show_home()
 
+func _toggle_sfx() -> void:
+    sfx_enabled = not sfx_enabled
+    _save_progress()
+    _show_home()
+
 func _show_home() -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -217,7 +234,8 @@ func _show_home() -> void:
     sparky_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     sparky_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     layout.add_child(sparky_art)
-    layout.add_child(_make_label("⭐ SPARKY ⭐\nHey Champion! Ready to make some magic?", 23, Color("#FFE16A")))
+    _animate_sparky_idle(sparky_art, 0.02)
+    layout.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A")))
     layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
     layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
     layout.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map))
@@ -225,6 +243,7 @@ func _show_home() -> void:
     layout.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward))
     layout.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards))
     layout.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 44))
+    layout.add_child(_make_button("♪  SOUND EFFECTS: %s" % ("ON" if sfx_enabled else "OFF"), _toggle_sfx, 44))
     var footer := _make_label("Match • Discover • Shine", 14, Color("#BDA9E8"))
     layout.add_child(footer)
     var bottom := Control.new()
@@ -434,7 +453,8 @@ func _show_game(rebuild_board: bool = true) -> void:
     sparky_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     sparky_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     sparky_row.add_child(sparky_portrait)
-    message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
+    _animate_sparky_idle(sparky_portrait, 0.025)
+    message_label = _make_label("Sparky • %s • %s: Let's make some magic, Champion!" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 16, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     sparky_row.add_child(message_label)
     layout.add_child(sparky_row)
