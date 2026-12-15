@@ -455,20 +455,22 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                         for xx in range(maxi(0, point.x - 2), mini(SIZE, point.x + 3)):
                             clear_set[Vector2i(xx, yy)] = true
         var create_kind := ""
-        if matches.size() >= 5:
+        var is_cross := false
+        for point in matches:
+            var horizontal := 0
+            var vertical := 0
+            for other in matches:
+                if other.y == point.y: horizontal += 1
+                if other.x == point.x: vertical += 1
+            if horizontal >= 3 and vertical >= 3:
+                is_cross = true
+                break
+        if is_cross:
+            create_kind = "wrapped"
+        elif matches.size() >= 5:
             create_kind = "rainbow"
         elif matches.size() == 4:
             create_kind = "striped"
-        else:
-            for point in matches:
-                var horizontal := 0
-                var vertical := 0
-                for other in matches:
-                    if other.y == point.y: horizontal += 1
-                    if other.x == point.x: vertical += 1
-                if horizontal >= 3 and vertical >= 3:
-                    create_kind = "wrapped"
-                    break
         var keep := last_swap_to
         if create_kind != "" and matches.has(keep):
             clear_set.erase(keep)
