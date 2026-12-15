@@ -86,6 +86,19 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Booster access must match the agreed progression milestones exactly.
+    var booster_checks := [
+        ["shuffle", 19, false], ["shuffle", 20, true],
+        ["hammer", 49, false], ["hammer", 50, true],
+        ["rainbow", 99, false], ["rainbow", 100, true],
+        ["nova", 249, false], ["nova", 250, true]
+    ]
+    for check in booster_checks:
+        if game._is_booster_unlocked(check[0], check[1]) != check[2]:
+            push_error("%s booster unlock boundary is incorrect at level %d." % [check[0], check[1]])
+            quit(1)
+            return
+
     game.unlocked_level = 800
     if game._level_cap() != 2000:
         push_error("Level cap should expand to 2,000 at level 800.")
