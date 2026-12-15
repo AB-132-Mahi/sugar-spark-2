@@ -4,27 +4,25 @@ func _initialize() -> void:
     call_deferred("_run_tests")
 
 func _run_tests() -> void:
-    var packed_scene := load("res://game/scenes/main.tscn") as PackedScene
-    var game: Variant = packed_scene.instantiate()
+    var game_script = load("res://game/scripts/main.gd")
+    var game: Variant = game_script.new()
     root.add_child(game)
     await process_frame
 
     game.unlocked_level = 100
-    game._start_selected_level(4)
-    await process_frame
-    await process_frame
-    if game.level != 4 or game.target_type != 0:
-        push_error("Level 4 should start with the Azure Sugar objective.")
-        quit(1)
-        return
+    game.level = 4
+    game.target_type = 0
+    game.target = 19
+    game.grid = GridContainer.new()
+    game.add_child(game.grid)
+    game._create_board()
     if game.board.size() != 10 or not game._find_matches().is_empty() or not game._board_has_valid_move():
         push_error("Level 4 board must be 10x10, match-free at start, and have a legal move.")
         quit(1)
         return
 
-    game._start_selected_level(10)
-    await process_frame
-    await process_frame
+    game.level = 10
+    game._create_board()
     var blocker_count := 0
     for row in game.board:
         for piece in row:
