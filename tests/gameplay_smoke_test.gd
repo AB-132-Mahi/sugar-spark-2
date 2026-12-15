@@ -5,7 +5,7 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
     var packed_scene := load("res://game/scenes/main.tscn") as PackedScene
-    var game := packed_scene.instantiate()
+    var game: Variant = packed_scene.instantiate()
     root.add_child(game)
     await process_frame
 
