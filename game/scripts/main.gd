@@ -671,10 +671,11 @@ func _use_crystal_nova() -> void:
     _save_progress()
     for y in range(maxi(0, selected.y - 1), mini(SIZE, selected.y + 2)):
         for x in range(maxi(0, selected.x - 1), mini(SIZE, selected.x + 2)):
-            board[y][x] = -1
-            specials.erase(Vector2i(x, y))
-            collected += 1
-            score += 30
+            if board[y][x] >= 0:
+                board[y][x] = -1
+                specials.erase(Vector2i(x, y))
+                collected += 1
+                score += 30
     selected = Vector2i(-1, -1)
     moves -= 1
     _collapse_columns()
