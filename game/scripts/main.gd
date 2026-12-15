@@ -282,6 +282,14 @@ func _refresh_board() -> void:
         for x in range(SIZE):
             var piece: int = board[y][x]
             var cell: Button = cells[y][x]
+            if piece == -2:
+                cell.text = "🪨"
+                cell.disabled = true
+                cell.modulate = Color.WHITE
+                cell.add_theme_color_override("font_color", Color("#B9B9C5"))
+                cell.add_theme_stylebox_override("normal", _cell_style())
+                continue
+            cell.disabled = false
             cell.text = TYPES[piece]
             if specials.has(Vector2i(x, y)):
                 var special_name: String = specials[Vector2i(x, y)]
@@ -316,6 +324,9 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if not game_active or moves <= 0 or collected >= target:
         return
     var current := Vector2i(x, y)
+    if board[y][x] == -2:
+        message_label.text = "Stone blocker! Clear Sugar around it."
+        return
     if selected.x == -1:
         selected = current
         _refresh_board()
@@ -381,7 +392,9 @@ func _find_matches() -> Dictionary:
         var start := 0
         while start < SIZE:
             var finish := start + 1
-            while finish < SIZE and board[y][finish] == board[y][start]:
+            while board[y][start] < 0 and finish < SIZE and board[y][finish] == board[y][start]:
+                finish += 1
+            while board[y][start] >= 0 and finish < SIZE and board[y][finish] == board[y][start]:
                 finish += 1
             if finish - start >= 3:
                 for x in range(start, finish):
@@ -391,7 +404,9 @@ func _find_matches() -> Dictionary:
         var start := 0
         while start < SIZE:
             var finish := start + 1
-            while finish < SIZE and board[finish][x] == board[start][x]:
+            while board[start][x] < 0 and finish < SIZE and board[finish][x] == board[start][x]:
+                finish += 1
+            while board[start][x] >= 0 and finish < SIZE and board[finish][x] == board[start][x]:
                 finish += 1
             if finish - start >= 3:
                 for y in range(start, finish):
@@ -461,12 +476,14 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                 safe_type = (safe_type + 1) % TYPES.size()
             board[keep.y][keep.x] = safe_type
             specials[keep] = create_kind
-        var count := clear_set.size()
+        var count := 0
+        for point in clear_set:
+            if board[point.y][point.x] >= 0:
+                count += 1
+                board[point.y][point.x] = -1
+                specials.erase(point)
         score += count * 10 * chain
         collected += count
-        for point in clear_set:
-            board[point.y][point.x] = -1
-            specials.erase(point)
         _collapse_columns()
         if collected >= target:
             break
@@ -476,21 +493,29 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
 
 func _collapse_columns() -> void:
     for x in range(SIZE):
-        var remaining: Array = []
-        for y in range(SIZE - 1, -1, -1):
-            if board[y][x] != -1:
-                remaining.append({"type": board[y][x], "special": specials.get(Vector2i(x, y), "")})
-        for y in range(SIZE - 1, -1, -1):
-            var index := SIZE - 1 - y
-            if index < remaining.size():
-                board[y][x] = remaining[index]["type"]
-                var kind: String = remaining[index]["special"]
+        var top := 0
+        while top < SIZE:
+            if board[top][x] == -2:
+                top += 1
+                continue
+            var bottom := top
+            while bottom < SIZE and board[bottom][x] != -2:
+                bottom += 1
+            var remaining: Array = []
+            for y in range(bottom - 1, top - 1, -1):
+                if board[y][x] >= 0:
+                    remaining.append({"type": board[y][x], "special": specials.get(Vector2i(x, y), "")})
+            for y in range(bottom - 1, top - 1, -1):
+                var index := bottom - 1 - y
                 specials.erase(Vector2i(x, y))
-                if kind != "":
-                    specials[Vector2i(x, y)] = kind
-            else:
-                board[y][x] = randi_range(0, TYPES.size() - 1)
-                specials.erase(Vector2i(x, y))
+                if index < remaining.size():
+                    board[y][x] = remaining[index]["type"]
+                    var kind: String = remaining[index]["special"]
+                    if kind != "":
+                        specials[Vector2i(x, y)] = kind
+                else:
+                    board[y][x] = randi_range(0, TYPES.size() - 1)
+            top = bottom + 1
 
 func _check_game_state() -> void:
     if collected >= target:
@@ -547,6 +572,7 @@ func _give_hint() -> void:
             for direction in [Vector2i(1, 0), Vector2i(0, 1)]:
                 var there := here + direction
                 if there.x >= SIZE or there.y >= SIZE: continue
+                if board[here.y][here.x] == -2 or board[there.y][there.x] == -2: continue
                 _swap(here, there)
                 var works := not _find_matches().is_empty()
                 _swap(here, there)
