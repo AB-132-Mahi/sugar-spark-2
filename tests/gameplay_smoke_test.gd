@@ -28,9 +28,9 @@ func _initialize() -> void:
         quit(1)
         return
 
-    # Every tenth-level milestone rotates to a different authored blocker lane.
+    # Each consecutive boss milestone rotates to a distinct authored blocker lane.
     var formation_signatures: Array[String] = []
-    for milestone in [10, 20, 30, 40]:
+    for milestone in [10, 15, 20, 25]:
         game.level = milestone
         game._create_board()
         var positions: Array[String] = []
