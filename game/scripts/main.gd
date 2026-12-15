@@ -302,6 +302,8 @@ func _refresh_board() -> void:
         for x in range(SIZE):
             var piece: int = board[y][x]
             var cell: Button = cells[y][x]
+            cell.scale = Vector2.ONE
+            cell.pivot_offset = cell.size / 2.0
             if piece == -2:
                 cell.text = "🪨"
                 cell.disabled = true
@@ -382,7 +384,7 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if activated_special:
         if specials.has(previous): forced[previous] = true
         if specials.has(current): forced[current] = true
-    _resolve_matches(forced)
+    await _resolve_matches(forced)
     _check_game_state()
 
 func _swap(a: Vector2i, b: Vector2i) -> void:
@@ -524,6 +526,13 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                 safe_type = (safe_type + 1) % TYPES.size()
             board[keep.y][keep.x] = safe_type
             specials[keep] = create_kind
+        for point in clear_set:
+            if board[point.y][point.x] >= 0:
+                var matched_cell: Button = cells[point.y][point.x]
+                matched_cell.pivot_offset = matched_cell.size / 2.0
+                var pop_tween := create_tween()
+                pop_tween.tween_property(matched_cell, "scale", Vector2(0.15, 0.15), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+        await get_tree().create_timer(0.12).timeout
         var count := 0
         for point in clear_set:
             if board[point.y][point.x] >= 0:
