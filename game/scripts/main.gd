@@ -19,6 +19,7 @@ const SAVE_PATH := "user://sugar_spark_progress.cfg"
 const SFX_SWAP := preload("res://game/assets/audio/tile-swap.ogg")
 const SFX_MATCH := preload("res://game/assets/audio/tile-match.ogg")
 const SPARKY_TEXTURE := preload("res://game/assets/sparky.webp")
+const BACKGROUND_MUSIC := preload("res://game/assets/audio/background-music.ogg")
 const OUTFIT_NAMES := ["Classic Star", "Azure Hero", "Rose Radiance", "Amber Adventurer", "Violet Voyager", "Mint Guardian", "Coral Comet", "Crystal Knight", "Golden Champion", "Starlight Suit", "Festival Spark", "Legendary Glow"]
 const ACCESSORY_NAMES := ["Star Badge", "Spark Crown", "Moon Clip", "Crystal Goggles", "Hero Cape", "Comet Scarf", "Cloud Headband", "Golden Wings", "Rainbow Pin", "Starlight Halo", "Explorer Hat", "Royal Crown", "Lightning Brooch", "Gem Pendant", "Festival Garland", "Aurora Mask", "Champion Medal", "Sugar Wand", "Phoenix Feather", "Magic Circlet"]
 const OUTFIT_COLORS := [Color("#3B82F6"), Color("#38BDF8"), Color("#F472B6"), Color("#F59E0B"), Color("#8B5CF6"), Color("#34D399"), Color("#FB7185"), Color("#64748B"), Color("#EAB308"), Color("#A78BFA"), Color("#14B8A6"), Color("#FDE68A")]
@@ -47,6 +48,8 @@ var owned_outfits := 1
 var owned_accessories := 1
 var equipped_outfit := 0
 var equipped_accessory := 0
+var music_enabled := true
+var music_player: AudioStreamPlayer
 var game_active := false
 
 var score_label: Label
@@ -60,6 +63,14 @@ var root_layout: VBoxContainer
 func _ready() -> void:
     randomize()
     _load_progress()
+    music_player = AudioStreamPlayer.new()
+    var music_stream := BACKGROUND_MUSIC as AudioStreamOggVorbis
+    music_stream.loop = true
+    music_player.stream = music_stream
+    music_player.volume_db = -19.0
+    add_child(music_player)
+    if music_enabled:
+        music_player.play()
     _show_home()
 
 func _load_progress() -> void:
@@ -83,6 +94,7 @@ func _load_progress() -> void:
         owned_accessories = int(cfg.get_value("wardrobe", "owned_accessories", 1))
         equipped_outfit = int(cfg.get_value("wardrobe", "equipped_outfit", 0))
         equipped_accessory = int(cfg.get_value("wardrobe", "equipped_accessory", 0))
+        music_enabled = bool(cfg.get_value("audio", "music_enabled", true))
     owned_outfits = maxi(1, owned_outfits)
     owned_accessories = maxi(1, owned_accessories)
     equipped_outfit = clampi(equipped_outfit, 0, OUTFIT_NAMES.size() - 1)
@@ -110,10 +122,13 @@ func _save_progress() -> void:
     cfg.set_value("wardrobe", "owned_accessories", owned_accessories)
     cfg.set_value("wardrobe", "equipped_outfit", equipped_outfit)
     cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
+    cfg.set_value("audio", "music_enabled", music_enabled)
     cfg.save(SAVE_PATH)
 
 func _clear_screen() -> void:
     for child in get_children():
+        if child == music_player:
+            continue
         child.queue_free()
     await get_tree().process_frame
 
@@ -178,6 +193,15 @@ func _make_layout() -> VBoxContainer:
     root_layout = layout
     return layout
 
+func _toggle_music() -> void:
+    music_enabled = not music_enabled
+    if music_enabled:
+        music_player.play()
+    else:
+        music_player.stop()
+    _save_progress()
+    _show_home()
+
 func _show_home() -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -200,6 +224,7 @@ func _show_home() -> void:
     layout.add_child(_make_button("❔  HOW TO PLAY", _show_help))
     layout.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward))
     layout.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards))
+    layout.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 44))
     var footer := _make_label("Match • Discover • Shine", 14, Color("#BDA9E8"))
     layout.add_child(footer)
     var bottom := Control.new()
@@ -303,7 +328,7 @@ func _show_rewards() -> void:
         var button := _make_button("%s — %s" % [ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 46)
         button.disabled = not owned and coins < price
         wardrobe.add_child(button)
-    layout.add_child(_make_label("Style choices save on this device. Final approved Sparky character artwork will be connected to these selections.", 13, Color("#D9C8FF")))
+    layout.add_child(_make_label("Style choices save on this device. Outfit and accessory artwork rendering will be connected in the cosmetic-art pass.", 13, Color("#D9C8FF")))
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
 func _choose_outfit(index: int) -> void:
