@@ -207,7 +207,11 @@ func _start_selected_level(value: int) -> void:
     collected = 0
     target = 30 + int(level * 1.5)
     if level % 5 == 0:
-        target += 12
+        var boss_index := int(level / 5 - 1) % 3
+        if boss_index == 1:
+            moves = maxi(15, moves - 3)
+        elif boss_index == 2:
+            target += 15
     selected = Vector2i(-1, -1)
     last_swap_to = Vector2i(-1, -1)
     specials.clear()
@@ -281,7 +285,9 @@ func _create_board() -> void:
         board.append(row)
         cells.append(button_row)
     if level >= 10:
-        var obstacle_count := mini(2 + int(level / 25) + (2 if level % 5 == 0 else 0), 12)
+        var boss_obstacles := 0
+        if level % 15 == 5: boss_obstacles = 3
+        var obstacle_count := mini(2 + int(level / 25) + boss_obstacles, 12)
         for i in range(obstacle_count):
             var ox := randi_range(2, 7)
             var oy := randi_range(3, 7)
