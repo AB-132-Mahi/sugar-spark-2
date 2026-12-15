@@ -1,2 +1,45 @@
-# sugar-spark-2
- Sugar Spark 2.0 - Magical Match-3 Adventure Game
+# Sugar Spark 2.0
+
+A portrait-first, magical sugar-themed match-3 adventure built with Godot 4.8 for Android.
+
+## Current playable build
+
+The repository is configured to build an Android debug APK through GitHub Actions:
+
+1. Open **Actions** in this repository.
+2. Select the latest **Sugar Spark Android APK Build** run.
+3. Download the `SugarSpark-Android-debug` artifact.
+
+The workflow installs the Android SDK and Godot export templates, imports the project headlessly, validates the project, exports the Android APK, and uploads the artifact.
+
+## Implemented gameplay
+
+- Portrait 9:16 layout with a 10×10 match board.
+- Tap-to-select and adjacent swap controls.
+- Match detection, cascading refills, score, moves and collection goals.
+- Special Sugar: Striped, Wrapped (T/L), Rainbow, Fire, Lightning, Crystal Bomb and Magic Star.
+- Special-piece swaps activate effects; swapping two specials combines their clears.
+- Stone blockers, segmented gravity and blocker breaking from adjacent matches.
+- Level progression, local save data, coins, stars and gems.
+- Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250).
+- Persistent booster inventory and local daily login streak rewards.
+- Villain boss challenges featuring Choco Doom, Jelly Jinx and Lord Licorice.
+- Sparky dialogue, help screen, adaptive retry encouragement and match pop animation.
+- Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
+
+## Still required before production release
+
+- Device-level gameplay, usability, performance and compatibility testing.
+- Final approved Sparky character artwork and animation, sugar-piece art, backgrounds, sound and music.
+- Complete outfit/accessory wardrobe UI and cosmetic rendering.
+- More authored level layouts, obstacle varieties, boss visuals and balance tuning.
+- Secure account login and cloud save.
+- Online leaderboard, country flags, referral tracking and festival/event service.
+- Rewarded-ad and optional in-app purchase integration, with server-side purchase validation.
+- Release signing, privacy disclosures, store listing and Play Store compliance.
+
+Online services and monetization are intentionally not represented as working features until their backend, credentials and validation are integrated.
+
+## Build
+
+Open the project in Godot 4.8, or use the repository's GitHub Actions workflow to export the Android debug APK. The current CI build is a debug/testing artifact, not a Play Store release package.
