@@ -512,6 +512,7 @@ func _find_matches() -> Dictionary:
 
 func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
+    var score_before := score
     while true:
         var matches := _find_matches()
         for forced_point in forced:
@@ -630,11 +631,25 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
         _collapse_columns()
         if collected >= target:
             break
-    message_label.text = "INCREDIBLE %d× COMBO! Sparky is cheering!" % chain if chain > 1 else "Sweet move, Champion! Keep shining!"
+    var points_earned := score - score_before
+    if chain > 1:
+        _celebrate_combo(chain, points_earned)
+    elif points_earned > 0:
+        message_label.text = "✨ +%d points! Sweet move, Champion!" % points_earned
     last_swap_to = Vector2i(-1, -1)
     if collected < target and moves > 0:
         _ensure_board_playable()
     _refresh_board()
+
+func _celebrate_combo(chain: int, points_earned: int) -> void:
+    message_label.text = "🔥 SUGAR RUSH! %d× COMBO  •  +%d POINTS! Sparky cheers!" % [chain, points_earned]
+    message_label.pivot_offset = message_label.size / 2.0
+    var tween := create_tween()
+    tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_property(message_label, "scale", Vector2(1.12, 1.12), 0.12)
+    tween.tween_property(message_label, "scale", Vector2.ONE, 0.16)
+    tween.parallel().tween_property(message_label, "modulate", Color("#FFE16A"), 0.12)
+    tween.tween_property(message_label, "modulate", Color.WHITE, 0.16)
 
 func _ensure_board_playable() -> void:
     if _board_has_valid_move():
@@ -739,6 +754,7 @@ func _give_hint() -> void:
                     selected = here
                     message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
                     _refresh_board()
+                    _animate_selected_cell(here)
                     return
     message_label.text = "No easy match found. Try a shuffle!"
 
