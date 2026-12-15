@@ -585,6 +585,9 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
         await get_tree().create_timer(0.12).timeout
         var broken_blockers := {}
         for point in clear_set:
+            if board[point.y][point.x] == -2:
+                broken_blockers[point] = true
+                continue
             for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
                 var neighbour: Vector2i = point + direction
                 if neighbour.x >= 0 and neighbour.x < SIZE and neighbour.y >= 0 and neighbour.y < SIZE and board[neighbour.y][neighbour.x] == -2:
