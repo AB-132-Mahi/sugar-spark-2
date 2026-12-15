@@ -6,6 +6,7 @@ const COLORS := [
     Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
     Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
 ]
+const BACKGROUND_TEXTURE = preload("res://game/assets/sugar_valley_bg.svg")
 const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_azure.svg"),
     preload("res://game/assets/sugar_rose.svg"),
@@ -91,8 +92,10 @@ func _clear_screen() -> void:
     await get_tree().process_frame
 
 func _make_background() -> void:
-    var bg := ColorRect.new()
-    bg.color = Color("#170D35")
+    var bg := TextureRect.new()
+    bg.texture = BACKGROUND_TEXTURE
+    bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    bg.stretch_mode = TextureRect.STRETCH_SCALE
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(bg)
 
