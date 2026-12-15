@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#563B91"/>
+      <stop offset="0.62" stop-color="#241545"/>
+      <stop offset="1" stop-color="#100A25"/>
+    </radialGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4FBFF"/>
+      <stop offset="0.28" stop-color="#75DFFF"/>
+      <stop offset="0.62" stop-color="#688CFF"/>
+      <stop offset="1" stop-color="#B58AFF"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFF4A8"/>
+      <stop offset="0.55" stop-color="#FFC84A"/>
+      <stop offset="1" stop-color="#F28B35"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bg)" stroke="#A78BFA" stroke-width="8"/>
+  <circle cx="256" cy="250" r="174" fill="#8B5CF6" opacity=".18" filter="url(#glow)"/>
+  <path d="M256 70 355 132 394 251 256 420 118 251 157 132Z" fill="url(#crystal)" stroke="#E6F7FF" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M256 70 256 420 118 251 157 132Z" fill="#4B8FEA" opacity=".5"/>
+  <path d="M256 70 355 132 394 251 256 251Z" fill="#C7F6FF" opacity=".52"/>
+  <path d="M157 132 256 251 118 251Z" fill="#FFFFFF" opacity=".34"/>
+  <path d="M355 132 256 251 394 251Z" fill="#7A6BEA" opacity=".45"/>
+  <path d="M118 251 256 251 256 420Z" fill="#4E72D9" opacity=".45"/>
+  <path d="M394 251 256 251 256 420Z" fill="#9C7BEA" opacity=".42"/>
+  <path d="m256 151 25 54 59 6-44 39 13 58-53-30-53 30 13-58-44-39 59-6Z" fill="url(#gold)" stroke="#FFF4BD" stroke-width="7" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="m91 111 9 22 23 9-23 9-9 23-9-23-23-9 23-9Z" fill="#FFF2A8"/>
+  <path d="m413 339 8 19 20 8-20 8-8 20-8-20-20-8 20-8Z" fill="#9DEBFF"/>
+  <circle cx="390" cy="104" r="8" fill="#FFE69A"/>
+  <circle cx="117" cy="365" r="7" fill="#C6B4FF"/>
+  <circle cx="365" cy="421" r="5" fill="#FFFFFF"/>
+</svg>
