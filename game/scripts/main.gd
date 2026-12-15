@@ -296,15 +296,32 @@ func _create_board() -> void:
                 piece = randi_range(0, TYPES.size() - 1)
             row.append(piece)
         board.append(row)
+    var blocker_positions: Array[Vector2i] = []
     if level >= 10:
         var boss_obstacles := 0
         if level % 15 == 5: boss_obstacles = 3
         var obstacle_count := mini(2 + int(level / 25) + boss_obstacles, 12)
-        for i in range(obstacle_count):
-            var ox := randi_range(2, 7)
-            var oy := randi_range(3, 7)
-            if board[oy][ox] >= 0:
-                board[oy][ox] = -2
+        var placement_attempts := 0
+        while blocker_positions.size() < obstacle_count and placement_attempts < 100:
+            placement_attempts += 1
+            var obstacle := Vector2i(randi_range(2, 7), randi_range(3, 7))
+            if not blocker_positions.has(obstacle):
+                blocker_positions.append(obstacle)
+                board[obstacle.y][obstacle.x] = -2
+    var board_attempts := 0
+    while not _board_has_valid_move() and board_attempts < 100:
+        board_attempts += 1
+        board.clear()
+        for y in range(SIZE):
+            var fresh_row: Array = []
+            for x in range(SIZE):
+                var piece := randi_range(0, TYPES.size() - 1)
+                while (x >= 2 and fresh_row[x - 1] == piece and fresh_row[x - 2] == piece) or (y >= 2 and board[y - 1][x] == piece and board[y - 2][x] == piece):
+                    piece = randi_range(0, TYPES.size() - 1)
+                fresh_row.append(piece)
+            board.append(fresh_row)
+        for obstacle in blocker_positions:
+            board[obstacle.y][obstacle.x] = -2
     _create_board_cells()
 
 func _create_board_cells() -> void:
