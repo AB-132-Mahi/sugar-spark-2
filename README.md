@@ -10,7 +10,7 @@ The repository is configured to build an Android debug APK through GitHub Action
 2. Select the latest **Sugar Spark Android APK Build** run.
 3. Download the `SugarSpark-Android-debug` artifact.
 
-The workflow installs the Android SDK and Godot export templates, imports the project headlessly, validates the project, exports the Android APK, and uploads the artifact.
+The workflow installs the Android SDK and Godot export templates, imports and validates the project, runs headless startup and gameplay-logic smoke tests, exports the Android APK, and uploads the artifact.
 
 ## Implemented gameplay
 
@@ -28,11 +28,12 @@ The workflow installs the Android SDK and Godot export templates, imports the pr
 - Approved Sparky character artwork on the home screen, gameplay HUD and wardrobe preview; dialogue, help screen, adaptive retry encouragement, match pop animation, CC0 swap/match sound effects and looping CC0 background music with a saved music toggle, optional sound-effect toggle and subtle Sparky idle breathing animation.
 - Local Sparky wardrobe with 12 outfit choices and 20 accessories; owned items and equipped selections persist on-device.
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
+- CI gameplay checks cover 10×10 board generation, clean starting boards, legal moves, milestone blockers and level-cap expansion.
 
 ## Still required before production release
 
 - Device-level gameplay, usability, performance and compatibility testing.
-- Sparky character animation and cosmetic outfit/accessory rendering; sugar-piece and background-art polish.
+- Full character animation (beyond the current idle breathing effect) and actual outfit/accessory rendering; sugar-piece and background-art polish.
 - More authored level layouts, obstacle varieties, boss visuals and balance tuning.
 - Secure account login and cloud save.
 - Online leaderboard, country flags, referral tracking and festival/event service.

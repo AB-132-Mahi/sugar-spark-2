@@ -60,6 +60,10 @@ jobs:
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
 
+      - name: Gameplay logic smoke tests
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd
+
       - name: Export Android debug APK
         run: |
           mkdir -p build
