@@ -321,6 +321,12 @@ func _refresh_board() -> void:
                     cell.text = "💠"
                 elif special_name == "fire":
                     cell.text = "🔥"
+                elif special_name == "lightning":
+                    cell.text = "⚡"
+                elif special_name == "crystal_bomb":
+                    cell.text = "💣"
+                elif special_name == "magic_star":
+                    cell.text = "🌟"
             cell.add_theme_color_override("font_color", COLORS[piece])
             cell.add_theme_color_override("font_hover_color", Color.WHITE)
             cell.add_theme_stylebox_override("normal", _cell_style())
@@ -463,10 +469,22 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                         for xx in range(SIZE):
                             if board[yy][xx] == colour:
                                 clear_set[Vector2i(xx, yy)] = true
-                elif kind == "fire":
-                    for yy in range(maxi(0, point.y - 2), mini(SIZE, point.y + 3)):
-                        for xx in range(maxi(0, point.x - 2), mini(SIZE, point.x + 3)):
+                elif kind == "fire" or kind == "crystal_bomb":
+                    var radius := 2 if kind == "crystal_bomb" else 1
+                    for yy in range(maxi(0, point.y - radius), mini(SIZE, point.y + radius + 1)):
+                        for xx in range(maxi(0, point.x - radius), mini(SIZE, point.x + radius + 1)):
                             clear_set[Vector2i(xx, yy)] = true
+                elif kind == "lightning":
+                    for i in range(SIZE):
+                        clear_set[Vector2i(i, point.y)] = true
+                        clear_set[Vector2i(point.x, i)] = true
+                elif kind == "magic_star":
+                    var colour: int = board[point.y][point.x]
+                    var second_colour := (colour + 1) % TYPES.size()
+                    for yy in range(SIZE):
+                        for xx in range(SIZE):
+                            if board[yy][xx] == colour or board[yy][xx] == second_colour:
+                                clear_set[Vector2i(xx, yy)] = true
         var create_kind := ""
         var is_cross := false
         for point in matches:
@@ -480,6 +498,14 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                 break
         if is_cross:
             create_kind = "wrapped"
+        elif matches.size() >= 9:
+            create_kind = "magic_star"
+        elif matches.size() >= 8:
+            create_kind = "crystal_bomb"
+        elif matches.size() >= 7:
+            create_kind = "lightning"
+        elif matches.size() >= 6:
+            create_kind = "fire"
         elif matches.size() >= 5:
             create_kind = "rainbow"
         elif matches.size() == 4:
