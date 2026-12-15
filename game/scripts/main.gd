@@ -513,6 +513,9 @@ func _find_matches() -> Dictionary:
 func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
     var score_before := score
+    # Only the player's direct swap may create a new special; cascades must not reuse its old cell.
+    var special_creation_point := last_swap_to
+    last_swap_to = Vector2i(-1, -1)
     while true:
         var matches := _find_matches()
         for forced_point in forced:
@@ -587,8 +590,8 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             create_kind = "rainbow"
         elif matches.size() == 4:
             create_kind = "striped"
-        var keep := last_swap_to
-        if create_kind != "" and matches.has(keep):
+        var keep := special_creation_point
+        if chain == 1 and create_kind != "" and matches.has(keep):
             clear_set.erase(keep)
             var safe_type := randi_range(0, TYPES.size() - 1)
             for attempt in range(TYPES.size()):
