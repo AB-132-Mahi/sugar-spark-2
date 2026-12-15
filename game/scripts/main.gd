@@ -184,7 +184,7 @@ func _show_help() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar. Five-piece matches create RAINBOW Sugar.\n\n5. Special Sugar clears rows, columns or matching colours.\n\n6. Earn stars and coins to keep progressing!", 19))
+    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar. Five-piece matches create RAINBOW Sugar.\n\n5. Special Sugar clears rows, columns or matching colours. Larger matches create FIRE, LIGHTNING, CRYSTAL BOMB and rare MAGIC STAR Sugar. Swap special pieces to activate them; special-to-special swaps combine their effects. Stone blockers stop falling Sugar.\n\n6. Earn stars and coins to keep progressing!", 19))
     layout.add_child(_make_button("GOT IT — LET'S PLAY", _start_level))
     layout.add_child(_make_button("⌂ HOME", _show_home, 46))
 
