@@ -48,6 +48,10 @@ func _load_progress() -> void:
         gems = int(cfg.get_value("wallet", "gems", 0))
         stars = int(cfg.get_value("wallet", "stars", 0))
         failed_attempts = int(cfg.get_value("progress", "failed_attempts", 0))
+        booster_counts["shuffle"] = int(cfg.get_value("boosters", "shuffle", 3))
+        booster_counts["hammer"] = int(cfg.get_value("boosters", "hammer", 2))
+        booster_counts["rainbow"] = int(cfg.get_value("boosters", "rainbow", 1))
+        booster_counts["nova"] = int(cfg.get_value("boosters", "nova", 1))
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
@@ -57,6 +61,8 @@ func _save_progress() -> void:
     cfg.set_value("wallet", "coins", coins)
     cfg.set_value("wallet", "gems", gems)
     cfg.set_value("wallet", "stars", stars)
+    for booster_name in booster_counts:
+        cfg.set_value("boosters", booster_name, booster_counts[booster_name])
     cfg.save(SAVE_PATH)
 
 func _clear_screen() -> void:
@@ -173,7 +179,7 @@ func _show_rewards() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("SPARKY'S REWARDS", 29, Color("#FFD86B")))
-    layout.add_child(_make_label("⭐ Stars: %d\n🪙 Gold Coins: %d\n💎 Gems: %d" % [stars, coins, gems], 23))
+    layout.add_child(_make_label("⭐ Stars: %d\n🪙 Gold Coins: %d\n💎 Gems: %d\n\nBooster inventory\nShuffle: %d  •  Hammer: %d\nRainbow: %d  •  Crystal Nova: %d" % [stars, coins, gems, booster_counts["shuffle"], booster_counts["hammer"], booster_counts["rainbow"], booster_counts["nova"]], 21))
     layout.add_child(_make_label("Booster unlock milestones\nLevel 20 • Shuffle\nLevel 50 • Hammer\nLevel 100 • Rainbow\nLevel 250 • Power boost", 18, Color("#D9C8FF")))
     layout.add_child(_make_label("Sparky outfit collection and online rewards are planned for a future content update.", 15))
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
@@ -550,6 +556,7 @@ func _use_shuffle() -> void:
         message_label.text = "No Shuffle boosters left."
         return
     booster_counts["shuffle"] -= 1
+    _save_progress()
     for y in range(SIZE):
         for x in range(SIZE):
             board[y][x] = randi_range(0, TYPES.size() - 1)
@@ -569,6 +576,7 @@ func _use_hammer() -> void:
         message_label.text = "Select a Sugar piece first, then tap Hammer."
         return
     booster_counts["hammer"] -= 1
+    _save_progress()
     board[selected.y][selected.x] = randi_range(0, TYPES.size() - 1)
     specials.erase(selected)
     selected = Vector2i(-1, -1)
@@ -589,6 +597,7 @@ func _use_rainbow_burst() -> void:
         message_label.text = "Select a Sugar piece first."
         return
     booster_counts["rainbow"] -= 1
+    _save_progress()
     var colour: int = board[selected.y][selected.x]
     for y in range(SIZE):
         for x in range(SIZE):
@@ -616,6 +625,7 @@ func _use_crystal_nova() -> void:
         message_label.text = "Select a Sugar piece first."
         return
     booster_counts["nova"] -= 1
+    _save_progress()
     for y in range(maxi(0, selected.y - 1), mini(SIZE, selected.y + 2)):
         for x in range(maxi(0, selected.x - 1), mini(SIZE, selected.x + 2)):
             board[y][x] = -1
