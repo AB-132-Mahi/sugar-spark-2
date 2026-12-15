@@ -571,7 +571,6 @@ func _refresh_board() -> void:
             cell.disabled = false
             cell.text = ""
             cell.icon = SUGAR_TEXTURES[piece]
-            cell.icon_max_width = 38
             cell.expand_icon = true
             if specials.has(Vector2i(x, y)):
                 cell.icon = null
