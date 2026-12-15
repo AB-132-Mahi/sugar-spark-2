@@ -273,6 +273,13 @@ func _create_board() -> void:
             button_row.append(cell)
         board.append(row)
         cells.append(button_row)
+    if level >= 10:
+        var obstacle_count := mini(2 + int(level / 25) + (2 if level % 5 == 0 else 0), 12)
+        for i in range(obstacle_count):
+            var ox := randi_range(2, 7)
+            var oy := randi_range(3, 7)
+            if board[oy][ox] >= 0:
+                board[oy][ox] = -2
     _refresh_board()
 
 func _refresh_board() -> void:
@@ -396,7 +403,7 @@ func _find_matches() -> Dictionary:
                 finish += 1
             while board[y][start] >= 0 and finish < SIZE and board[y][finish] == board[y][start]:
                 finish += 1
-            if finish - start >= 3:
+            if board[y][start] >= 0 and finish - start >= 3:
                 for x in range(start, finish):
                     found[Vector2i(x, y)] = true
             start = finish
@@ -408,7 +415,7 @@ func _find_matches() -> Dictionary:
                 finish += 1
             while board[start][x] >= 0 and finish < SIZE and board[finish][x] == board[start][x]:
                 finish += 1
-            if finish - start >= 3:
+            if board[start][x] >= 0 and finish - start >= 3:
                 for y in range(start, finish):
                     found[Vector2i(x, y)] = true
             start = finish
