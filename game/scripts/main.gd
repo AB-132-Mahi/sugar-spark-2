@@ -315,6 +315,8 @@ func _create_board_cells() -> void:
             var cell := Button.new()
             cell.custom_minimum_size = Vector2(51, 51)
             cell.add_theme_font_size_override("font_size", 23)
+            cell.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
             cell.pressed.connect(_on_cell_pressed.bind(x, y))
             grid.add_child(cell)
             button_row.append(cell)
