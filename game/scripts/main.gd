@@ -772,12 +772,26 @@ func _use_hammer() -> void:
     if selected.x < 0:
         message_label.text = "Select a Sugar piece first, then tap Hammer."
         return
+    var target_cell := selected
     booster_counts["hammer"] -= 1
     _save_progress()
-    board[selected.y][selected.x] = randi_range(0, TYPES.size() - 1)
-    specials.erase(selected)
     selected = Vector2i(-1, -1)
     moves -= 1
+    if specials.has(target_cell):
+        var forced := {target_cell: true}
+        await _resolve_matches(forced)
+    else:
+        board[target_cell.y][target_cell.x] = -1
+        specials.erase(target_cell)
+        collected += 1
+        score += 30
+        for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+            var neighbour: Vector2i = target_cell + direction
+            if neighbour.x >= 0 and neighbour.x < SIZE and neighbour.y >= 0 and neighbour.y < SIZE and board[neighbour.y][neighbour.x] == -2:
+                board[neighbour.y][neighbour.x] = -1
+        _collapse_columns()
+        await _resolve_matches()
+    message_label.text = "🔨 HAMMER SMASH! Sugar shattered and nearby stone cracked!"
     _refresh_board()
     _check_game_state()
 
