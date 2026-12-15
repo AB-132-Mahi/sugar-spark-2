@@ -1,13 +1,9 @@
 extends SceneTree
 
 func _initialize() -> void:
-    call_deferred("_run_tests")
-
-func _run_tests() -> void:
     var game_script = load("res://game/scripts/main.gd")
     var game: Variant = game_script.new()
     root.add_child(game)
-    await process_frame
 
     game.unlocked_level = 100
     game.level = 4
