@@ -503,41 +503,47 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
         if matches.is_empty():
             break
         chain += 1
+        # Expand special effects as a queue so specials hit by another blast also activate.
         var clear_set := {}
+        var pending: Array = []
         for point in matches:
+            pending.append(point)
+        while not pending.is_empty():
+            var point: Vector2i = pending.pop_back()
+            if point.x < 0 or point.x >= SIZE or point.y < 0 or point.y >= SIZE:
+                continue
+            if clear_set.has(point):
+                continue
             clear_set[point] = true
-            if specials.has(point):
-                var kind: String = specials[point]
-                if kind == "striped":
-                    for i in range(SIZE):
-                        clear_set[Vector2i(i, point.y)] = true
-                        clear_set[Vector2i(point.x, i)] = true
-                elif kind == "wrapped":
-                    for yy in range(maxi(0, point.y - 1), mini(SIZE, point.y + 2)):
-                        for xx in range(maxi(0, point.x - 1), mini(SIZE, point.x + 2)):
-                            clear_set[Vector2i(xx, yy)] = true
-                elif kind == "rainbow":
-                    var colour: int = board[point.y][point.x]
-                    for yy in range(SIZE):
-                        for xx in range(SIZE):
-                            if board[yy][xx] == colour:
-                                clear_set[Vector2i(xx, yy)] = true
-                elif kind == "fire" or kind == "crystal_bomb":
-                    var radius := 2 if kind == "crystal_bomb" else 1
-                    for yy in range(maxi(0, point.y - radius), mini(SIZE, point.y + radius + 1)):
-                        for xx in range(maxi(0, point.x - radius), mini(SIZE, point.x + radius + 1)):
-                            clear_set[Vector2i(xx, yy)] = true
-                elif kind == "lightning":
-                    for i in range(SIZE):
-                        clear_set[Vector2i(i, point.y)] = true
-                        clear_set[Vector2i(point.x, i)] = true
-                elif kind == "magic_star":
-                    var colour: int = board[point.y][point.x]
-                    var second_colour := (colour + 1) % TYPES.size()
-                    for yy in range(SIZE):
-                        for xx in range(SIZE):
-                            if board[yy][xx] == colour or board[yy][xx] == second_colour:
-                                clear_set[Vector2i(xx, yy)] = true
+            if not specials.has(point) or board[point.y][point.x] < 0:
+                continue
+            var kind: String = specials[point]
+            if kind == "striped" or kind == "lightning":
+                for i in range(SIZE):
+                    pending.append(Vector2i(i, point.y))
+                    pending.append(Vector2i(point.x, i))
+            elif kind == "wrapped":
+                for yy in range(maxi(0, point.y - 1), mini(SIZE, point.y + 2)):
+                    for xx in range(maxi(0, point.x - 1), mini(SIZE, point.x + 2)):
+                        pending.append(Vector2i(xx, yy))
+            elif kind == "rainbow":
+                var colour: int = board[point.y][point.x]
+                for yy in range(SIZE):
+                    for xx in range(SIZE):
+                        if board[yy][xx] == colour:
+                            pending.append(Vector2i(xx, yy))
+            elif kind == "fire" or kind == "crystal_bomb":
+                var radius := 2 if kind == "crystal_bomb" else 1
+                for yy in range(maxi(0, point.y - radius), mini(SIZE, point.y + radius + 1)):
+                    for xx in range(maxi(0, point.x - radius), mini(SIZE, point.x + radius + 1)):
+                        pending.append(Vector2i(xx, yy))
+            elif kind == "magic_star":
+                var colour: int = board[point.y][point.x]
+                var second_colour := (colour + 1) % TYPES.size()
+                for yy in range(SIZE):
+                    for xx in range(SIZE):
+                        if board[yy][xx] == colour or board[yy][xx] == second_colour:
+                            pending.append(Vector2i(xx, yy))
         var create_kind := ""
         var is_cross := false
         for point in matches:
