@@ -602,10 +602,11 @@ func _use_shuffle() -> void:
     _save_progress()
     for y in range(SIZE):
         for x in range(SIZE):
-            board[y][x] = randi_range(0, TYPES.size() - 1)
+            if board[y][x] != -2:
+                board[y][x] = randi_range(0, TYPES.size() - 1)
     specials.clear()
     _refresh_board()
-    message_label.text = "✨ Sugar board shuffled!"
+    message_label.text = "✨ Sugar board shuffled! Stone blockers remain in place."
 
 func _use_hammer() -> void:
     if not game_active: return
