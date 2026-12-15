@@ -16,6 +16,9 @@ const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_coral.svg")
 ]
 const SAVE_PATH := "user://sugar_spark_progress.cfg"
+const OUTFIT_NAMES := ["Classic Star", "Azure Hero", "Rose Radiance", "Amber Adventurer", "Violet Voyager", "Mint Guardian", "Coral Comet", "Crystal Knight", "Golden Champion", "Starlight Suit", "Festival Spark", "Legendary Glow"]
+const ACCESSORY_NAMES := ["Star Badge", "Spark Crown", "Moon Clip", "Crystal Goggles", "Hero Cape", "Comet Scarf", "Cloud Headband", "Golden Wings", "Rainbow Pin", "Starlight Halo", "Explorer Hat", "Royal Crown", "Lightning Brooch", "Gem Pendant", "Festival Garland", "Aurora Mask", "Champion Medal", "Sugar Wand", "Phoenix Feather", "Magic Circlet"]
+const OUTFIT_COLORS := [Color("#3B82F6"), Color("#38BDF8"), Color("#F472B6"), Color("#F59E0B"), Color("#8B5CF6"), Color("#34D399"), Color("#FB7185"), Color("#64748B"), Color("#EAB308"), Color("#A78BFA"), Color("#14B8A6"), Color("#FDE68A")]
 
 var board: Array = []
 var cells: Array = []
@@ -37,6 +40,10 @@ var last_daily_day := -1
 var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 0, "nova": 0}
 var rainbow_unlocked := false
 var nova_unlocked := false
+var owned_outfits := 1
+var owned_accessories := 1
+var equipped_outfit := 0
+var equipped_accessory := 0
 var game_active := false
 
 var score_label: Label
@@ -69,6 +76,18 @@ func _load_progress() -> void:
         booster_counts["nova"] = int(cfg.get_value("boosters", "nova", 0))
         rainbow_unlocked = bool(cfg.get_value("boosters", "rainbow_unlocked", false))
         nova_unlocked = bool(cfg.get_value("boosters", "nova_unlocked", false))
+        owned_outfits = int(cfg.get_value("wardrobe", "owned_outfits", 1))
+        owned_accessories = int(cfg.get_value("wardrobe", "owned_accessories", 1))
+        equipped_outfit = int(cfg.get_value("wardrobe", "equipped_outfit", 0))
+        equipped_accessory = int(cfg.get_value("wardrobe", "equipped_accessory", 0))
+    owned_outfits = maxi(1, owned_outfits)
+    owned_accessories = maxi(1, owned_accessories)
+    equipped_outfit = clampi(equipped_outfit, 0, OUTFIT_NAMES.size() - 1)
+    equipped_accessory = clampi(equipped_accessory, 0, ACCESSORY_NAMES.size() - 1)
+    if (owned_outfits & (1 << equipped_outfit)) == 0:
+        equipped_outfit = 0
+    if (owned_accessories & (1 << equipped_accessory)) == 0:
+        equipped_accessory = 0
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
@@ -84,6 +103,10 @@ func _save_progress() -> void:
         cfg.set_value("boosters", booster_name, booster_counts[booster_name])
     cfg.set_value("boosters", "rainbow_unlocked", rainbow_unlocked)
     cfg.set_value("boosters", "nova_unlocked", nova_unlocked)
+    cfg.set_value("wardrobe", "owned_outfits", owned_outfits)
+    cfg.set_value("wardrobe", "owned_accessories", owned_accessories)
+    cfg.set_value("wardrobe", "equipped_outfit", equipped_outfit)
+    cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
     cfg.save(SAVE_PATH)
 
 func _clear_screen() -> void:
@@ -217,11 +240,72 @@ func _return_from_help(was_in_game: bool) -> void:
 func _show_rewards() -> void:
     await _clear_screen()
     var layout := _make_layout()
-    layout.add_child(_make_label("SPARKY'S REWARDS", 29, Color("#FFD86B")))
-    layout.add_child(_make_label("⭐ Stars: %d\n🪙 Gold Coins: %d\n💎 Gems: %d\n\nBooster inventory\nShuffle: %d  •  Hammer: %d\nRainbow: %d  •  Crystal Nova: %d" % [stars, coins, gems, booster_counts["shuffle"], booster_counts["hammer"], booster_counts["rainbow"], booster_counts["nova"]], 21))
-    layout.add_child(_make_label("Booster unlock milestones\nLevel 20 • Shuffle\nLevel 50 • Hammer\nLevel 100 • Rainbow\nLevel 250 • Power boost", 18, Color("#D9C8FF")))
-    layout.add_child(_make_label("Sparky outfit collection and online rewards are planned for a future content update.", 15))
+    layout.add_child(_make_label("SPARKY'S REWARDS & WARDROBE", 27, Color("#FFD86B")))
+    layout.add_child(_make_label("⭐ Stars: %d     🪙 Gold Coins: %d     💎 Gems: %d" % [stars, coins, gems], 17))
+    layout.add_child(_make_label("BOOSTER INVENTORY\nShuffle: %d  •  Hammer: %d\nRainbow: %d  •  Crystal Nova: %d" % [booster_counts["shuffle"], booster_counts["hammer"], booster_counts["rainbow"], booster_counts["nova"]], 17, Color("#D9C8FF")))
+    var preview := PanelContainer.new()
+    var preview_style := StyleBoxFlat.new()
+    preview_style.bg_color = OUTFIT_COLORS[equipped_outfit].darkened(0.55)
+    preview_style.set_corner_radius_all(14)
+    preview.add_theme_stylebox_override("panel", preview_style)
+    var preview_text := _make_label("✨ SPARKY STYLE PREVIEW ✨\n%s\n%s" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A"))
+    preview.add_child(preview_text)
+    layout.add_child(preview)
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout.add_child(scroll)
+    var wardrobe := VBoxContainer.new()
+    wardrobe.add_theme_constant_override("separation", 8)
+    wardrobe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(wardrobe)
+    wardrobe.add_child(_make_label("12 SPARKY OUTFITS", 21, Color("#FFD86B")))
+    for i in range(OUTFIT_NAMES.size()):
+        var index := i
+        var owned := (owned_outfits & (1 << index)) != 0
+        var price := 250 + index * 175
+        var status := "✓ EQUIPPED" if equipped_outfit == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
+        var button := _make_button("%s — %s" % [OUTFIT_NAMES[index], status], func(): _choose_outfit(index), 48)
+        button.disabled = not owned and coins < price
+        wardrobe.add_child(button)
+    wardrobe.add_child(_make_label("20 ACCESSORIES", 21, Color("#FFD86B")))
+    for i in range(ACCESSORY_NAMES.size()):
+        var index := i
+        var owned := (owned_accessories & (1 << index)) != 0
+        var price := 100 + index * 65
+        var status := "✓ EQUIPPED" if equipped_accessory == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
+        var button := _make_button("%s — %s" % [ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 46)
+        button.disabled = not owned and coins < price
+        wardrobe.add_child(button)
+    layout.add_child(_make_label("Style choices save on this device. Final approved Sparky character artwork will be connected to these selections.", 13, Color("#D9C8FF")))
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _choose_outfit(index: int) -> void:
+    if index < 0 or index >= OUTFIT_NAMES.size():
+        return
+    var bit := 1 << index
+    if (owned_outfits & bit) == 0:
+        var price := 250 + index * 175
+        if coins < price:
+            return
+        coins -= price
+        owned_outfits |= bit
+    equipped_outfit = index
+    _save_progress()
+    _show_rewards()
+
+func _choose_accessory(index: int) -> void:
+    if index < 0 or index >= ACCESSORY_NAMES.size():
+        return
+    var bit := 1 << index
+    if (owned_accessories & bit) == 0:
+        var price := 100 + index * 65
+        if coins < price:
+            return
+        coins -= price
+        owned_accessories |= bit
+    equipped_accessory = index
+    _save_progress()
+    _show_rewards()
 
 func _start_level() -> void:
     _start_selected_level(unlocked_level)
