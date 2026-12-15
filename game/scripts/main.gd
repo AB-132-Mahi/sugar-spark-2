@@ -23,7 +23,9 @@ var coins := 0
 var gems := 0
 var stars := 0
 var failed_attempts := 0
-var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 1, "nova": 1}
+var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 0, "nova": 0}
+var rainbow_unlocked := false
+var nova_unlocked := false
 var game_active := false
 
 var score_label: Label
@@ -51,7 +53,9 @@ func _load_progress() -> void:
         booster_counts["shuffle"] = int(cfg.get_value("boosters", "shuffle", 3))
         booster_counts["hammer"] = int(cfg.get_value("boosters", "hammer", 2))
         booster_counts["rainbow"] = int(cfg.get_value("boosters", "rainbow", 1))
-        booster_counts["nova"] = int(cfg.get_value("boosters", "nova", 1))
+        booster_counts["nova"] = int(cfg.get_value("boosters", "nova", 0))
+        rainbow_unlocked = bool(cfg.get_value("boosters", "rainbow_unlocked", false))
+        nova_unlocked = bool(cfg.get_value("boosters", "nova_unlocked", false))
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
@@ -63,6 +67,8 @@ func _save_progress() -> void:
     cfg.set_value("wallet", "stars", stars)
     for booster_name in booster_counts:
         cfg.set_value("boosters", booster_name, booster_counts[booster_name])
+    cfg.set_value("boosters", "rainbow_unlocked", rainbow_unlocked)
+    cfg.set_value("boosters", "nova_unlocked", nova_unlocked)
     cfg.save(SAVE_PATH)
 
 func _clear_screen() -> void:
@@ -189,9 +195,7 @@ func _start_level() -> void:
 
 func _start_selected_level(value: int) -> void:
     level = clampi(value, 1, unlocked_level)
-    if level >= 250: booster_counts["nova"] = maxi(booster_counts["nova"], 1)
-    if level >= 100: booster_counts["rainbow"] = maxi(booster_counts["rainbow"], 1)
-    score = 0
+     score = 0
     moves = maxi(18, 30 - int(level / 60))
     collected = 0
     target = 30 + int(level * 1.5)
@@ -498,6 +502,12 @@ func _check_game_state() -> void:
         stars += rating
         gems += 1 if rating == 3 else 0
         unlocked_level = maxi(unlocked_level, level + 1)
+        if unlocked_level >= 100 and not rainbow_unlocked:
+            rainbow_unlocked = true
+            booster_counts["rainbow"] += 1
+        if unlocked_level >= 250 and not nova_unlocked:
+            nova_unlocked = true
+            booster_counts["nova"] += 1
         level = unlocked_level
         failed_attempts = 0
         _save_progress()
@@ -587,7 +597,7 @@ func _use_hammer() -> void:
 
 func _use_rainbow_burst() -> void:
     if not game_active: return
-    if level < 100:
+    if not rainbow_unlocked or level < 100:
         message_label.text = "Rainbow Burst unlocks at Level 100."
         return
     if booster_counts["rainbow"] <= 0:
@@ -615,7 +625,7 @@ func _use_rainbow_burst() -> void:
 
 func _use_crystal_nova() -> void:
     if not game_active: return
-    if level < 250:
+    if not nova_unlocked or level < 250:
         message_label.text = "Crystal Nova unlocks at Level 250."
         return
     if booster_counts["nova"] <= 0:
