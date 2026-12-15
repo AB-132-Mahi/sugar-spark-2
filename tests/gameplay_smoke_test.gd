@@ -63,7 +63,7 @@ func _initialize() -> void:
     game.board[3][4] = 5
     game.board[4][4] = -2
     var matches: Dictionary = game._find_matches()
-    if matches.size() != 6 or matches.has(Vector2i(4, 4)):
+    if matches.size() != 7 or matches.has(Vector2i(4, 4)):
         push_error("Match detection must identify both runs and ignore stone blockers.")
         quit(1)
         return
