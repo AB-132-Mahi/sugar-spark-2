@@ -202,7 +202,7 @@ func _start_level() -> void:
 
 func _start_selected_level(value: int) -> void:
     level = clampi(value, 1, unlocked_level)
-     score = 0
+    score = 0
     moves = maxi(18, 30 - int(level / 60))
     collected = 0
     target = 30 + int(level * 1.5)
