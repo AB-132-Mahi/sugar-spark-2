@@ -94,7 +94,7 @@ func _initialize() -> void:
         ["nova", 249, false], ["nova", 250, true]
     ]
     for check in booster_checks:
-        if game._is_booster_unlocked(check[0], check[1]) != check[2]:
+        if game._is_booster_unlocked(str(check[0]), int(check[1])) != bool(check[2]):
             push_error("%s booster unlock boundary is incorrect at level %d." % [check[0], check[1]])
             quit(1)
             return
