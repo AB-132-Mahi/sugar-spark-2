@@ -468,14 +468,26 @@ func _show_game(rebuild_board: bool = true) -> void:
     layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
-    tools.add_child(_make_button("🔀 SHUFFLE ×%d" % booster_counts["shuffle"], _use_shuffle, 42))
-    tools.add_child(_make_button("🔨 HAMMER ×%d" % booster_counts["hammer"], _use_hammer, 42))
+    var shuffle_unlocked := _is_booster_unlocked("shuffle")
+    var shuffle_button := _make_button("🔀 SHUFFLE ×%d" % booster_counts["shuffle"] if shuffle_unlocked else "🔒 SHUFFLE • LV20", _use_shuffle, 42)
+    shuffle_button.disabled = not shuffle_unlocked
+    tools.add_child(shuffle_button)
+    var hammer_unlocked := _is_booster_unlocked("hammer")
+    var hammer_button := _make_button("🔨 HAMMER ×%d" % booster_counts["hammer"] if hammer_unlocked else "🔒 HAMMER • LV50", _use_hammer, 42)
+    hammer_button.disabled = not hammer_unlocked
+    tools.add_child(hammer_button)
     layout.add_child(tools)
     var power_tools := HBoxContainer.new()
-    var rainbow_text := "🌈 RAINBOW ×%d" % booster_counts["rainbow"] if level >= 100 and rainbow_unlocked else "🌈 RAINBOW • LV100"
-    var nova_text := "💎 NOVA ×%d" % booster_counts["nova"] if level >= 250 and nova_unlocked else "💎 NOVA • LV250"
-    power_tools.add_child(_make_button(rainbow_text, _use_rainbow_burst, 42))
-    power_tools.add_child(_make_button(nova_text, _use_crystal_nova, 42))
+    var rainbow_available := _is_booster_unlocked("rainbow") and rainbow_unlocked
+    var nova_available := _is_booster_unlocked("nova") and nova_unlocked
+    var rainbow_text := "🌈 RAINBOW ×%d" % booster_counts["rainbow"] if rainbow_available else "🔒 RAINBOW • LV100"
+    var nova_text := "💎 NOVA ×%d" % booster_counts["nova"] if nova_available else "🔒 NOVA • LV250"
+    var rainbow_button := _make_button(rainbow_text, _use_rainbow_burst, 42)
+    rainbow_button.disabled = not rainbow_available
+    power_tools.add_child(rainbow_button)
+    var nova_button := _make_button(nova_text, _use_crystal_nova, 42)
+    nova_button.disabled = not nova_available
+    power_tools.add_child(nova_button)
     layout.add_child(power_tools)
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
@@ -674,6 +686,23 @@ func _swap(a: Vector2i, b: Vector2i) -> void:
         specials[b] = sa
     if sb != "":
         specials[a] = sb
+
+func _booster_unlock_level(booster_name: String) -> int:
+    match booster_name:
+        "shuffle":
+            return 20
+        "hammer":
+            return 50
+        "rainbow":
+            return 100
+        "nova":
+            return 250
+        _:
+            return 999999
+
+func _is_booster_unlocked(booster_name: String, at_level: int = -1) -> bool:
+    var checked_level := level if at_level < 0 else at_level
+    return checked_level >= _booster_unlock_level(booster_name)
 
 func _level_cap() -> int:
     if unlocked_level >= 1500:
@@ -1019,7 +1048,7 @@ func _board_has_valid_move() -> bool:
 
 func _use_shuffle() -> void:
     if not game_active: return
-    if level < 20:
+    if not _is_booster_unlocked("shuffle"):
         message_label.text = "Shuffle booster unlocks at Level 20."
         return
     if booster_counts["shuffle"] <= 0:
@@ -1046,7 +1075,7 @@ func _use_shuffle() -> void:
 
 func _use_hammer() -> void:
     if not game_active: return
-    if level < 50:
+    if not _is_booster_unlocked("hammer"):
         message_label.text = "Hammer booster unlocks at Level 50."
         return
     if booster_counts["hammer"] <= 0:
@@ -1083,7 +1112,7 @@ func _use_hammer() -> void:
 
 func _use_rainbow_burst() -> void:
     if not game_active: return
-    if not rainbow_unlocked or level < 100:
+    if not rainbow_unlocked or not _is_booster_unlocked("rainbow"):
         message_label.text = "Rainbow Burst unlocks at Level 100."
         return
     if booster_counts["rainbow"] <= 0:
@@ -1109,7 +1138,7 @@ func _use_rainbow_burst() -> void:
 
 func _use_crystal_nova() -> void:
     if not game_active: return
-    if not nova_unlocked or level < 250:
+    if not nova_unlocked or not _is_booster_unlocked("nova"):
         message_label.text = "Crystal Nova unlocks at Level 250."
         return
     if booster_counts["nova"] <= 0:
