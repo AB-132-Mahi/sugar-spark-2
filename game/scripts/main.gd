@@ -605,7 +605,23 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             break
     message_label.text = "INCREDIBLE %d× COMBO! Sparky is cheering!" % chain if chain > 1 else "Sweet move, Champion! Keep shining!"
     last_swap_to = Vector2i(-1, -1)
+    if collected < target and moves > 0:
+        _ensure_board_playable()
     _refresh_board()
+
+func _ensure_board_playable() -> void:
+    if _board_has_valid_move():
+        return
+    for attempt in range(200):
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] != -2:
+                    board[y][x] = randi_range(0, TYPES.size() - 1)
+        specials.clear()
+        if _find_matches().is_empty() and _board_has_valid_move():
+            message_label.text = "✨ Sparky refreshed the board — a new move is ready!"
+            return
+    message_label.text = "✨ Keep exploring — try a different match!"
 
 func _collapse_columns() -> void:
     for x in range(SIZE):
