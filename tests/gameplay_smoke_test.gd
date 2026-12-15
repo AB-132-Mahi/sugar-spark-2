@@ -3,14 +3,13 @@ extends SceneTree
 func _initialize() -> void:
     var game_script = load("res://game/scripts/main.gd")
     var game: Variant = game_script.new()
-    root.add_child(game)
+    game.grid = GridContainer.new()
+    game.add_child(game.grid)
 
     game.unlocked_level = 100
     game.level = 4
     game.target_type = 0
     game.target = 19
-    game.grid = GridContainer.new()
-    game.add_child(game.grid)
     game._create_board()
     if game.board.size() != 10 or not game._find_matches().is_empty() or not game._board_has_valid_move():
         push_error("Level 4 board must be 10x10, match-free at start, and have a legal move.")
@@ -40,6 +39,6 @@ func _initialize() -> void:
         quit(1)
         return
 
-    game.queue_free()
+    game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
