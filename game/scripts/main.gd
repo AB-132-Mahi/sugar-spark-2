@@ -976,11 +976,12 @@ func _show_result(won: bool, rating: int) -> void:
 func _give_hint() -> void:
     if not game_active: return
     var matches := _find_matches()
+    var directions: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
     for y in range(SIZE):
         for x in range(SIZE):
             var here := Vector2i(x, y)
-            for direction in [Vector2i(1, 0), Vector2i(0, 1)]:
-                var there := here + direction
+            for direction in directions:
+                var there: Vector2i = here + direction
                 if there.x >= SIZE or there.y >= SIZE: continue
                 if board[here.y][here.x] == -2 or board[there.y][there.x] == -2: continue
                 _swap(here, there)
