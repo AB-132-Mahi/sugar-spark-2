@@ -380,6 +380,19 @@ func _choose_accessory(index: int) -> void:
     _save_progress()
     _show_rewards()
 
+func _boss_index_for_level(level_number: int) -> int:
+    return int(level_number / 5 - 1) % 3 if level_number > 0 and level_number % 5 == 0 else -1
+
+func _boss_move_penalty(level_number: int) -> int:
+    return 3 if _boss_index_for_level(level_number) == 1 else 0
+
+func _boss_target_bonus(level_number: int) -> int:
+    return 15 if _boss_index_for_level(level_number) == 2 else 0
+
+func _boss_extra_obstacles(level_number: int) -> int:
+    # Choco Doom reinforces the board from the first obstacle-capable encounter.
+    return 3 if _boss_index_for_level(level_number) == 0 and level_number >= 10 else 0
+
 func _start_level() -> void:
     _start_selected_level(unlocked_level)
 
@@ -395,12 +408,8 @@ func _start_selected_level(value: int) -> void:
         target = 18 + int(level * 0.25)
     else:
         target = 30 + int(level * 0.5)
-    if level % 5 == 0:
-        var boss_index := int(level / 5 - 1) % 3
-        if boss_index == 1:
-            moves = maxi(15, moves - 3)
-        elif boss_index == 2:
-            target += 15
+    moves = maxi(15, moves - _boss_move_penalty(level))
+    target += _boss_target_bonus(level)
     selected = Vector2i(-1, -1)
     last_swap_to = Vector2i(-1, -1)
     specials.clear()
@@ -504,9 +513,7 @@ func _create_board() -> void:
         board.append(row)
     var blocker_positions: Array[Vector2i] = []
     if level >= 10:
-        var boss_obstacles := 0
-        if level % 15 == 5:
-            boss_obstacles = 3
+        var boss_obstacles := _boss_extra_obstacles(level)
         var obstacle_count := mini(2 + int(level / 25) + boss_obstacles, 12)
         if level % 10 == 0:
             # Four rotating, authored milestone patterns keep the valley readable
