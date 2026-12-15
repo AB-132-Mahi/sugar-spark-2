@@ -19,13 +19,13 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Match detection, cascading refills, score, moves and collection goals.
 - Special Sugar: Striped, Wrapped (T/L), Rainbow, Fire, Lightning, Crystal Bomb and Magic Star.
 - Special-piece swaps activate effects; swapping two specials combines their clears.
-- Stone blockers, segmented gravity, blocker breaking and two authored obstacle formations for milestone levels.
+- Stone blockers, segmented gravity, blocker breaking and four rotating authored obstacle formations for milestone levels.
 - Colour-specific Sugar collection objectives on every fourth level, with difficulty scaling.
 - Level progression, local save data, coins, stars and gems.
 - Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250).
 - Persistent booster inventory and local daily login streak rewards.
 - Villain boss challenges featuring Choco Doom, Jelly Jinx and Lord Licorice.
-- Approved Sparky character artwork on the home screen, gameplay HUD and wardrobe preview; dialogue, help screen, adaptive retry encouragement, match pop animation, CC0 swap/match sound effects and looping CC0 background music with a saved music toggle, optional sound-effect toggle and subtle Sparky idle breathing animation.
+- Sparky character artwork asset on the home screen, gameplay HUD and wardrobe preview; dialogue, help screen, adaptive retry encouragement, match pop animation, CC0 swap/match sound effects and looping CC0 background music with a saved music toggle, optional sound-effect toggle and subtle Sparky idle breathing animation.
 - Local Sparky wardrobe with 12 outfit choices and 20 accessories; owned items and equipped selections persist on-device.
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
 - CI gameplay checks cover 10×10 board generation, clean starting boards, legal moves, milestone blockers and level-cap expansion.
@@ -33,7 +33,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 ## Still required before production release
 
 - Device-level gameplay, usability, performance and compatibility testing.
-- Full character animation (beyond the current idle breathing effect) and actual outfit/accessory rendering; sugar-piece and background-art polish.
+- Full character animation (beyond the current idle breathing effect) and actual outfit/accessory rendering; wardrobe selections currently save locally but do not yet change the character artwork. Sugar-piece and background-art polish.
 - More authored level layouts, obstacle varieties, boss visuals and balance tuning.
 - Secure account login and cloud save.
 - Online leaderboard, country flags, referral tracking and festival/event service.
