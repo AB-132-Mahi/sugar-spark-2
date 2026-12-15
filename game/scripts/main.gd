@@ -23,7 +23,7 @@ var coins := 0
 var gems := 0
 var stars := 0
 var failed_attempts := 0
-var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 1}
+var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 1, "nova": 1}
 var game_active := false
 
 var score_label: Label
@@ -183,6 +183,8 @@ func _start_level() -> void:
 
 func _start_selected_level(value: int) -> void:
     level = clampi(value, 1, unlocked_level)
+    if level >= 250: booster_counts["nova"] = maxi(booster_counts["nova"], 1)
+    if level >= 100: booster_counts["rainbow"] = maxi(booster_counts["rainbow"], 1)
     score = 0
     moves = maxi(20, 30 - int(level / 40))
     collected = 0
@@ -229,10 +231,14 @@ func _show_game() -> void:
     message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
     layout.add_child(message_label)
     var tools := HBoxContainer.new()
-    tools.add_child(_make_button("💡 HINT", _give_hint, 46))
-    tools.add_child(_make_button("🔀 SHUFFLE", _use_shuffle, 46))
-    tools.add_child(_make_button("💥 HAMMER", _use_hammer, 46))
+    tools.add_child(_make_button("💡 HINT", _give_hint, 42))
+    tools.add_child(_make_button("🔀 SHUFFLE", _use_shuffle, 42))
+    tools.add_child(_make_button("💥 HAMMER", _use_hammer, 42))
     layout.add_child(tools)
+    var power_tools := HBoxContainer.new()
+    power_tools.add_child(_make_button("🌈 RAINBOW", _use_rainbow_burst, 42))
+    power_tools.add_child(_make_button("💎 NOVA", _use_crystal_nova, 42))
+    layout.add_child(power_tools)
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
 func _create_board() -> void:
@@ -273,6 +279,8 @@ func _refresh_board() -> void:
                     cell.text = "⚡"
                 elif special_name == "wrapped":
                     cell.text = "💠"
+                elif special_name == "fire":
+                    cell.text = "🔥"
             cell.add_theme_color_override("font_color", COLORS[piece])
             cell.add_theme_color_override("font_hover_color", Color.WHITE)
             cell.add_theme_stylebox_override("normal", _cell_style())
@@ -282,7 +290,7 @@ func _refresh_board() -> void:
     if score_label:
         score_label.text = "SCORE %d" % score
         moves_label.text = "MOVES %d" % moves
-        goal_label.text = "COLLECT %d / %d" % [collected, target]
+        goal_label.text = _level_objective_text()
 
 func _cell_style() -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -336,6 +344,13 @@ func _swap(a: Vector2i, b: Vector2i) -> void:
     if sb != "":
         specials[a] = sb
 
+func _level_objective_text() -> String:
+    var boss := ""
+    if level % 5 == 0:
+        var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+        boss = "  •  BOSS: " + villains[int(level / 5 - 1) % villains.size()]
+    return "COLLECT %d / %d%s" % [collected, target, boss]
+
 func _find_matches() -> Dictionary:
     var found := {}
     for y in range(SIZE):
@@ -386,13 +401,25 @@ func _resolve_matches() -> void:
                         for xx in range(SIZE):
                             if board[yy][xx] == colour:
                                 clear_set[Vector2i(xx, yy)] = true
+                elif kind == "fire":
+                    for yy in range(maxi(0, point.y - 2), mini(SIZE, point.y + 3)):
+                        for xx in range(maxi(0, point.x - 2), mini(SIZE, point.x + 3)):
+                            clear_set[Vector2i(xx, yy)] = true
         var create_kind := ""
         if matches.size() >= 5:
             create_kind = "rainbow"
         elif matches.size() == 4:
             create_kind = "striped"
-        elif matches.size() >= 3 and (chain > 1):
-            create_kind = "wrapped"
+        else:
+            for point in matches:
+                var horizontal := 0
+                var vertical := 0
+                for other in matches:
+                    if other.y == point.y: horizontal += 1
+                    if other.x == point.x: vertical += 1
+                if horizontal >= 3 and vertical >= 3:
+                    create_kind = "wrapped"
+                    break
         var keep := last_swap_to
         if create_kind != "" and matches.has(keep):
             clear_set.erase(keep)
@@ -532,3 +559,55 @@ func _use_hammer() -> void:
     _refresh_board()
     _check_game_state()
 
+
+func _use_rainbow_burst() -> void:
+    if not game_active: return
+    if level < 100:
+        message_label.text = "Rainbow Burst unlocks at Level 100."
+        return
+    if booster_counts["rainbow"] <= 0:
+        message_label.text = "No Rainbow Bursts left."
+        return
+    if selected.x < 0:
+        message_label.text = "Select a Sugar piece first."
+        return
+    booster_counts["rainbow"] -= 1
+    var colour: int = board[selected.y][selected.x]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if board[y][x] == colour:
+                board[y][x] = -1
+                specials.erase(Vector2i(x, y))
+                collected += 1
+                score += 20
+    selected = Vector2i(-1, -1)
+    moves -= 1
+    _collapse_columns()
+    message_label.text = "RAINBOW BURST! A whole colour vanished!"
+    _refresh_board()
+    _check_game_state()
+
+func _use_crystal_nova() -> void:
+    if not game_active: return
+    if level < 250:
+        message_label.text = "Crystal Nova unlocks at Level 250."
+        return
+    if booster_counts["nova"] <= 0:
+        message_label.text = "No Crystal Novas left."
+        return
+    if selected.x < 0:
+        message_label.text = "Select a Sugar piece first."
+        return
+    booster_counts["nova"] -= 1
+    for y in range(maxi(0, selected.y - 1), mini(SIZE, selected.y + 2)):
+        for x in range(maxi(0, selected.x - 1), mini(SIZE, selected.x + 2)):
+            board[y][x] = -1
+            specials.erase(Vector2i(x, y))
+            collected += 1
+            score += 30
+    selected = Vector2i(-1, -1)
+    moves -= 1
+    _collapse_columns()
+    message_label.text = "CRYSTAL NOVA! Nearby Sugar shattered!"
+    _refresh_board()
+    _check_game_state()
