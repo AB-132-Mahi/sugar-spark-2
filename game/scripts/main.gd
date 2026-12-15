@@ -878,18 +878,15 @@ func _use_rainbow_burst() -> void:
     booster_counts["rainbow"] -= 1
     _save_progress()
     var colour: int = board[selected.y][selected.x]
+    var burst_cells := {}
     for y in range(SIZE):
         for x in range(SIZE):
             if board[y][x] == colour:
-                board[y][x] = -1
-                specials.erase(Vector2i(x, y))
-                collected += 1
-                score += 20
+                burst_cells[Vector2i(x, y)] = true
     selected = Vector2i(-1, -1)
     moves -= 1
-    _collapse_columns()
-    await _resolve_matches()
-    message_label.text = "RAINBOW BURST! A whole colour vanished!"
+    await _resolve_matches(burst_cells)
+    message_label.text = "RAINBOW BURST! Specials chain-reacted across the board!"
     _refresh_board()
     _check_game_state()
 
@@ -906,18 +903,15 @@ func _use_crystal_nova() -> void:
         return
     booster_counts["nova"] -= 1
     _save_progress()
+    var nova_cells := {}
     for y in range(maxi(0, selected.y - 1), mini(SIZE, selected.y + 2)):
         for x in range(maxi(0, selected.x - 1), mini(SIZE, selected.x + 2)):
             if board[y][x] >= 0:
-                board[y][x] = -1
-                specials.erase(Vector2i(x, y))
-                collected += 1
-                score += 30
+                nova_cells[Vector2i(x, y)] = true
     selected = Vector2i(-1, -1)
     moves -= 1
-    _collapse_columns()
-    await _resolve_matches()
-    message_label.text = "CRYSTAL NOVA! Nearby Sugar shattered!"
+    await _resolve_matches(nova_cells)
+    message_label.text = "CRYSTAL NOVA! Nearby Sugar and specials chain-reacted!"
     _refresh_board()
     _check_game_state()
 
