@@ -28,11 +28,26 @@ func _initialize() -> void:
         quit(1)
         return
 
-    # Each consecutive boss milestone rotates to a distinct authored blocker lane.
+    # Validate every boss milestone through level 100, not just the first few.
+    # Consecutive encounters must rotate boss identity and authored board lanes.
     var formation_signatures: Array[String] = []
-    for milestone in [10, 15, 20, 25]:
+    var previous_boss_index := -1
+    for milestone in range(10, 101, 5):
         game.level = milestone
         game._create_board()
+        var boss_index := int(milestone / 5 - 1) % 3
+        if game._boss_index_for_level(milestone) != boss_index:
+            push_error("Boss rotation is incorrect at level %d." % milestone)
+            quit(1)
+            return
+        if game._boss_move_penalty(milestone) != (3 if boss_index == 1 else 0):
+            push_error("Boss move modifier is incorrect at level %d." % milestone)
+            quit(1)
+            return
+        if game._boss_target_bonus(milestone) != (15 if boss_index == 2 else 0):
+            push_error("Boss target modifier is incorrect at level %d." % milestone)
+            quit(1)
+            return
         var positions: Array[String] = []
         for y in range(10):
             for x in range(10):
@@ -40,13 +55,19 @@ func _initialize() -> void:
                     positions.append("%d,%d" % [x, y])
         formation_signatures.append(",".join(positions))
         if positions.size() < 2 or not game._find_matches().is_empty() or not game._board_has_valid_move():
-            push_error("Milestone %d must retain blockers, a clean board and a legal move." % milestone)
+            push_error("Boss level %d must have blockers, a clean board and a legal move." % milestone)
             quit(1)
             return
-    if formation_signatures[0] == formation_signatures[1] or formation_signatures[1] == formation_signatures[2] or formation_signatures[2] == formation_signatures[3]:
-        push_error("Consecutive milestone levels must use distinct authored blocker formations.")
-        quit(1)
-        return
+        if boss_index == previous_boss_index:
+            push_error("Boss identity must rotate at every fifth-level encounter.")
+            quit(1)
+            return
+        previous_boss_index = boss_index
+    for i in range(1, formation_signatures.size()):
+        if formation_signatures[i - 1] == formation_signatures[i]:
+            push_error("Consecutive boss levels must use distinct authored blocker formations.")
+            quit(1)
+            return
 
     # Match detection must find horizontal and vertical runs, but never count blockers.
     game.board = []
