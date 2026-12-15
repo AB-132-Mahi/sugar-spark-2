@@ -682,6 +682,25 @@ func _give_hint() -> void:
                     return
     message_label.text = "No easy match found. Try a shuffle!"
 
+func _board_has_valid_move() -> bool:
+    for y in range(SIZE):
+        for x in range(SIZE):
+            var here := Vector2i(x, y)
+            if board[y][x] < 0:
+                continue
+            for direction in [Vector2i(1, 0), Vector2i(0, 1)]:
+                var there: Vector2i = here + direction
+                if there.x >= SIZE or there.y >= SIZE:
+                    continue
+                if board[there.y][there.x] < 0:
+                    continue
+                _swap(here, there)
+                var works := not _find_matches().is_empty()
+                _swap(here, there)
+                if works:
+                    return true
+    return false
+
 func _use_shuffle() -> void:
     if not game_active: return
     if level < 20:
@@ -690,15 +709,24 @@ func _use_shuffle() -> void:
     if booster_counts["shuffle"] <= 0:
         message_label.text = "No Shuffle boosters left."
         return
+    var playable := false
+    for attempt in range(200):
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] != -2:
+                    board[y][x] = randi_range(0, TYPES.size() - 1)
+        specials.clear()
+        if _find_matches().is_empty() and _board_has_valid_move():
+            playable = true
+            break
+    if not playable:
+        message_label.text = "✨ Board refresh failed. Try another move!"
+        _refresh_board()
+        return
     booster_counts["shuffle"] -= 1
     _save_progress()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            if board[y][x] != -2:
-                board[y][x] = randi_range(0, TYPES.size() - 1)
-    specials.clear()
     _refresh_board()
-    message_label.text = "✨ Sugar board shuffled! Stone blockers remain in place."
+    message_label.text = "✨ Fresh Sugar board! No auto-matches—your next move is ready!"
 
 func _use_hammer() -> void:
     if not game_active: return
