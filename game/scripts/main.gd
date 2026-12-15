@@ -1,165 +1,291 @@
 extends Control
 
 const SIZE := 10
-const TYPES := ["◆", "●", "✦", "♦", "★"]
+const TYPES := ["◆", "●", "✦", "♦", "★", "⬟"]
 const COLORS := [
-    Color("#55D6FF"),
-    Color("#FF78B7"),
-    Color("#FFE16A"),
-    Color("#A78BFA"),
-    Color("#72E6A0")
+    Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
+    Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
 ]
+const SAVE_PATH := "user://sugar_spark_progress.cfg"
 
 var board: Array = []
 var cells: Array = []
+var specials: Dictionary = {}
 var selected := Vector2i(-1, -1)
+var last_swap_to := Vector2i(-1, -1)
 var score := 0
 var moves := 30
 var collected := 0
 var target := 30
+var level := 1
+var unlocked_level := 1
+var coins := 0
+var gems := 0
+var stars := 0
+var failed_attempts := 0
+var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 1}
+var game_active := false
 
 var score_label: Label
 var moves_label: Label
 var goal_label: Label
 var message_label: Label
 var grid: GridContainer
+var board_panel: PanelContainer
+var root_layout: VBoxContainer
 
 func _ready() -> void:
     randomize()
-    _build_game()
+    _load_progress()
+    _show_home()
 
-func _build_game() -> void:
-    var bg = ColorRect.new()
+func _load_progress() -> void:
+    var cfg := ConfigFile.new()
+    if cfg.load(SAVE_PATH) == OK:
+        unlocked_level = int(cfg.get_value("progress", "unlocked_level", 1))
+        level = int(cfg.get_value("progress", "level", 1))
+        coins = int(cfg.get_value("wallet", "coins", 0))
+        gems = int(cfg.get_value("wallet", "gems", 0))
+        stars = int(cfg.get_value("wallet", "stars", 0))
+        failed_attempts = int(cfg.get_value("progress", "failed_attempts", 0))
+
+func _save_progress() -> void:
+    var cfg := ConfigFile.new()
+    cfg.set_value("progress", "unlocked_level", unlocked_level)
+    cfg.set_value("progress", "level", level)
+    cfg.set_value("progress", "failed_attempts", failed_attempts)
+    cfg.set_value("wallet", "coins", coins)
+    cfg.set_value("wallet", "gems", gems)
+    cfg.set_value("wallet", "stars", stars)
+    cfg.save(SAVE_PATH)
+
+func _clear_screen() -> void:
+    for child in get_children():
+        child.queue_free()
+    await get_tree().process_frame
+
+func _make_background() -> void:
+    var bg := ColorRect.new()
     bg.color = Color("#170D35")
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(bg)
 
-    var layout = VBoxContainer.new()
-    layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+func _make_label(value: String, size: int = 18, color: Color = Color.WHITE) -> Label:
+    var label := Label.new()
+    label.text = value
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_size_override("font_size", size)
+    label.add_theme_color_override("font_color", color)
+    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    return label
+
+func _make_button(value: String, callback: Callable, min_height: float = 52.0) -> Button:
+    var button := Button.new()
+    button.text = value
+    button.custom_minimum_size = Vector2(0, min_height)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_size_override("font_size", 18)
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color("#50368A")
+    normal.set_corner_radius_all(14)
+    normal.set_border_width_all(2)
+    normal.border_color = Color("#A98BE8")
+    var hover := normal.duplicate()
+    hover.bg_color = Color("#6949AA")
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", hover)
+    button.pressed.connect(callback)
+    return button
+
+func _make_layout() -> VBoxContainer:
+    _make_background()
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    margin.add_theme_constant_override("margin_left", 18)
+    margin.add_theme_constant_override("margin_right", 18)
+    margin.add_theme_constant_override("margin_top", 24)
+    margin.add_theme_constant_override("margin_bottom", 18)
+    add_child(margin)
+    var layout := VBoxContainer.new()
     layout.add_theme_constant_override("separation", 12)
-    layout.add_theme_constant_override("margin_left", 16)
-    layout.add_theme_constant_override("margin_right", 16)
-    layout.add_theme_constant_override("margin_top", 24)
-    layout.add_theme_constant_override("margin_bottom", 18)
-    add_child(layout)
+    layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    margin.add_child(layout)
+    root_layout = layout
+    return layout
 
-    var title = Label.new()
-    title.text = "✨ SUGAR SPARK 2.0 ✨"
-    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 30)
-    title.add_theme_color_override("font_color", Color("#FFD86B"))
-    layout.add_child(title)
+func _show_home() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    var spacer := Control.new()
+    spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout.add_child(spacer)
+    layout.add_child(_make_label("✨ SUGAR SPARK 2.0 ✨", 34, Color("#FFD86B")))
+    layout.add_child(_make_label("A MAGICAL SUGAR ADVENTURE", 16, Color("#D9C8FF")))
+    layout.add_child(_make_label("⭐ SPARKY ⭐\nHey Champion! Ready to make some magic?", 23, Color("#FFE16A")))
+    layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
+    layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
+    layout.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map))
+    layout.add_child(_make_button("❔  HOW TO PLAY", _show_help))
+    layout.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards))
+    var footer := _make_label("Match • Discover • Shine", 14, Color("#BDA9E8"))
+    layout.add_child(footer)
+    var bottom := Control.new()
+    bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout.add_child(bottom)
 
-    var subtitle = Label.new()
-    subtitle.text = "MAGICAL MATCH-3 ADVENTURE"
-    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_font_size_override("font_size", 15)
-    subtitle.add_theme_color_override("font_color", Color("#D9C8FF"))
-    layout.add_child(subtitle)
+func _show_map() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("🗺 SUGAR VALLEY", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("Your magical journey • Unlocked: %d" % unlocked_level, 16, Color("#D9C8FF")))
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    layout.add_child(scroll)
+    var level_grid := GridContainer.new()
+    level_grid.columns = 4
+    level_grid.add_theme_constant_override("h_separation", 8)
+    level_grid.add_theme_constant_override("v_separation", 8)
+    level_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(level_grid)
+    for i in range(1, min(unlocked_level + 9, 101)):
+        var number := i
+        var b := Button.new()
+        b.text = "🔒" if number > unlocked_level else str(number)
+        b.disabled = number > unlocked_level
+        b.custom_minimum_size = Vector2(0, 58)
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        b.add_theme_font_size_override("font_size", 18)
+        b.pressed.connect(func(): _start_selected_level(number))
+        level_grid.add_child(b)
+    layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
-    var hud = HBoxContainer.new()
-    hud.alignment = BoxContainer.ALIGNMENT_CENTER
-    layout.add_child(hud)
+func _show_help() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar. Five-piece matches create RAINBOW Sugar.\n\n5. Special Sugar clears rows, columns or matching colours.\n\n6. Earn stars and coins to keep progressing!", 19))
+    layout.add_child(_make_button("GOT IT — LET'S PLAY", _start_level))
+    layout.add_child(_make_button("⌂ HOME", _show_home, 46))
 
-    score_label = _make_label("SCORE: 0")
-    moves_label = _make_label("MOVES: 30")
+func _show_rewards() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("SPARKY'S REWARDS", 29, Color("#FFD86B")))
+    layout.add_child(_make_label("⭐ Stars: %d\n🪙 Gold Coins: %d\n💎 Gems: %d" % [stars, coins, gems], 23))
+    layout.add_child(_make_label("Booster unlock milestones\nLevel 20 • Shuffle\nLevel 50 • Hammer\nLevel 100 • Rainbow\nLevel 250 • Power boost", 18, Color("#D9C8FF")))
+    layout.add_child(_make_label("Sparky outfit collection and online rewards are planned for a future content update.", 15))
+    layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _start_level() -> void:
+    _start_selected_level(unlocked_level)
+
+func _start_selected_level(value: int) -> void:
+    level = clampi(value, 1, unlocked_level)
+    score = 0
+    moves = maxi(20, 30 - int(level / 40))
+    collected = 0
+    target = 30 + int(level * 1.5)
+    selected = Vector2i(-1, -1)
+    last_swap_to = Vector2i(-1, -1)
+    specials.clear()
+    game_active = true
+    _show_game()
+
+func _show_game() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    var top := HBoxContainer.new()
+    top.add_child(_make_button("‹ MAP", _show_map, 42))
+    top.add_child(_make_label("LEVEL %d" % level, 24, Color("#FFD86B")))
+    top.add_child(_make_button("❔", _show_help, 42))
+    layout.add_child(top)
+    var wallet := _make_label("🪙 %d      💎 %d      ⭐ %d" % [coins, gems, stars], 15, Color("#D9C8FF"))
+    layout.add_child(wallet)
+    var hud := HBoxContainer.new()
+    score_label = _make_label("SCORE 0", 16)
+    moves_label = _make_label("MOVES %d" % moves, 16)
     hud.add_child(score_label)
     hud.add_child(moves_label)
-
-    goal_label = _make_label("COLLECT: 0 / 30")
-    goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    layout.add_child(hud)
+    goal_label = _make_label("COLLECT 0 / %d" % target, 18, Color("#FFE16A"))
     layout.add_child(goal_label)
-
-    var spacer = Control.new()
-    spacer.custom_minimum_size.y = 8
-    layout.add_child(spacer)
-
+    board_panel = PanelContainer.new()
+    board_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color("#261747")
+    panel_style.set_corner_radius_all(14)
+    panel_style.set_border_width_all(2)
+    panel_style.border_color = Color("#765CA8")
+    board_panel.add_theme_stylebox_override("panel", panel_style)
+    layout.add_child(board_panel)
     grid = GridContainer.new()
     grid.columns = SIZE
-    grid.add_theme_constant_override("h_separation", 3)
-    grid.add_theme_constant_override("v_separation", 3)
-    grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    layout.add_child(grid)
-
+    grid.add_theme_constant_override("h_separation", 2)
+    grid.add_theme_constant_override("v_separation", 2)
+    board_panel.add_child(grid)
     _create_board()
-
-    message_label = _make_label("Welcome, Champion! Select two nearby Sugar pieces.")
-    message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
     layout.add_child(message_label)
-
-    var sparky = Label.new()
-    sparky.text = "⭐ SPARKY: Let's make some magic!"
-    sparky.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    sparky.add_theme_font_size_override("font_size", 19)
-    sparky.add_theme_color_override("font_color", Color("#FFD86B"))
-    layout.add_child(sparky)
-
-    var help_button = Button.new()
-    help_button.text = "❔ HELP"
-    help_button.custom_minimum_size.y = 48
-    help_button.pressed.connect(_show_help)
-    layout.add_child(help_button)
-
-    var restart_button = Button.new()
-    restart_button.text = "↻ RESTART LEVEL"
-    restart_button.custom_minimum_size.y = 48
-    restart_button.pressed.connect(_restart)
-    layout.add_child(restart_button)
-
-func _make_label(value: String) -> Label:
-    var label = Label.new()
-    label.text = value
-    label.add_theme_font_size_override("font_size", 17)
-    label.add_theme_color_override("font_color", Color.WHITE)
-    return label
+    var tools := HBoxContainer.new()
+    tools.add_child(_make_button("💡 HINT", _give_hint, 46))
+    tools.add_child(_make_button("🔀 SHUFFLE", _use_shuffle, 46))
+    tools.add_child(_make_button("💥 HAMMER", _use_hammer, 46))
+    layout.add_child(tools)
+    layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
 func _create_board() -> void:
     board.clear()
     cells.clear()
-
+    specials.clear()
     for y in range(SIZE):
         var row: Array = []
         var button_row: Array = []
-
         for x in range(SIZE):
-            var piece = randi_range(0, TYPES.size() - 1)
+            var piece := randi_range(0, TYPES.size() - 1)
+            while (x >= 2 and row[x - 1] == piece and row[x - 2] == piece) or (y >= 2 and board[y - 1][x] == piece and board[y - 2][x] == piece):
+                piece = randi_range(0, TYPES.size() - 1)
             row.append(piece)
-
-            var cell = Button.new()
-            cell.custom_minimum_size = Vector2(57, 57)
-            cell.add_theme_font_size_override("font_size", 25)
+            var cell := Button.new()
+            cell.custom_minimum_size = Vector2(51, 51)
+            cell.add_theme_font_size_override("font_size", 23)
             cell.pressed.connect(_on_cell_pressed.bind(x, y))
             grid.add_child(cell)
             button_row.append(cell)
-
         board.append(row)
         cells.append(button_row)
-
     _refresh_board()
 
 func _refresh_board() -> void:
+    if cells.is_empty():
+        return
     for y in range(SIZE):
         for x in range(SIZE):
             var piece: int = board[y][x]
             var cell: Button = cells[y][x]
             cell.text = TYPES[piece]
+            if specials.has(Vector2i(x, y)):
+                var special_name: String = specials[Vector2i(x, y)]
+                if special_name == "rainbow":
+                    cell.text = "🌈"
+                elif special_name == "striped":
+                    cell.text = "⚡"
+                elif special_name == "wrapped":
+                    cell.text = "💠"
             cell.add_theme_color_override("font_color", COLORS[piece])
             cell.add_theme_color_override("font_hover_color", Color.WHITE)
             cell.add_theme_stylebox_override("normal", _cell_style())
             cell.add_theme_stylebox_override("hover", _cell_style())
             cell.add_theme_stylebox_override("pressed", _cell_style())
-            if selected == Vector2i(x, y):
-                cell.modulate = Color("#FFE16A")
-            else:
-                cell.modulate = Color.WHITE
-
-    score_label.text = "SCORE: %d" % score
-    moves_label.text = "MOVES: %d" % moves
-    goal_label.text = "COLLECT: %d / %d" % [collected, target]
+            cell.modulate = Color("#FFE16A") if selected == Vector2i(x, y) else Color.WHITE
+    if score_label:
+        score_label.text = "SCORE %d" % score
+        moves_label.text = "MOVES %d" % moves
+        goal_label.text = "COLLECT %d / %d" % [collected, target]
 
 func _cell_style() -> StyleBoxFlat:
-    var style = StyleBoxFlat.new()
+    var style := StyleBoxFlat.new()
     style.bg_color = Color("#34245B")
     style.set_corner_radius_all(7)
     style.set_border_width_all(1)
@@ -167,129 +293,242 @@ func _cell_style() -> StyleBoxFlat:
     return style
 
 func _on_cell_pressed(x: int, y: int) -> void:
-    if moves <= 0 or collected >= target:
+    if not game_active or moves <= 0 or collected >= target:
         return
-
-    var current = Vector2i(x, y)
-
+    var current := Vector2i(x, y)
     if selected.x == -1:
         selected = current
         _refresh_board()
         return
-
     if selected == current:
         selected = Vector2i(-1, -1)
         _refresh_board()
         return
-
     if abs(selected.x - x) + abs(selected.y - y) != 1:
         selected = current
         _refresh_board()
         return
-
-    var previous = selected
+    var previous := selected
     selected = Vector2i(-1, -1)
+    last_swap_to = current
     _swap(previous, current)
-
-    var matches = _find_matches()
+    var matches := _find_matches()
     if matches.is_empty():
         _swap(previous, current)
-        message_label.text = "No match! Try another move."
+        last_swap_to = Vector2i(-1, -1)
+        message_label.text = "No match. Try another swap!"
         _refresh_board()
         return
-
     moves -= 1
     _resolve_matches()
     _check_game_state()
 
 func _swap(a: Vector2i, b: Vector2i) -> void:
-    var temp = board[a.y][a.x]
+    var temp: int = board[a.y][a.x]
     board[a.y][a.x] = board[b.y][b.x]
     board[b.y][b.x] = temp
+    var sa = specials.get(a, "")
+    var sb = specials.get(b, "")
+    specials.erase(a)
+    specials.erase(b)
+    if sa != "":
+        specials[b] = sa
+    if sb != "":
+        specials[a] = sb
 
 func _find_matches() -> Dictionary:
     var found := {}
-
     for y in range(SIZE):
-        var start = 0
+        var start := 0
         while start < SIZE:
-            var finish = start + 1
+            var finish := start + 1
             while finish < SIZE and board[y][finish] == board[y][start]:
                 finish += 1
             if finish - start >= 3:
                 for x in range(start, finish):
                     found[Vector2i(x, y)] = true
             start = finish
-
     for x in range(SIZE):
-        var start = 0
+        var start := 0
         while start < SIZE:
-            var finish = start + 1
+            var finish := start + 1
             while finish < SIZE and board[finish][x] == board[start][x]:
                 finish += 1
             if finish - start >= 3:
                 for y in range(start, finish):
                     found[Vector2i(x, y)] = true
             start = finish
-
     return found
 
 func _resolve_matches() -> void:
     var chain := 0
-
     while true:
-        var matches = _find_matches()
+        var matches := _find_matches()
         if matches.is_empty():
             break
-
         chain += 1
-        var count = matches.size()
+        var clear_set := {}
+        for point in matches:
+            clear_set[point] = true
+            if specials.has(point):
+                var kind: String = specials[point]
+                if kind == "striped":
+                    for i in range(SIZE):
+                        clear_set[Vector2i(i, point.y)] = true
+                        clear_set[Vector2i(point.x, i)] = true
+                elif kind == "wrapped":
+                    for yy in range(maxi(0, point.y - 1), mini(SIZE, point.y + 2)):
+                        for xx in range(maxi(0, point.x - 1), mini(SIZE, point.x + 2)):
+                            clear_set[Vector2i(xx, yy)] = true
+                elif kind == "rainbow":
+                    var colour: int = board[point.y][point.x]
+                    for yy in range(SIZE):
+                        for xx in range(SIZE):
+                            if board[yy][xx] == colour:
+                                clear_set[Vector2i(xx, yy)] = true
+        var create_kind := ""
+        if matches.size() >= 5:
+            create_kind = "rainbow"
+        elif matches.size() == 4:
+            create_kind = "striped"
+        elif matches.size() >= 3 and (chain > 1):
+            create_kind = "wrapped"
+        var keep := last_swap_to
+        if create_kind != "" and matches.has(keep):
+            clear_set.erase(keep)
+            var safe_type := randi_range(0, TYPES.size() - 1)
+            for attempt in range(TYPES.size()):
+                var has_neighbour := false
+                if keep.x > 0 and board[keep.y][keep.x - 1] == safe_type: has_neighbour = true
+                if keep.x < SIZE - 1 and board[keep.y][keep.x + 1] == safe_type: has_neighbour = true
+                if keep.y > 0 and board[keep.y - 1][keep.x] == safe_type: has_neighbour = true
+                if keep.y < SIZE - 1 and board[keep.y + 1][keep.x] == safe_type: has_neighbour = true
+                if not has_neighbour: break
+                safe_type = (safe_type + 1) % TYPES.size()
+            board[keep.y][keep.x] = safe_type
+            specials[keep] = create_kind
+        var count := clear_set.size()
         score += count * 10 * chain
         collected += count
-
-        for point in matches:
+        for point in clear_set:
             board[point.y][point.x] = -1
-
-        for x in range(SIZE):
-            var remaining: Array = []
-            for y in range(SIZE - 1, -1, -1):
-                if board[y][x] != -1:
-                    remaining.append(board[y][x])
-
-            var index = 0
-            for y in range(SIZE - 1, -1, -1):
-                if index < remaining.size():
-                    board[y][x] = remaining[index]
-                    index += 1
-                else:
-                    board[y][x] = randi_range(0, TYPES.size() - 1)
-
-    if chain > 1:
-        message_label.text = "Amazing! %d COMBOS! Sparky is cheering!" % chain
-    else:
-        message_label.text = "Sweet move! Keep going, Champion!"
-
+            specials.erase(point)
+        _collapse_columns()
+        if collected >= target:
+            break
+    message_label.text = "INCREDIBLE %d× COMBO! Sparky is cheering!" % chain if chain > 1 else "Sweet move, Champion! Keep shining!"
+    last_swap_to = Vector2i(-1, -1)
     _refresh_board()
+
+func _collapse_columns() -> void:
+    for x in range(SIZE):
+        var remaining: Array = []
+        for y in range(SIZE - 1, -1, -1):
+            if board[y][x] != -1:
+                remaining.append({"type": board[y][x], "special": specials.get(Vector2i(x, y), "")})
+        for y in range(SIZE - 1, -1, -1):
+            var index := SIZE - 1 - y
+            if index < remaining.size():
+                board[y][x] = remaining[index]["type"]
+                var kind: String = remaining[index]["special"]
+                specials.erase(Vector2i(x, y))
+                if kind != "":
+                    specials[Vector2i(x, y)] = kind
+            else:
+                board[y][x] = randi_range(0, TYPES.size() - 1)
+                specials.erase(Vector2i(x, y))
 
 func _check_game_state() -> void:
     if collected >= target:
-        message_label.text = "🏆 LEVEL COMPLETE! You're a Sugar Champion!"
+        game_active = false
+        var rating := 1
+        if moves >= 12: rating = 3
+        elif moves >= 5: rating = 2
+        coins += 50 + rating * 20 + int(score / 100)
+        stars += rating
+        gems += 1 if rating == 3 else 0
+        unlocked_level = maxi(unlocked_level, level + 1)
+        level = unlocked_level
+        failed_attempts = 0
+        _save_progress()
+        _show_result(true, rating)
     elif moves <= 0:
-        message_label.text = "Level over! Press Restart and try again."
+        game_active = false
+        failed_attempts += 1
+        _save_progress()
+        _show_result(false, 0)
     _refresh_board()
 
-func _show_help() -> void:
-    message_label.text = "Swap nearby pieces. Match 3 or more same shapes. Collect 30 Sugar pieces in 30 moves!"
+func _show_result(won: bool, rating: int) -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    if won:
+        layout.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
+        layout.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
+        layout.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
+        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [50 + rating * 20 + int(score / 100), rating, 1 if rating == 3 else 0], 19))
+        layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
+    else:
+        layout.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
+        layout.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
+        layout.add_child(_make_label("Goal: %d     Collected: %d" % [target, collected], 18))
+        if failed_attempts >= 10:
+            layout.add_child(_make_label("💡 Sparky's tip: Focus on the lower rows to create cascading matches!", 17, Color("#FFE16A")))
+        layout.add_child(_make_button("TRY AGAIN", func(): _start_selected_level(level), 58))
+    layout.add_child(_make_button("SUGAR VALLEY MAP", _show_map))
+    layout.add_child(_make_button("HOME", _show_home))
 
-func _restart() -> void:
-    score = 0
-    moves = 30
-    collected = 0
+func _give_hint() -> void:
+    if not game_active: return
+    var matches := _find_matches()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            var here := Vector2i(x, y)
+            for direction in [Vector2i(1, 0), Vector2i(0, 1)]:
+                var there := here + direction
+                if there.x >= SIZE or there.y >= SIZE: continue
+                _swap(here, there)
+                var works := not _find_matches().is_empty()
+                _swap(here, there)
+                if works:
+                    selected = here
+                    message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
+                    _refresh_board()
+                    return
+    message_label.text = "No easy match found. Try a shuffle!"
+
+func _use_shuffle() -> void:
+    if not game_active: return
+    if level < 20:
+        message_label.text = "Shuffle booster unlocks at Level 20."
+        return
+    if booster_counts["shuffle"] <= 0:
+        message_label.text = "No Shuffle boosters left."
+        return
+    booster_counts["shuffle"] -= 1
+    for y in range(SIZE):
+        for x in range(SIZE):
+            board[y][x] = randi_range(0, TYPES.size() - 1)
+    specials.clear()
+    _refresh_board()
+    message_label.text = "✨ Sugar board shuffled!"
+
+func _use_hammer() -> void:
+    if not game_active: return
+    if level < 50:
+        message_label.text = "Hammer booster unlocks at Level 50."
+        return
+    if booster_counts["hammer"] <= 0:
+        message_label.text = "No Hammer boosters left."
+        return
+    if selected.x < 0:
+        message_label.text = "Select a Sugar piece first, then tap Hammer."
+        return
+    booster_counts["hammer"] -= 1
+    board[selected.y][selected.x] = randi_range(0, TYPES.size() - 1)
+    specials.erase(selected)
     selected = Vector2i(-1, -1)
-
-    for child in grid.get_children():
-        child.queue_free()
-
-    _create_board()
-    message_label.text = "New level! Let's make some magic!"
+    moves -= 1
     _refresh_board()
+    _check_game_state()
+
