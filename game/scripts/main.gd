@@ -798,7 +798,7 @@ func _show_daily_reward() -> void:
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
 func _claim_daily_reward() -> void:
-    var today := int(Time.get_unix_time_from_system() / 86400)
+    var today := _local_day_index()
     if last_daily_day == today:
         _show_daily_reward()
         return
