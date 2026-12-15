@@ -497,9 +497,13 @@ func _create_board() -> void:
             boss_obstacles = 3
         var obstacle_count := mini(2 + int(level / 25) + boss_obstacles, 12)
         if level % 10 == 0:
+            # Four rotating, authored milestone patterns keep the valley readable
+            # while changing the board's tactical lanes as players progress.
             var formations := [
                 [Vector2i(4, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6), Vector2i(4, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(5, 4)],
-                [Vector2i(3, 3), Vector2i(6, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)]
+                [Vector2i(3, 3), Vector2i(6, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)],
+                [Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(2, 6), Vector2i(7, 6), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5)],
+                [Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)]
             ]
             var formation: Array = formations[int(level / 10) % formations.size()]
             for obstacle in formation:
