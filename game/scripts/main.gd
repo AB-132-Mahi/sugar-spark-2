@@ -185,11 +185,15 @@ func _play_sfx(stream: AudioStream) -> void:
     player.play()
 
 func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
+    # A soft breathing pulse with a tiny side-to-side sway keeps Sparky lively
+    # without pulling attention away from the 10x10 board.
     character.pivot_offset = character.custom_minimum_size / 2.0
     var idle_tween := character.create_tween()
     idle_tween.set_loops()
     idle_tween.tween_property(character, "scale", Vector2.ONE * (1.0 + strength), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    idle_tween.parallel().tween_property(character, "rotation", 0.012, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     idle_tween.tween_property(character, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+    idle_tween.parallel().tween_property(character, "rotation", -0.012, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _apply_sparky_cosmetics(art: TextureRect, accessory_badge: Label) -> void:
     # Keep Sparky recognizable while making the equipped outfit and accessory visible.
