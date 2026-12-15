@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4FBFF"/>
+      <stop offset="0.3" stop-color="#75DFFF"/>
+      <stop offset="0.65" stop-color="#688CFF"/>
+      <stop offset="1" stop-color="#B58AFF"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFF4A8"/>
+      <stop offset="0.55" stop-color="#FFC84A"/>
+      <stop offset="1" stop-color="#F28B35"/>
+    </linearGradient>
+  </defs>
+  <path d="M216 92 293 139 324 231 216 350 108 231 139 139Z" fill="url(#crystal)" stroke="#E6F7FF" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M216 92 216 350 108 231 139 139Z" fill="#4B8FEA" opacity=".5"/>
+  <path d="M216 92 293 139 324 231 216 231Z" fill="#C7F6FF" opacity=".52"/>
+  <path d="M139 139 216 231 108 231Z" fill="#FFFFFF" opacity=".34"/>
+  <path d="M293 139 216 231 324 231Z" fill="#7A6BEA" opacity=".45"/>
+  <path d="M108 231 216 231 216 350Z" fill="#4E72D9" opacity=".45"/>
+  <path d="M324 231 216 231 216 350Z" fill="#9C7BEA" opacity=".42"/>
+  <path d="m216 151 22 48 52 5-39 35 12 52-47-27-47 27 12-52-39-35 52-5Z" fill="url(#gold)" stroke="#FFF4BD" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m82 156 7 17 18 7-18 7-7 18-7-18-18-7 18-7Z" fill="#FFF2A8"/>
+  <path d="m350 266 7 17 18 7-18 7-7 18-7-18-18-7 18-7Z" fill="#9DEBFF"/>
+</svg>
