@@ -182,11 +182,19 @@ func _show_map() -> void:
     for i in range(1, mini(unlocked_level + 20, _level_cap()) + 1):
         var number := i
         var b := Button.new()
-        b.text = "🔒" if number > unlocked_level else str(number)
         b.disabled = number > unlocked_level
+        if number > unlocked_level:
+            b.text = "🔒"
+        elif number % 5 == 0:
+            var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+            var villain_name: String = villains[int(number / 5 - 1) % villains.size()]
+            b.text = "👑\\n%d" % number
+            b.tooltip_text = "Boss Level • " + villain_name
+        else:
+            b.text = str(number)
         b.custom_minimum_size = Vector2(0, 58)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        b.add_theme_font_size_override("font_size", 18)
+        b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
         b.pressed.connect(func(): _start_selected_level(number))
         level_grid.add_child(b)
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
