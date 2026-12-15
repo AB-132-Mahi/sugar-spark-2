@@ -23,6 +23,8 @@ var coins := 0
 var gems := 0
 var stars := 0
 var failed_attempts := 0
+var daily_streak := 0
+var last_daily_day := -1
 var booster_counts := {"shuffle": 3, "hammer": 2, "rainbow": 0, "nova": 0}
 var rainbow_unlocked := false
 var nova_unlocked := false
@@ -50,6 +52,8 @@ func _load_progress() -> void:
         gems = int(cfg.get_value("wallet", "gems", 0))
         stars = int(cfg.get_value("wallet", "stars", 0))
         failed_attempts = int(cfg.get_value("progress", "failed_attempts", 0))
+        daily_streak = int(cfg.get_value("daily", "streak", 0))
+        last_daily_day = int(cfg.get_value("daily", "last_day", -1))
         booster_counts["shuffle"] = int(cfg.get_value("boosters", "shuffle", 3))
         booster_counts["hammer"] = int(cfg.get_value("boosters", "hammer", 2))
         booster_counts["rainbow"] = int(cfg.get_value("boosters", "rainbow", 1))
@@ -62,6 +66,8 @@ func _save_progress() -> void:
     cfg.set_value("progress", "unlocked_level", unlocked_level)
     cfg.set_value("progress", "level", level)
     cfg.set_value("progress", "failed_attempts", failed_attempts)
+    cfg.set_value("daily", "streak", daily_streak)
+    cfg.set_value("daily", "last_day", last_daily_day)
     cfg.set_value("wallet", "coins", coins)
     cfg.set_value("wallet", "gems", gems)
     cfg.set_value("wallet", "stars", stars)
@@ -140,6 +146,7 @@ func _show_home() -> void:
     layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
     layout.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map))
     layout.add_child(_make_button("❔  HOW TO PLAY", _show_help))
+    layout.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward))
     layout.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards))
     var footer := _make_label("Match • Discover • Shine", 14, Color("#BDA9E8"))
     layout.add_child(footer)
@@ -685,3 +692,42 @@ func _use_crystal_nova() -> void:
     message_label.text = "CRYSTAL NOVA! Nearby Sugar shattered!"
     _refresh_board()
     _check_game_state()
+
+func _show_daily_reward() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    var today := int(Time.get_unix_time_from_system() / 86400)
+    var already_claimed := last_daily_day == today
+    layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
+    layout.add_child(_make_label("Today's gift: 100 + streak bonus Gold Coins\nA bonus Gem every 7 consecutive days!", 19))
+    if already_claimed:
+        layout.add_child(_make_label("✨ Today's reward is already collected. Come back tomorrow!", 18, Color("#72E6A0")))
+    else:
+        layout.add_child(_make_button("CLAIM DAILY GIFT 🎁", _claim_daily_reward, 58))
+    layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _claim_daily_reward() -> void:
+    var today := int(Time.get_unix_time_from_system() / 86400)
+    if last_daily_day == today:
+        _show_daily_reward()
+        return
+    if last_daily_day == today - 1:
+        daily_streak += 1
+    else:
+        daily_streak = 1
+    last_daily_day = today
+    var reward_coins := 100 + daily_streak * 25
+    coins += reward_coins
+    stars += 1
+    var reward_gems := 0
+    if daily_streak % 7 == 0:
+        gems += 1
+        reward_gems = 1
+    _save_progress()
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("DAILY GIFT COLLECTED!", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("+%d Gold Coins\n+1 Star\n+%d Gem" % [reward_coins, reward_gems], 25, Color("#72E6A0")))
+    layout.add_child(_make_label("Sparky: You're building a brilliant streak, Champion!", 18, Color("#D9C8FF")))
+    layout.add_child(_make_button("CONTINUE", _show_home, 56))
