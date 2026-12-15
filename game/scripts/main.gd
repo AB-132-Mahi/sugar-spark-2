@@ -204,7 +204,7 @@ func _return_from_help(was_in_game: bool) -> void:
     if was_in_game:
         _show_game(false)
     else:
-        _start_level()
+        _show_home()
 
 func _show_rewards() -> void:
     await _clear_screen()
