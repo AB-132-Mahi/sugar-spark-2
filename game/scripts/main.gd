@@ -820,6 +820,7 @@ func _use_rainbow_burst() -> void:
     selected = Vector2i(-1, -1)
     moves -= 1
     _collapse_columns()
+    await _resolve_matches()
     message_label.text = "RAINBOW BURST! A whole colour vanished!"
     _refresh_board()
     _check_game_state()
@@ -847,6 +848,7 @@ func _use_crystal_nova() -> void:
     selected = Vector2i(-1, -1)
     moves -= 1
     _collapse_columns()
+    await _resolve_matches()
     message_label.text = "CRYSTAL NOVA! Nearby Sugar shattered!"
     _refresh_board()
     _check_game_state()
