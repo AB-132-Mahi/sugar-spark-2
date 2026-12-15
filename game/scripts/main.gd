@@ -253,6 +253,16 @@ func _show_game(rebuild_board: bool = true) -> void:
     top.add_child(_make_label("LEVEL %d" % level, 24, Color("#FFD86B")))
     top.add_child(_make_button("❔", _show_help, 42))
     layout.add_child(top)
+    if level % 5 == 0:
+        var boss_names := ["CHOCO DOOM", "JELLY JINX", "LORD LICORICE"]
+        var boss_lines := [
+            "Choco Doom has fortified the valley with stone!",
+            "Jelly Jinx is draining your moves. Stay sharp!",
+            "Lord Licorice demands a bigger Sugar collection!"
+        ]
+        var boss_index := int(level / 5 - 1) % boss_names.size()
+        var boss_banner := _make_label("👑 BOSS ENCOUNTER: %s\\n%s" % [boss_names[boss_index], boss_lines[boss_index]], 17, Color("#FFB1D5"))
+        layout.add_child(boss_banner)
     var wallet := _make_label("🪙 %d      💎 %d      ⭐ %d" % [coins, gems, stars], 15, Color("#D9C8FF"))
     layout.add_child(wallet)
     var hud := HBoxContainer.new()
