@@ -28,6 +28,64 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Every tenth-level milestone rotates to a different authored blocker lane.
+    var formation_signatures: Array[String] = []
+    for milestone in [10, 20, 30, 40]:
+        game.level = milestone
+        game._create_board()
+        var positions: Array[String] = []
+        for y in range(10):
+            for x in range(10):
+                if game.board[y][x] == -2:
+                    positions.append("%d,%d" % [x, y])
+        formation_signatures.append(",".join(positions))
+        if positions.size() < 2 or not game._find_matches().is_empty() or not game._board_has_valid_move():
+            push_error("Milestone %d must retain blockers, a clean board and a legal move." % milestone)
+            quit(1)
+            return
+    if formation_signatures[0] == formation_signatures[1] or formation_signatures[1] == formation_signatures[2] or formation_signatures[2] == formation_signatures[3]:
+        push_error("Consecutive milestone levels must use distinct authored blocker formations.")
+        quit(1)
+        return
+
+    # Match detection must find horizontal and vertical runs, but never count blockers.
+    game.board = []
+    for y in range(10):
+        var row: Array = []
+        for x in range(10):
+            row.append((x + y * 2) % 6)
+        game.board.append(row)
+    game.board[0][0] = 3
+    game.board[0][1] = 3
+    game.board[0][2] = 3
+    game.board[1][4] = 5
+    game.board[2][4] = 5
+    game.board[3][4] = 5
+    game.board[4][4] = -2
+    var matches: Dictionary = game._find_matches()
+    if matches.size() != 6 or matches.has(Vector2i(4, 4)):
+        push_error("Match detection must identify both runs and ignore stone blockers.")
+        quit(1)
+        return
+
+    # Gravity must preserve blocker barriers instead of moving Sugar through them.
+    game.board = []
+    for y in range(10):
+        var row: Array = []
+        for x in range(10):
+            row.append(-1)
+        game.board.append(row)
+    game.specials.clear()
+    game.board[4][0] = -2
+    game.board[2][0] = 2
+    game.specials[Vector2i(2, 0)] = "striped"
+    game.board[7][0] = 4
+    game._collapse_columns()
+    if game.board[4][0] != -2 or game.board[9][0] != 4 or game.board[3][0] != 2:
+        push_error("Segmented gravity must keep blockers fixed and settle Sugar within its segment.")
+        quit(1)
+        return
+
     game.unlocked_level = 800
     if game._level_cap() != 2000:
         push_error("Level cap should expand to 2,000 at level 800.")
