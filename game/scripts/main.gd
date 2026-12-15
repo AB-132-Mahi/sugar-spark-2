@@ -16,6 +16,8 @@ const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_coral.svg")
 ]
 const SAVE_PATH := "user://sugar_spark_progress.cfg"
+const SFX_SWAP := preload("res://game/assets/audio/tile-swap.ogg")
+const SFX_MATCH := preload("res://game/assets/audio/tile-match.ogg")
 const OUTFIT_NAMES := ["Classic Star", "Azure Hero", "Rose Radiance", "Amber Adventurer", "Violet Voyager", "Mint Guardian", "Coral Comet", "Crystal Knight", "Golden Champion", "Starlight Suit", "Festival Spark", "Legendary Glow"]
 const ACCESSORY_NAMES := ["Star Badge", "Spark Crown", "Moon Clip", "Crystal Goggles", "Hero Cape", "Comet Scarf", "Cloud Headband", "Golden Wings", "Rainbow Pin", "Starlight Halo", "Explorer Hat", "Royal Crown", "Lightning Brooch", "Gem Pendant", "Festival Garland", "Aurora Mask", "Champion Medal", "Sugar Wand", "Phoenix Feather", "Magic Circlet"]
 const OUTFIT_COLORS := [Color("#3B82F6"), Color("#38BDF8"), Color("#F472B6"), Color("#F59E0B"), Color("#8B5CF6"), Color("#34D399"), Color("#FB7185"), Color("#64748B"), Color("#EAB308"), Color("#A78BFA"), Color("#14B8A6"), Color("#FDE68A")]
@@ -150,6 +152,14 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.add_theme_stylebox_override("pressed", hover)
     button.pressed.connect(callback)
     return button
+
+func _play_sfx(stream: AudioStream) -> void:
+    var player := AudioStreamPlayer.new()
+    player.stream = stream
+    player.volume_db = -7.0
+    add_child(player)
+    player.finished.connect(player.queue_free)
+    player.play()
 
 func _make_layout() -> VBoxContainer:
     _make_background()
@@ -539,6 +549,7 @@ func _on_cell_pressed(x: int, y: int) -> void:
         message_label.text = "No match. Try another swap!"
         _refresh_board()
         return
+    _play_sfx(SFX_SWAP)
     moves -= 1
     var forced := {}
     if activated_special:
@@ -625,6 +636,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
         forced.clear()
         if matches.is_empty():
             break
+        _play_sfx(SFX_MATCH)
         chain += 1
         # Expand special effects as a queue so specials hit by another blast also activate.
         var clear_set := {}

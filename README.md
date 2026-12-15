@@ -24,14 +24,15 @@ The workflow installs the Android SDK and Godot export templates, imports the pr
 - Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250).
 - Persistent booster inventory and local daily login streak rewards.
 - Villain boss challenges featuring Choco Doom, Jelly Jinx and Lord Licorice.
-- Sparky dialogue, help screen, adaptive retry encouragement and match pop animation.
+- Sparky dialogue, help screen, adaptive retry encouragement, match pop animation and CC0 swap/match sound effects.
+- Local Sparky wardrobe with 12 outfit choices and 20 accessories; owned items and equipped selections persist on-device.
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
 
 ## Still required before production release
 
 - Device-level gameplay, usability, performance and compatibility testing.
-- Final approved Sparky character artwork and animation, sugar-piece art, backgrounds, sound and music.
-- Complete outfit/accessory wardrobe UI and cosmetic rendering.
+- Final approved Sparky character artwork and animation, sugar-piece art, backgrounds and music; connect the approved character art to wardrobe selections.
+- Final cosmetic rendering using the approved Sparky character artwork (wardrobe selection and local saving are implemented).
 - More authored level layouts, obstacle varieties, boss visuals and balance tuning.
 - Secure account login and cloud save.
 - Online leaderboard, country flags, referral tracking and festival/event service.
