@@ -628,6 +628,9 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                 specials.erase(point)
         score += count * 10 * chain
         collected += count
+        if count > 0 and not clear_set.is_empty():
+            var popup_point: Vector2i = clear_set.keys()[0]
+            _spawn_score_popup(count * 10 * chain, popup_point)
         _collapse_columns()
         if collected >= target:
             break
@@ -650,6 +653,25 @@ func _celebrate_combo(chain: int, points_earned: int) -> void:
     tween.tween_property(message_label, "scale", Vector2.ONE, 0.16)
     tween.parallel().tween_property(message_label, "modulate", Color("#FFE16A"), 0.12)
     tween.tween_property(message_label, "modulate", Color.WHITE, 0.16)
+
+func _spawn_score_popup(points: int, point: Vector2i) -> void:
+    if point.y < 0 or point.y >= cells.size() or point.x < 0 or point.x >= cells[point.y].size():
+        return
+    var popup := Label.new()
+    popup.text = "+%d" % points
+    popup.add_theme_font_size_override("font_size", 22)
+    popup.add_theme_color_override("font_color", Color("#FFE16A"))
+    popup.add_theme_color_override("font_shadow_color", Color("#281747"))
+    popup.add_theme_constant_override("shadow_offset_x", 2)
+    popup.add_theme_constant_override("shadow_offset_y", 2)
+    popup.z_index = 100
+    add_child(popup)
+    popup.global_position = cells[point.y][point.x].global_position + Vector2(8, 0)
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.tween_property(popup, "position:y", popup.position.y - 42.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    tween.tween_property(popup, "modulate:a", 0.0, 0.42)
+    tween.chain().tween_callback(popup.queue_free)
 
 func _ensure_board_playable() -> void:
     if _board_has_valid_move():
