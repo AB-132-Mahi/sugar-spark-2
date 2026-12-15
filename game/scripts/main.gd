@@ -139,7 +139,7 @@ func _show_map() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("🗺 SUGAR VALLEY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("Your magical journey • Unlocked: %d" % unlocked_level, 16, Color("#D9C8FF")))
+    layout.add_child(_make_label("Your magical journey • Unlocked: %d / %d" % [unlocked_level, _level_cap()], 16, Color("#D9C8FF")))
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(scroll)
@@ -149,7 +149,7 @@ func _show_map() -> void:
     level_grid.add_theme_constant_override("v_separation", 8)
     level_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(level_grid)
-    for i in range(1, min(unlocked_level + 9, 101)):
+    for i in range(1, mini(unlocked_level + 20, _level_cap()) + 1):
         var number := i
         var b := Button.new()
         b.text = "🔒" if number > unlocked_level else str(number)
@@ -186,9 +186,11 @@ func _start_selected_level(value: int) -> void:
     if level >= 250: booster_counts["nova"] = maxi(booster_counts["nova"], 1)
     if level >= 100: booster_counts["rainbow"] = maxi(booster_counts["rainbow"], 1)
     score = 0
-    moves = maxi(20, 30 - int(level / 40))
+    moves = maxi(18, 30 - int(level / 60))
     collected = 0
     target = 30 + int(level * 1.5)
+    if level % 5 == 0:
+        target += 12
     selected = Vector2i(-1, -1)
     last_swap_to = Vector2i(-1, -1)
     specials.clear()
@@ -321,14 +323,19 @@ func _on_cell_pressed(x: int, y: int) -> void:
     last_swap_to = current
     _swap(previous, current)
     var matches := _find_matches()
-    if matches.is_empty():
+    var activated_special := specials.has(previous) or specials.has(current)
+    if matches.is_empty() and not activated_special:
         _swap(previous, current)
         last_swap_to = Vector2i(-1, -1)
         message_label.text = "No match. Try another swap!"
         _refresh_board()
         return
     moves -= 1
-    _resolve_matches()
+    var forced := {}
+    if activated_special:
+        if specials.has(previous): forced[previous] = true
+        if specials.has(current): forced[current] = true
+    _resolve_matches(forced)
     _check_game_state()
 
 func _swap(a: Vector2i, b: Vector2i) -> void:
@@ -343,6 +350,13 @@ func _swap(a: Vector2i, b: Vector2i) -> void:
         specials[b] = sa
     if sb != "":
         specials[a] = sb
+
+func _level_cap() -> int:
+    if unlocked_level >= 1500:
+        return 5000
+    if unlocked_level >= 800:
+        return 2000
+    return 1000
 
 func _level_objective_text() -> String:
     var boss := ""
@@ -375,10 +389,13 @@ func _find_matches() -> Dictionary:
             start = finish
     return found
 
-func _resolve_matches() -> void:
+func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
     while true:
         var matches := _find_matches()
+        for forced_point in forced:
+            matches[forced_point] = true
+        forced.clear()
         if matches.is_empty():
             break
         chain += 1
