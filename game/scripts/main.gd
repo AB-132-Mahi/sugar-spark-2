@@ -192,12 +192,19 @@ func _show_map() -> void:
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
 func _show_help() -> void:
+    var was_in_game := game_active
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
     layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar. Five-piece matches create RAINBOW Sugar.\n\n5. Special Sugar clears rows, columns or matching colours. Larger matches create FIRE, LIGHTNING, CRYSTAL BOMB and rare MAGIC STAR Sugar. Swap special pieces to activate them; special-to-special swaps combine their effects. Stone blockers stop falling Sugar.\n\n6. Earn stars and coins to keep progressing!", 19))
-    layout.add_child(_make_button("GOT IT — LET'S PLAY", _start_level))
+    layout.add_child(_make_button("GOT IT — LET'S PLAY", func(): _return_from_help(was_in_game)))
     layout.add_child(_make_button("⌂ HOME", _show_home, 46))
+
+func _return_from_help(was_in_game: bool) -> void:
+    if was_in_game:
+        _show_game(false)
+    else:
+        _start_level()
 
 func _show_rewards() -> void:
     await _clear_screen()
@@ -229,7 +236,7 @@ func _start_selected_level(value: int) -> void:
     game_active = true
     _show_game()
 
-func _show_game() -> void:
+func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
     var top := HBoxContainer.new()
@@ -261,7 +268,10 @@ func _show_game() -> void:
     grid.add_theme_constant_override("h_separation", 2)
     grid.add_theme_constant_override("v_separation", 2)
     board_panel.add_child(grid)
-    _create_board()
+    if rebuild_board:
+        _create_board()
+    else:
+        _create_board_cells()
     message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
     layout.add_child(message_label)
     var tools := HBoxContainer.new()
@@ -277,24 +287,15 @@ func _show_game() -> void:
 
 func _create_board() -> void:
     board.clear()
-    cells.clear()
     specials.clear()
     for y in range(SIZE):
         var row: Array = []
-        var button_row: Array = []
         for x in range(SIZE):
             var piece := randi_range(0, TYPES.size() - 1)
             while (x >= 2 and row[x - 1] == piece and row[x - 2] == piece) or (y >= 2 and board[y - 1][x] == piece and board[y - 2][x] == piece):
                 piece = randi_range(0, TYPES.size() - 1)
             row.append(piece)
-            var cell := Button.new()
-            cell.custom_minimum_size = Vector2(51, 51)
-            cell.add_theme_font_size_override("font_size", 23)
-            cell.pressed.connect(_on_cell_pressed.bind(x, y))
-            grid.add_child(cell)
-            button_row.append(cell)
         board.append(row)
-        cells.append(button_row)
     if level >= 10:
         var boss_obstacles := 0
         if level % 15 == 5: boss_obstacles = 3
@@ -304,6 +305,20 @@ func _create_board() -> void:
             var oy := randi_range(3, 7)
             if board[oy][ox] >= 0:
                 board[oy][ox] = -2
+    _create_board_cells()
+
+func _create_board_cells() -> void:
+    cells.clear()
+    for y in range(SIZE):
+        var button_row: Array = []
+        for x in range(SIZE):
+            var cell := Button.new()
+            cell.custom_minimum_size = Vector2(51, 51)
+            cell.add_theme_font_size_override("font_size", 23)
+            cell.pressed.connect(_on_cell_pressed.bind(x, y))
+            grid.add_child(cell)
+            button_row.append(cell)
+        cells.append(button_row)
     _refresh_board()
 
 func _refresh_board() -> void:
