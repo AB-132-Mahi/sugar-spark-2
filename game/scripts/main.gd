@@ -418,8 +418,8 @@ func _show_game(rebuild_board: bool = true) -> void:
     if level % 5 == 0:
         var boss_names := ["CHOCO DOOM", "JELLY JINX", "LORD LICORICE"]
         var boss_lines := [
-            "Choco Doom has fortified the valley with stone!",
-            "Jelly Jinx is draining your moves. Stay sharp!",
+            "Choco Doom raises stone defenses in later encounters!",
+            "Jelly Jinx cuts your move limit. Stay sharp!",
             "Lord Licorice demands a bigger Sugar collection!"
         ]
         var boss_index := int(level / 5 - 1) % boss_names.size()
