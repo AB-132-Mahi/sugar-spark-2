@@ -99,6 +99,34 @@ func _initialize() -> void:
             quit(1)
             return
 
+    # Boss identity and difficulty modifiers rotate in a predictable three-villain cycle.
+    var boss_expectations := [
+        [5, 0, 0, 0],
+        [10, 1, 3, 0],
+        [15, 2, 0, 15],
+        [20, 0, 0, 3],
+        [25, 1, 3, 0],
+        [30, 2, 0, 15]
+    ]
+    for boss_check in boss_expectations:
+        var boss_level := int(boss_check[0])
+        if game._boss_index_for_level(boss_level) != int(boss_check[1]):
+            push_error("Boss rotation is incorrect at level %d." % boss_level)
+            quit(1)
+            return
+        if game._boss_move_penalty(boss_level) != int(boss_check[2]):
+            push_error("Boss move penalty is incorrect at level %d." % boss_level)
+            quit(1)
+            return
+        if game._boss_target_bonus(boss_level) != int(boss_check[3]):
+            push_error("Boss target bonus is incorrect at level %d." % boss_level)
+            quit(1)
+            return
+    if game._boss_index_for_level(4) != -1 or game._boss_extra_obstacles(5) != 0 or game._boss_extra_obstacles(20) != 3:
+        push_error("Boss obstacle reinforcement must only apply to Choco Doom at obstacle-capable levels.")
+        quit(1)
+        return
+
     game.unlocked_level = 800
     if game._level_cap() != 2000:
         push_error("Level cap should expand to 2,000 at level 800.")
