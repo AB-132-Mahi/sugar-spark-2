@@ -275,14 +275,17 @@ func _show_game(rebuild_board: bool = true) -> void:
         _create_board_cells()
     message_label = _make_label("Sparky: Let's make some magic, Champion!", 16, Color("#FFD86B"))
     layout.add_child(message_label)
+    layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
-    tools.add_child(_make_button("🔀 SHUFFLE", _use_shuffle, 42))
-    tools.add_child(_make_button("💥 HAMMER", _use_hammer, 42))
+    tools.add_child(_make_button("🔀 SHUFFLE ×%d" % booster_counts["shuffle"], _use_shuffle, 42))
+    tools.add_child(_make_button("🔨 HAMMER ×%d" % booster_counts["hammer"], _use_hammer, 42))
     layout.add_child(tools)
     var power_tools := HBoxContainer.new()
-    power_tools.add_child(_make_button("🌈 RAINBOW", _use_rainbow_burst, 42))
-    power_tools.add_child(_make_button("💎 NOVA", _use_crystal_nova, 42))
+    var rainbow_text := "🌈 RAINBOW ×%d" % booster_counts["rainbow"] if level >= 100 and rainbow_unlocked else "🌈 RAINBOW • LV100"
+    var nova_text := "💎 NOVA ×%d" % booster_counts["nova"] if level >= 250 and nova_unlocked else "💎 NOVA • LV250"
+    power_tools.add_child(_make_button(rainbow_text, _use_rainbow_burst, 42))
+    power_tools.add_child(_make_button(nova_text, _use_crystal_nova, 42))
     layout.add_child(power_tools)
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
@@ -409,6 +412,8 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if selected.x == -1:
         selected = current
         _refresh_board()
+        _animate_selected_cell(current)
+        message_label.text = "✨ Sugar selected! Now tap a neighbouring piece."
         return
     if selected == current:
         selected = Vector2i(-1, -1)
@@ -417,6 +422,8 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if abs(selected.x - x) + abs(selected.y - y) != 1:
         selected = current
         _refresh_board()
+        _animate_selected_cell(current)
+        message_label.text = "Choose a piece right beside the glowing Sugar."
         return
     var previous := selected
     selected = Vector2i(-1, -1)
@@ -437,6 +444,16 @@ func _on_cell_pressed(x: int, y: int) -> void:
         if specials.has(current): forced[current] = true
     await _resolve_matches(forced)
     _check_game_state()
+
+func _animate_selected_cell(point: Vector2i) -> void:
+    if point.y < 0 or point.y >= cells.size() or point.x < 0 or point.x >= cells[point.y].size():
+        return
+    var cell: Button = cells[point.y][point.x]
+    cell.pivot_offset = cell.size / 2.0
+    var tween := create_tween()
+    tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_property(cell, "scale", Vector2(1.12, 1.12), 0.10)
+    tween.tween_property(cell, "scale", Vector2.ONE, 0.12)
 
 func _swap(a: Vector2i, b: Vector2i) -> void:
     var temp: int = board[a.y][a.x]
