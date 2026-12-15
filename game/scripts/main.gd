@@ -776,10 +776,17 @@ func _use_crystal_nova() -> void:
     _refresh_board()
     _check_game_state()
 
+func _local_day_index() -> int:
+    var local_date := Time.get_datetime_dict_from_system()
+    local_date["hour"] = 0
+    local_date["minute"] = 0
+    local_date["second"] = 0
+    return int(Time.get_unix_time_from_datetime_dict(local_date) / 86400)
+
 func _show_daily_reward() -> void:
     await _clear_screen()
     var layout := _make_layout()
-    var today := int(Time.get_unix_time_from_system() / 86400)
+    var today := _local_day_index()
     var already_claimed := last_daily_day == today
     layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
     layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
