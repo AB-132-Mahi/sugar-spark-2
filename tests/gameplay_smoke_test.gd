@@ -490,6 +490,23 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Booster unlock milestones must be exact and independent.
+    var booster_boundaries := [
+        {"name": "shuffle", "before": 19, "at": 20},
+        {"name": "hammer", "before": 49, "at": 50},
+        {"name": "rainbow", "before": 99, "at": 100},
+        {"name": "nova", "before": 249, "at": 250}
+    ]
+    for boundary in booster_boundaries:
+        if game._is_booster_unlocked(boundary.name, boundary.before):
+            push_error("%s must remain locked before its milestone." % boundary.name)
+            quit(1)
+            return
+        if not game._is_booster_unlocked(boundary.name, boundary.at):
+            push_error("%s must unlock exactly at level %d." % [boundary.name, boundary.at])
+            quit(1)
+            return
+
     # Global level-cap expansion boundaries.
     game.unlocked_level = 799
     if game._level_cap() != 1000:
