@@ -693,10 +693,61 @@ func _on_cell_pressed(x: int, y: int) -> void:
     moves -= 1
     var forced := {}
     if activated_special:
-        if specials.has(previous): forced[previous] = true
-        if specials.has(current): forced[current] = true
+        forced = _special_combo_forced(previous, current)
     await _resolve_matches(forced)
     _check_game_state()
+
+func _special_combo_forced(a: Vector2i, b: Vector2i) -> Dictionary:
+    var forced := {}
+    var kind_a: String = specials.get(a, "")
+    var kind_b: String = specials.get(b, "")
+    if kind_a == "" and kind_b == "":
+        return forced
+    forced[a] = true
+    forced[b] = true
+
+    # Two Rainbow Sugar pieces clear every non-blocked cell.
+    if kind_a == "rainbow" and kind_b == "rainbow":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] >= 0:
+                    forced[Vector2i(x, y)] = true
+    # Rainbow + any special clears every piece of the partner's colour;
+    # any special pieces of that colour then chain-react in the resolver.
+    elif kind_a == "rainbow" or kind_b == "rainbow":
+        var partner: Vector2i = b if kind_a == "rainbow" else a
+        var colour: int = board[partner.y][partner.x]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] == colour:
+                    forced[Vector2i(x, y)] = true
+    # Wrapped + Wrapped creates two overlapping 5x5 crystal blasts.
+    elif kind_a == "wrapped" and kind_b == "wrapped":
+        for center in [a, b]:
+            for y in range(maxi(0, center.y - 2), mini(SIZE, center.y + 3)):
+                for x in range(maxi(0, center.x - 2), mini(SIZE, center.x + 3)):
+                    if board[y][x] >= 0:
+                        forced[Vector2i(x, y)] = true
+    # Striped + Wrapped clears three rows and three columns around the swap.
+    elif (kind_a == "striped" and kind_b == "wrapped") or (kind_a == "wrapped" and kind_b == "striped"):
+        var center: Vector2i = a if kind_a == "wrapped" else b
+        for offset in range(-1, 2):
+            var row := center.y + offset
+            var column := center.x + offset
+            if row >= 0 and row < SIZE:
+                for x in range(SIZE):
+                    if board[row][x] >= 0: forced[Vector2i(x, row)] = true
+            if column >= 0 and column < SIZE:
+                for y in range(SIZE):
+                    if board[y][column] >= 0: forced[Vector2i(column, y)] = true
+    # Striped + Striped creates a double cross through both pieces.
+    elif kind_a == "striped" and kind_b == "striped":
+        for center in [a, b]:
+            for i in range(SIZE):
+                if board[center.y][i] >= 0: forced[Vector2i(i, center.y)] = true
+                if board[i][center.x] >= 0: forced[Vector2i(center.x, i)] = true
+    # Other pairs still activate both specials; their normal effects chain together.
+    return forced
 
 func _animate_selected_cell(point: Vector2i) -> void:
     if point.y < 0 or point.y >= cells.size() or point.x < 0 or point.x >= cells[point.y].size():
