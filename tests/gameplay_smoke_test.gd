@@ -431,6 +431,82 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Save/load round-trip: every persisted player setting and inventory field
+    # must survive a fresh ConfigFile read, not merely pass sanitization.
+    game.unlocked_level = 777
+    game.level = 654
+    game.failed_attempts = 12
+    game.daily_streak = 5
+    game.last_daily_day = 12345
+    game.coins = 4321
+    game.gems = 23
+    game.stars = 87
+    game.booster_counts["shuffle"] = 6
+    game.booster_counts["hammer"] = 7
+    game.booster_counts["rainbow"] = 8
+    game.booster_counts["nova"] = 9
+    game.rainbow_unlocked = true
+    game.nova_unlocked = true
+    game.owned_outfits = (1 << 3) | 1
+    game.owned_accessories = (1 << 4) | 1
+    game.equipped_outfit = 3
+    game.equipped_accessory = 4
+    game.music_enabled = false
+    game.sfx_enabled = true
+    game._save_progress()
+
+    game.unlocked_level = 1
+    game.level = 1
+    game.failed_attempts = 0
+    game.daily_streak = 0
+    game.last_daily_day = -1
+    game.coins = 0
+    game.gems = 0
+    game.stars = 0
+    for booster_name in game.booster_counts:
+        game.booster_counts[booster_name] = 0
+    game.rainbow_unlocked = false
+    game.nova_unlocked = false
+    game.owned_outfits = 1
+    game.owned_accessories = 1
+    game.equipped_outfit = 0
+    game.equipped_accessory = 0
+    game.music_enabled = true
+    game.sfx_enabled = false
+    game._load_progress()
+
+    if game.unlocked_level != 777 or game.level != 654 or game.failed_attempts != 12:
+        push_error("Save/load round-trip must restore progression and retry state.")
+        quit(1)
+        return
+    if game.daily_streak != 5 or game.last_daily_day != 12345:
+        push_error("Save/load round-trip must restore daily reward streak state.")
+        quit(1)
+        return
+    if game.coins != 4321 or game.gems != 23 or game.stars != 87:
+        push_error("Save/load round-trip must restore all wallet currencies.")
+        quit(1)
+        return
+    if game.booster_counts["shuffle"] != 6 or game.booster_counts["hammer"] != 7 or game.booster_counts["rainbow"] != 8 or game.booster_counts["nova"] != 9:
+        push_error("Save/load round-trip must restore every booster inventory count.")
+        quit(1)
+        return
+    if not game.rainbow_unlocked or not game.nova_unlocked:
+        push_error("Save/load round-trip must restore power booster unlock flags.")
+        quit(1)
+        return
+    if game.owned_outfits != ((1 << 3) | 1) or game.owned_accessories != ((1 << 4) | 1) or game.equipped_outfit != 3 or game.equipped_accessory != 4:
+        push_error("Save/load round-trip must restore wardrobe ownership and equipped items.")
+        quit(1)
+        return
+    if game.music_enabled or not game.sfx_enabled:
+        push_error("Save/load round-trip must restore audio preferences.")
+        quit(1)
+        return
+    var save_absolute_path := ProjectSettings.globalize_path("user://sugar_spark_progress.cfg")
+    if FileAccess.file_exists(save_absolute_path):
+        DirAccess.remove_absolute(save_absolute_path)
+
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
