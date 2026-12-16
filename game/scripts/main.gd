@@ -1191,6 +1191,8 @@ func _use_shuffle() -> void:
             playable = true
             break
     if not playable:
+        playable = _force_playable_board()
+    if not playable:
         message_label.text = "✨ Board refresh failed. Try another move!"
         _refresh_board()
         return
