@@ -481,7 +481,7 @@ func _initialize() -> void:
         push_error("Restart must reset score and collection progress and apply the selected level objective.")
         quit(1)
         return
-    if game.moves != 30 or game.target != game._level_target_for_level(40, true) or not game.specials.is_empty():
+    if game.moves != 27 or game.target != game._level_target_for_level(40, true) or not game.specials.is_empty():
         push_error("Restart must recalculate moves and target and remove previous special Sugar.")
         quit(1)
         return
@@ -489,8 +489,9 @@ func _initialize() -> void:
         push_error("Restart must clear selection, resume active play and reset retries when changing levels.")
         quit(1)
         return
+    game.failed_attempts = 6
     game._reset_level_state(40)
-    if game.failed_attempts != 0:
+    if game.failed_attempts != 6:
         push_error("Restarting the same level must not unexpectedly clear its retry history.")
         quit(1)
         return
