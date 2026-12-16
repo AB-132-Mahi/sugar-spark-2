@@ -107,6 +107,54 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Special-to-special swaps have distinct combo footprints.
+    game.board = []
+    for y in range(10):
+        var combo_row: Array = []
+        for x in range(10):
+            combo_row.append((x + y) % 6)
+        game.board.append(combo_row)
+    game.specials.clear()
+    var combo_a := Vector2i(2, 2)
+    var combo_b := Vector2i(3, 2)
+    game.specials[combo_a] = "rainbow"
+    game.specials[combo_b] = "rainbow"
+    var double_rainbow: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_rainbow.size() != 100:
+        push_error("Rainbow + Rainbow must clear every playable cell on a full board.")
+        quit(1)
+        return
+
+    game.specials.clear()
+    game.specials[combo_a] = "rainbow"
+    game.specials[combo_b] = "striped"
+    var rainbow_stripe: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    var expected_colour: int = game.board[combo_b.y][combo_b.x]
+    for y in range(10):
+        for x in range(10):
+            if game.board[y][x] == expected_colour and not rainbow_stripe.has(Vector2i(x, y)):
+                push_error("Rainbow + special must target every Sugar piece of the partner's colour.")
+                quit(1)
+                return
+
+    game.specials.clear()
+    game.specials[combo_a] = "striped"
+    game.specials[combo_b] = "wrapped"
+    var stripe_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if stripe_wrap.size() < 40:
+        push_error("Striped + Wrapped must create a broad three-row/three-column blast.")
+        quit(1)
+        return
+
+    game.specials.clear()
+    game.specials[combo_a] = "wrapped"
+    game.specials[combo_b] = "wrapped"
+    var double_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_wrap.size() < 25:
+        push_error("Wrapped + Wrapped must create expanded crystal blasts.")
+        quit(1)
+        return
+
     # Adaptive coaching appears after ten failed attempts, but not before.
     game.failed_attempts = 9
     if game._should_show_adaptive_hint():
