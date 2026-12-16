@@ -16,6 +16,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 
 - Portrait 9:16 layout with a 10×10 match board and a custom Sugar Spark crystal launcher icon with Android adaptive foreground/background layers.
 - Tap-to-select and adjacent swap controls.
+- In-level pause/resume menu that preserves the current board, score, objective and remaining moves; restart and map navigation remain available while paused.
 - Match detection, cascading refills, score, moves and collection goals.
 - Special Sugar: Striped, Wrapped (T/L), Rainbow, Fire, Lightning, Crystal Bomb and Magic Star.
 - Special-piece swaps activate effects; swapping two specials combines their clears.
