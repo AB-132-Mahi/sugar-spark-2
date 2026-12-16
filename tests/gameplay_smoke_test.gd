@@ -490,6 +490,41 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Global level-cap expansion boundaries.
+    game.unlocked_level = 799
+    if game._level_cap() != 1000:
+        push_error("The global level cap must remain 1,000 before reaching level 800.")
+        quit(1)
+        return
+    game.unlocked_level = 800
+    if game._level_cap() != 2000:
+        push_error("The global level cap must expand to 2,000 at level 800.")
+        quit(1)
+        return
+    game.unlocked_level = 1499
+    if game._level_cap() != 2000:
+        push_error("The global level cap must remain 2,000 before level 1,500.")
+        quit(1)
+        return
+    game.unlocked_level = 1500
+    if game._level_cap() != 5000:
+        push_error("The global level cap must expand to 5,000 at level 1,500.")
+        quit(1)
+        return
+
+    # A delayed duplicate game-state check after victory must not award twice.
+    game.game_active = false
+    game.collected = 30
+    game.target = 30
+    game.coins = 123
+    game.stars = 45
+    game.gems = 6
+    game._check_game_state()
+    if game.coins != 123 or game.stars != 45 or game.gems != 6:
+        push_error("A duplicate game-state check after the level ends must not grant rewards twice.")
+        quit(1)
+        return
+
     # Pause/resume must preserve the live board, score, move count and specials.
     game.level = 37
     game.score = 2468
