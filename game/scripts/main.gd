@@ -427,9 +427,9 @@ func _start_selected_level(value: int) -> void:
     target_type = -1
     if level % 4 == 0:
         target_type = int(level / 4 - 1) % TYPES.size()
-        target = 18 + int(level * 0.25)
+        target = _level_target_for_level(level, true)
     else:
-        target = 30 + int(level * 0.5)
+        target = _level_target_for_level(level)
     moves = maxi(15, moves - _boss_move_penalty(level))
     target += _boss_target_bonus(level)
     selected = Vector2i(-1, -1)
@@ -788,6 +788,13 @@ func _booster_unlock_level(booster_name: String) -> int:
 func _is_booster_unlocked(booster_name: String, at_level: int = -1) -> bool:
     var checked_level := level if at_level < 0 else at_level
     return checked_level >= _booster_unlock_level(booster_name)
+
+func _level_target_for_level(level_number: int, colour_goal: bool = false) -> int:
+    # Use gentle square-root scaling so endless levels remain demanding but beatable.
+    var safe_level := maxi(1, level_number)
+    if colour_goal:
+        return 18 + mini(40, int(sqrt(float(safe_level)) * 0.55))
+    return 30 + mini(50, int(sqrt(float(safe_level)) * 0.8))
 
 func _level_cap() -> int:
     if unlocked_level >= 1500:
