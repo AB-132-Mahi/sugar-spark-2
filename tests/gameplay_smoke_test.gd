@@ -431,6 +431,70 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Pause/resume must preserve the live board, score, move count and specials.
+    game.level = 37
+    game.score = 2468
+    game.moves = 17
+    game.collected = 11
+    game.target = 30
+    game.target_type = 2
+    game.game_active = true
+    game.selected = Vector2i(4, 5)
+    game.last_swap_to = Vector2i(5, 5)
+    game.board = []
+    for y in range(10):
+        var pause_row: Array = []
+        for x in range(10):
+            pause_row.append((x + y) % 6)
+        game.board.append(pause_row)
+    game.specials.clear()
+    game.specials[Vector2i(2, 3)] = "crystal_bomb"
+    var paused_board: Array = game.board.duplicate(true)
+    var paused_specials: Dictionary = game.specials.duplicate(true)
+    game._pause_game_state()
+    if game.game_active or game.selected != Vector2i(-1, -1):
+        push_error("Pausing must stop input and clear the selected Sugar cell.")
+        quit(1)
+        return
+    if game.board != paused_board or game.specials != paused_specials or game.score != 2468 or game.moves != 17 or game.collected != 11:
+        push_error("Pausing must preserve the current board, special pieces and in-level progress.")
+        quit(1)
+        return
+    game._resume_game_state()
+    if not game.game_active or game.board != paused_board or game.specials != paused_specials or game.score != 2468 or game.moves != 17 or game.collected != 11:
+        push_error("Resuming must restore play without rebuilding or changing the live board.")
+        quit(1)
+        return
+
+    # Restarting a level must reset transient gameplay state and clear old specials.
+    game.unlocked_level = 300
+    game.level = 37
+    game.score = 9999
+    game.moves = 1
+    game.collected = 29
+    game.failed_attempts = 14
+    game.selected = Vector2i(2, 2)
+    game.last_swap_to = Vector2i(3, 2)
+    game.specials[Vector2i(2, 3)] = "magic_star"
+    game._reset_level_state(40)
+    if game.level != 40 or game.score != 0 or game.collected != 0 or game.target_type != 3:
+        push_error("Restart must reset score and collection progress and apply the selected level objective.")
+        quit(1)
+        return
+    if game.moves != 30 or game.target != game._level_target_for_level(40, true) or not game.specials.is_empty():
+        push_error("Restart must recalculate moves and target and remove previous special Sugar.")
+        quit(1)
+        return
+    if game.selected != Vector2i(-1, -1) or game.last_swap_to != Vector2i(-1, -1) or not game.game_active or game.failed_attempts != 0:
+        push_error("Restart must clear selection, resume active play and reset retries when changing levels.")
+        quit(1)
+        return
+    game._reset_level_state(40)
+    if game.failed_attempts != 0:
+        push_error("Restarting the same level must not unexpectedly clear its retry history.")
+        quit(1)
+        return
+
     # Save/load round-trip: every persisted player setting and inventory field
     # must survive a fresh ConfigFile read, not merely pass sanitization.
     game.unlocked_level = 777
