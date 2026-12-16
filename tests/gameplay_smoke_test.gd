@@ -209,6 +209,28 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # A shuffle that cannot make a fully blocked board playable must roll back
+    # both the board and its special-piece map instead of leaving partial changes.
+    game.board = []
+    for y in range(10):
+        var blocked_row: Array = []
+        for x in range(10):
+            blocked_row.append(-2)
+        game.board.append(blocked_row)
+    game.specials.clear()
+    var retained_special := Vector2i(3, 3)
+    game.specials[retained_special] = "magic_star"
+    var original_blocked_board: Array = game.board.duplicate(true)
+    var original_special_map: Dictionary = game.specials.duplicate(true)
+    if game._try_shuffle_board():
+        push_error("Shuffle must fail cleanly when blockers leave no playable area.")
+        quit(1)
+        return
+    if game.board != original_blocked_board or game.specials != original_special_map:
+        push_error("Failed shuffle must restore the exact original board and special map.")
+        quit(1)
+        return
+
     # Adaptive coaching appears after ten failed attempts, but not before.
     game.failed_attempts = 9
     if game._should_show_adaptive_hint():
