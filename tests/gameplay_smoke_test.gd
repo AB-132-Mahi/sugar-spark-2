@@ -296,6 +296,31 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Corrupt or edited local saves must not create invalid progression or inventory.
+    game.unlocked_level = 99999
+    game.level = 7000
+    game.coins = -25
+    game.gems = -2
+    game.stars = -1
+    game.booster_counts["shuffle"] = -4
+    game.owned_outfits = (1 << 20) - 1
+    game.owned_accessories = (1 << 25) - 1
+    game.equipped_outfit = 11
+    game.equipped_accessory = 19
+    game._sanitize_progress()
+    if game.unlocked_level != 5000 or game.level != 5000:
+        push_error("Save sanitization must clamp progression to the supported level cap.")
+        quit(1)
+        return
+    if game.coins != 0 or game.gems != 0 or game.stars != 0 or game.booster_counts["shuffle"] != 0:
+        push_error("Save sanitization must prevent negative wallet and booster balances.")
+        quit(1)
+        return
+    if game.owned_outfits != ((1 << 12) - 1) or game.owned_accessories != ((1 << 20) - 1):
+        push_error("Save sanitization must mask wardrobe ownership to real items.")
+        quit(1)
+        return
+
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
