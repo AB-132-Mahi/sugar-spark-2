@@ -170,6 +170,27 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Special Sugar can be swapped directly even when no normal match is formed.
+    game.board = []
+    for y in range(10):
+        var special_move_row: Array = []
+        for x in range(10):
+            special_move_row.append((x + y * 2) % 6)
+        game.board.append(special_move_row)
+    game.specials.clear()
+    var special_move_a := Vector2i(0, 0)
+    var special_move_b := Vector2i(1, 0)
+    game.specials[special_move_a] = "striped"
+    game.specials[special_move_b] = "wrapped"
+    if not game._find_matches().is_empty():
+        push_error("Special-swap test board must begin without ordinary matches.")
+        quit(1)
+        return
+    if not game._board_has_valid_move():
+        push_error("Adjacent special Sugar pieces must count as a legal direct swap.")
+        quit(1)
+        return
+
     # Dead-board recovery must produce a match-free board with a legal swap.
     game.board = []
     for y in range(10):
