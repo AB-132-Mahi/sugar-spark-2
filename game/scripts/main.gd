@@ -1023,7 +1023,38 @@ func _ensure_board_playable() -> void:
         if _find_matches().is_empty() and _board_has_valid_move():
             message_label.text = "✨ Sparky refreshed the board — a new move is ready!"
             return
+    if _force_playable_board():
+        message_label.text = "✨ Sparky arranged a fresh move for you!"
+        return
     message_label.text = "✨ Keep exploring — try a different match!"
+
+func _force_playable_board() -> bool:
+    # Start from a match-free repeating pattern, then create a known legal swap.
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if board[y][x] != -2:
+                board[y][x] = (x + y * 2) % TYPES.size()
+    specials.clear()
+    for y in range(SIZE - 1):
+        for x in range(SIZE - 2):
+            if board[y][x] == -2 or board[y][x + 1] == -2 or board[y][x + 2] == -2 or board[y + 1][x + 2] == -2:
+                continue
+            var original := [board[y][x], board[y][x + 1], board[y][x + 2], board[y + 1][x + 2]]
+            for match_type in range(TYPES.size()):
+                for other_type in range(TYPES.size()):
+                    if other_type == match_type:
+                        continue
+                    board[y][x] = match_type
+                    board[y][x + 1] = match_type
+                    board[y][x + 2] = other_type
+                    board[y + 1][x + 2] = match_type
+                    if _find_matches().is_empty() and _board_has_valid_move():
+                        return true
+            board[y][x] = original[0]
+            board[y][x + 1] = original[1]
+            board[y][x + 2] = original[2]
+            board[y + 1][x + 2] = original[3]
+    return false
 
 func _collapse_columns() -> void:
     for x in range(SIZE):
