@@ -1255,8 +1255,14 @@ func _board_has_valid_move() -> bool:
 func _try_shuffle_board() -> bool:
     # Treat shuffling as a transaction: an impossible board layout must not
     # destroy the player's existing board or its special-piece positions.
+    # Successful shuffles keep every valid special Sugar piece in circulation.
     var original_board: Array = board.duplicate(true)
     var original_specials: Dictionary = specials.duplicate(true)
+    var preserved_special_types: Array[String] = []
+    for cell in original_specials:
+        var position: Vector2i = cell
+        if position.x >= 0 and position.x < SIZE and position.y >= 0 and position.y < SIZE and original_board[position.y][position.x] != -2:
+            preserved_special_types.append(str(original_specials[cell]))
     var playable := false
     for attempt in range(200):
         for y in range(SIZE):
@@ -1273,6 +1279,15 @@ func _try_shuffle_board() -> bool:
         board = original_board
         specials = original_specials
         return false
+    if not preserved_special_types.is_empty():
+        var available_cells: Array[Vector2i] = []
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] >= 0:
+                    available_cells.append(Vector2i(x, y))
+        available_cells.shuffle()
+        for special_index in range(mini(preserved_special_types.size(), available_cells.size())):
+            specials[available_cells[special_index]] = preserved_special_types[special_index]
     return true
 
 func _use_shuffle() -> void:
