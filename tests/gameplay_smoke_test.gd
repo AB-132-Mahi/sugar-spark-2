@@ -408,6 +408,29 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Booster targets must be real Sugar cells: empty slots, blockers and
+    # out-of-range selections must never be treated as usable targets.
+    game.board = []
+    for y in range(10):
+        var validation_row: Array = []
+        for x in range(10):
+            validation_row.append(0)
+        game.board.append(validation_row)
+    if not game._is_valid_sugar_cell(Vector2i(0, 0)) or not game._is_valid_sugar_cell(Vector2i(9, 9)):
+        push_error("Booster target validation must accept Sugar cells at board boundaries.")
+        quit(1)
+        return
+    game.board[4][4] = -1
+    game.board[5][5] = -2
+    if game._is_valid_sugar_cell(Vector2i(4, 4)) or game._is_valid_sugar_cell(Vector2i(5, 5)):
+        push_error("Booster target validation must reject empty cells and stone blockers.")
+        quit(1)
+        return
+    if game._is_valid_sugar_cell(Vector2i(-1, 0)) or game._is_valid_sugar_cell(Vector2i(10, 0)) or game._is_valid_sugar_cell(Vector2i(0, 10)):
+        push_error("Booster target validation must reject out-of-range coordinates.")
+        quit(1)
+        return
+
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
