@@ -502,6 +502,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     var top := HBoxContainer.new()
     top.add_child(_make_button("‹ MAP", _show_map, 42))
     top.add_child(_make_label("LEVEL %d" % level, 24, Color("#FFD86B")))
+    top.add_child(_make_button("Ⅱ", _pause_game, 42))
     top.add_child(_make_button("❔", _show_help, 42))
     layout.add_child(top)
     if level % 5 == 0:
@@ -578,6 +579,31 @@ func _show_game(rebuild_board: bool = true) -> void:
     power_tools.add_child(nova_button)
     layout.add_child(power_tools)
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
+
+func _pause_game() -> void:
+    if not game_active:
+        return
+    game_active = false
+    selected = Vector2i(-1, -1)
+    _save_progress()
+    _show_pause()
+
+func _show_pause() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("⏸ GAME PAUSED", 32, Color("#FFD86B")))
+    layout.add_child(_make_label("Level %d • Score %d • %d moves left" % [level, score, moves], 19, Color("#D9C8FF")))
+    layout.add_child(_make_label("Your Sugar board is safely preserved.", 17, Color("#FFE16A")))
+    layout.add_child(_make_button("▶ RESUME GAME", _resume_game, 60))
+    layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 52))
+    layout.add_child(_make_button("SUGAR VALLEY MAP", _show_map, 52))
+    layout.add_child(_make_button("HOME", _show_home, 52))
+
+func _resume_game() -> void:
+    if game_active:
+        return
+    game_active = true
+    _show_game(false)
 
 func _create_board() -> void:
     board.clear()
