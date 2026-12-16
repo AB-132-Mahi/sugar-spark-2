@@ -209,6 +209,33 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # A successful shuffle must retain special Sugar pieces and their types,
+    # even though their board positions may change.
+    game.board = []
+    for y in range(10):
+        var shuffle_row: Array = []
+        for x in range(10):
+            shuffle_row.append((x + y * 2) % 6)
+        game.board.append(shuffle_row)
+    game.specials.clear()
+    game.specials[Vector2i(2, 2)] = "crystal_bomb"
+    game.specials[Vector2i(7, 7)] = "magic_star"
+    if not game._try_shuffle_board():
+        push_error("Shuffle should produce a playable layout on an open board.")
+        quit(1)
+        return
+    var retained_special_types: Array[String] = []
+    for special_cell in game.specials:
+        retained_special_types.append(str(game.specials[special_cell]))
+    if retained_special_types.size() != 2 or not retained_special_types.has("crystal_bomb") or not retained_special_types.has("magic_star"):
+        push_error("Successful shuffle must preserve every special Sugar type.")
+        quit(1)
+        return
+    if not game._find_matches().is_empty() or not game._board_has_valid_move():
+        push_error("Shuffled board must remain match-free and playable.")
+        quit(1)
+        return
+
     # A shuffle that cannot make a fully blocked board playable must roll back
     # both the board and its special-piece map instead of leaving partial changes.
     game.board = []
