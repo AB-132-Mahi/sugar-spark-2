@@ -231,12 +231,30 @@ func _make_sparky_avatar(minimum_size: Vector2, badge_size: int) -> Control:
     art.modulate = Color.WHITE.lerp(outfit_color, 0.38)
     avatar.add_child(art)
     var accessory_icons := ["⭐", "👑", "🌙", "🥽", "🦸", "☄️", "☁️", "🪽", "🌈", "✨", "🎩", "👑", "⚡", "💎", "🌺", "🌌", "🏅", "🪄", "🔥", "💫"]
-    var badge := _make_label(accessory_icons[equipped_accessory], badge_size, Color("#FFE16A"))
-    badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-    badge.offset_left = -float(badge_size + 8)
-    badge.offset_top = 0.0
-    badge.offset_right = 0.0
-    badge.offset_bottom = float(badge_size + 8)
+    var accessory_positions := [
+        Vector2(0.48, 0.69), Vector2(0.52, 0.08), Vector2(0.29, 0.19), Vector2(0.50, 0.39),
+        Vector2(0.18, 0.58), Vector2(0.52, 0.58), Vector2(0.50, 0.14), Vector2(0.82, 0.48),
+        Vector2(0.66, 0.68), Vector2(0.50, 0.04), Vector2(0.50, 0.07), Vector2(0.52, 0.08),
+        Vector2(0.67, 0.70), Vector2(0.50, 0.72), Vector2(0.50, 0.18), Vector2(0.50, 0.40),
+        Vector2(0.50, 0.72), Vector2(0.83, 0.65), Vector2(0.34, 0.16), Vector2(0.50, 0.10)
+    ]
+    var accessory_colors := [
+        Color("#FFE16A"), Color("#FFD166"), Color("#C4B5FD"), Color("#67E8F9"),
+        Color("#FCA5A5"), Color("#FDBA74"), Color("#BAE6FD"), Color("#FDE68A"),
+        Color("#F9A8D4"), Color("#E9D5FF"), Color("#D6B98C"), Color("#FDE68A"),
+        Color("#FDE047"), Color("#67E8F9"), Color("#FB7185"), Color("#A7F3D0"),
+        Color("#FCD34D"), Color("#C4B5FD"), Color("#FB923C"), Color("#E9D5FF")
+    ]
+    var badge := _make_label(accessory_icons[equipped_accessory], badge_size, accessory_colors[equipped_accessory])
+    var badge_center: Vector2 = accessory_positions[equipped_accessory]
+    badge.anchor_left = badge_center.x
+    badge.anchor_right = badge_center.x
+    badge.anchor_top = badge_center.y
+    badge.anchor_bottom = badge_center.y
+    badge.offset_left = -float(badge_size) * 0.5
+    badge.offset_top = -float(badge_size) * 0.5
+    badge.offset_right = float(badge_size) * 0.5
+    badge.offset_bottom = float(badge_size) * 0.5
     badge.add_theme_color_override("font_shadow_color", Color("#24133F"))
     badge.add_theme_constant_override("shadow_offset_x", 2)
     badge.add_theme_constant_override("shadow_offset_y", 2)
