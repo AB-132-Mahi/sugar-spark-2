@@ -140,6 +140,14 @@ func _initialize() -> void:
         quit(1)
         return
 
+    game.board[0][0] = -2
+    var double_rainbow_with_blocker: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_rainbow_with_blocker.size() != 99 or double_rainbow_with_blocker.has(Vector2i(0, 0)):
+        push_error("Rainbow + Rainbow must clear all Sugar while respecting stone blockers.")
+        quit(1)
+        return
+    game.board[0][0] = 0
+
     game.specials.clear()
     game.specials[combo_a] = "rainbow"
     game.specials[combo_b] = "striped"
@@ -156,8 +164,8 @@ func _initialize() -> void:
     game.specials[combo_a] = "striped"
     game.specials[combo_b] = "wrapped"
     var stripe_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if stripe_wrap.size() < 40:
-        push_error("Striped + Wrapped must create a broad three-row/three-column blast.")
+    if stripe_wrap.size() != 51:
+        push_error("Striped + Wrapped must clear exactly three rows and three columns, without double-counting intersections.")
         quit(1)
         return
 
@@ -167,6 +175,17 @@ func _initialize() -> void:
     var double_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
     if double_wrap.size() < 25:
         push_error("Wrapped + Wrapped must create expanded crystal blasts.")
+        quit(1)
+        return
+
+    game.specials.clear()
+    var corner_a := Vector2i(0, 0)
+    var corner_b := Vector2i(1, 0)
+    game.specials[corner_a] = "wrapped"
+    game.specials[corner_b] = "wrapped"
+    var corner_double_wrap: Dictionary = game._special_combo_forced(corner_a, corner_b)
+    if corner_double_wrap.size() != 12:
+        push_error("Wrapped + Wrapped must clip blast areas safely at board edges.")
         quit(1)
         return
 
