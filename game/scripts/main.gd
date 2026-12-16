@@ -1173,24 +1173,38 @@ func _collapse_columns() -> void:
 func _should_show_adaptive_hint() -> bool:
     return failed_attempts >= 10
 
+func _rating_for_remaining_moves(remaining_moves: int) -> int:
+    if remaining_moves >= 12:
+        return 3
+    if remaining_moves >= 5:
+        return 2
+    return 1
+
+func _level_coin_reward(rating: int, score_value: int) -> int:
+    return 50 + clampi(rating, 1, 3) * 20 + maxi(0, score_value) / 100
+
+func _apply_level_victory() -> int:
+    var rating := _rating_for_remaining_moves(moves)
+    coins += _level_coin_reward(rating, score)
+    stars += rating
+    if rating == 3:
+        gems += 1
+    # The global cap expands at 800 and 1,500, but never unlocks beyond 5,000.
+    unlocked_level = mini(_level_cap(), maxi(unlocked_level, level + 1))
+    if unlocked_level >= 100 and not rainbow_unlocked:
+        rainbow_unlocked = true
+        booster_counts["rainbow"] += 1
+    if unlocked_level >= 250 and not nova_unlocked:
+        nova_unlocked = true
+        booster_counts["nova"] += 1
+    level = unlocked_level
+    failed_attempts = 0
+    return rating
+
 func _check_game_state() -> void:
     if collected >= target:
         game_active = false
-        var rating := 1
-        if moves >= 12: rating = 3
-        elif moves >= 5: rating = 2
-        coins += 50 + rating * 20 + int(score / 100)
-        stars += rating
-        gems += 1 if rating == 3 else 0
-        unlocked_level = maxi(unlocked_level, level + 1)
-        if unlocked_level >= 100 and not rainbow_unlocked:
-            rainbow_unlocked = true
-            booster_counts["rainbow"] += 1
-        if unlocked_level >= 250 and not nova_unlocked:
-            nova_unlocked = true
-            booster_counts["nova"] += 1
-        level = unlocked_level
-        failed_attempts = 0
+        var rating := _apply_level_victory()
         _save_progress()
         _show_result(true, rating)
     elif moves <= 0:
@@ -1208,7 +1222,10 @@ func _show_result(won: bool, rating: int) -> void:
         layout.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
         layout.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
         layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [50 + rating * 20 + int(score / 100), rating, 1 if rating == 3 else 0], 19))
-        layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
+        if unlocked_level < _level_cap():
+            layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
+        else:
+            layout.add_child(_make_label("✨ You've reached the current Sugar Valley frontier!", 18, Color("#72E6A0")))
     else:
         layout.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
         layout.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
