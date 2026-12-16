@@ -1181,7 +1181,7 @@ func _rating_for_remaining_moves(remaining_moves: int) -> int:
     return 1
 
 func _level_coin_reward(rating: int, score_value: int) -> int:
-    return 50 + clampi(rating, 1, 3) * 20 + maxi(0, score_value) / 100
+    return 50 + clampi(rating, 1, 3) * 20 + int(maxi(0, score_value) / 100)
 
 func _apply_level_victory() -> int:
     var rating := _rating_for_remaining_moves(moves)
