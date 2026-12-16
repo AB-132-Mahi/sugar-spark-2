@@ -416,7 +416,10 @@ func _start_level() -> void:
     _start_selected_level(unlocked_level)
 
 func _start_selected_level(value: int) -> void:
-    level = clampi(value, 1, unlocked_level)
+    var requested_level := clampi(value, 1, unlocked_level)
+    if requested_level != level:
+        failed_attempts = 0
+    level = requested_level
     score = 0
     # Keep late-game goals demanding but achievable on the 10×10 board.
     moves = maxi(20, 30 - int(level / 100))
@@ -496,6 +499,8 @@ func _show_game(rebuild_board: bool = true) -> void:
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     sparky_row.add_child(message_label)
     layout.add_child(sparky_row)
+    if _should_show_adaptive_hint():
+        layout.add_child(_make_label("💡 SPARKY'S EXTRA HELP: Try matching near the lower rows to trigger cascades. Use HINT if you get stuck!", 15, Color("#FFE16A")))
     layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
@@ -988,6 +993,9 @@ func _collapse_columns() -> void:
                     board[y][x] = randi_range(0, TYPES.size() - 1)
             top = bottom + 1
 
+func _should_show_adaptive_hint() -> bool:
+    return failed_attempts >= 10
+
 func _check_game_state() -> void:
     if collected >= target:
         game_active = false
@@ -1028,7 +1036,7 @@ func _show_result(won: bool, rating: int) -> void:
         layout.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
         layout.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
         layout.add_child(_make_label(_level_objective_text(), 18))
-        if failed_attempts >= 10:
+        if _should_show_adaptive_hint():
             layout.add_child(_make_label("💡 Sparky's tip: Focus on the lower rows to create cascading matches!", 17, Color("#FFE16A")))
         layout.add_child(_make_button("TRY AGAIN", func(): _start_selected_level(level), 58))
     layout.add_child(_make_button("SUGAR VALLEY MAP", _show_map))
