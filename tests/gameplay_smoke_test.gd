@@ -6,6 +6,21 @@ func _initialize() -> void:
     game.grid = GridContainer.new()
     game.add_child(game.grid)
 
+    # Portrait orientation is a release-critical Android requirement.
+    if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 1:
+        push_error("Godot project orientation must be locked to portrait.")
+        quit(1)
+        return
+    if int(ProjectSettings.get_setting("display/window/size/viewport_width", 0)) >= int(ProjectSettings.get_setting("display/window/size/viewport_height", 0)):
+        push_error("The game viewport must remain portrait (height greater than width).")
+        quit(1)
+        return
+    var export_config := ConfigFile.new()
+    if export_config.load("res://export_presets.cfg") != OK or int(export_config.get_value("preset.0.options", "screen/orientation", -1)) != 1:
+        push_error("Android export preset must explicitly force portrait orientation.")
+        quit(1)
+        return
+
     game.unlocked_level = 100
     game.level = 4
     game.target_type = 0
