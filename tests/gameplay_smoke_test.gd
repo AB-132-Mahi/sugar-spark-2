@@ -431,6 +431,65 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Victory ratings, rewards and milestone unlocks must be deterministic.
+    if game._rating_for_remaining_moves(12) != 3 or game._rating_for_remaining_moves(5) != 2 or game._rating_for_remaining_moves(4) != 1:
+        push_error("Level rating boundaries must be 3 stars at 12 moves, 2 at 5, otherwise 1.")
+        quit(1)
+        return
+    if game._level_coin_reward(3, 250) != 112 or game._level_coin_reward(2, 99) != 90 or game._level_coin_reward(1, -50) != 70:
+        push_error("Level coin rewards must apply the fixed base, rating bonus and nonnegative score bonus.")
+        quit(1)
+        return
+
+    game.level = 99
+    game.unlocked_level = 99
+    game.moves = 12
+    game.score = 250
+    game.coins = 0
+    game.stars = 0
+    game.gems = 0
+    game.failed_attempts = 8
+    game.rainbow_unlocked = false
+    game.booster_counts["rainbow"] = 0
+    game.nova_unlocked = false
+    game.booster_counts["nova"] = 0
+    var earned_rating := game._apply_level_victory()
+    if earned_rating != 3 or game.unlocked_level != 100 or game.level != 100:
+        push_error("Winning level 99 must unlock level 100 and award the correct rating.")
+        quit(1)
+        return
+    if game.coins != 112 or game.stars != 3 or game.gems != 1 or game.failed_attempts != 0:
+        push_error("A three-star victory must award the expected currencies and reset retry count.")
+        quit(1)
+        return
+    if not game.rainbow_unlocked or game.booster_counts["rainbow"] != 1 or game.nova_unlocked:
+        push_error("Reaching level 100 must grant Rainbow Burst exactly once, not Nova early.")
+        quit(1)
+        return
+
+    game.level = 249
+    game.unlocked_level = 249
+    game.moves = 5
+    game.score = 0
+    game.rainbow_unlocked = true
+    game.nova_unlocked = false
+    game.booster_counts["nova"] = 0
+    game._apply_level_victory()
+    if game.unlocked_level != 250 or not game.nova_unlocked or game.booster_counts["nova"] != 1:
+        push_error("Reaching level 250 must grant Crystal Nova exactly once.")
+        quit(1)
+        return
+
+    game.level = 5000
+    game.unlocked_level = 5000
+    game.moves = 4
+    game.score = 0
+    game._apply_level_victory()
+    if game.unlocked_level != 5000 or game.level != 5000:
+        push_error("Victory at the current 5,000-level frontier must never unlock level 5,001.")
+        quit(1)
+        return
+
     # Pause/resume must preserve the live board, score, move count and specials.
     game.level = 37
     game.score = 2468
