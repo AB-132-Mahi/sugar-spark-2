@@ -107,6 +107,28 @@ func _load_progress() -> void:
         equipped_outfit = 0
     if (owned_accessories & (1 << equipped_accessory)) == 0:
         equipped_accessory = 0
+    _sanitize_progress()
+
+func _sanitize_progress() -> void:
+    # Keep local save data within the game's supported progression and wallet ranges.
+    unlocked_level = clampi(unlocked_level, 1, 5000)
+    level = clampi(level, 1, unlocked_level)
+    coins = maxi(0, coins)
+    gems = maxi(0, gems)
+    stars = maxi(0, stars)
+    failed_attempts = maxi(0, failed_attempts)
+    daily_streak = maxi(0, daily_streak)
+    last_daily_day = maxi(-1, last_daily_day)
+    for booster_name in booster_counts:
+        booster_counts[booster_name] = maxi(0, int(booster_counts[booster_name]))
+    owned_outfits = maxi(1, owned_outfits) & ((1 << OUTFIT_NAMES.size()) - 1)
+    owned_accessories = maxi(1, owned_accessories) & ((1 << ACCESSORY_NAMES.size()) - 1)
+    equipped_outfit = clampi(equipped_outfit, 0, OUTFIT_NAMES.size() - 1)
+    equipped_accessory = clampi(equipped_accessory, 0, ACCESSORY_NAMES.size() - 1)
+    if (owned_outfits & (1 << equipped_outfit)) == 0:
+        equipped_outfit = 0
+    if (owned_accessories & (1 << equipped_accessory)) == 0:
+        equipped_accessory = 0
 
 func _save_progress() -> void:
     var cfg := ConfigFile.new()
