@@ -1196,14 +1196,11 @@ func _board_has_valid_move() -> bool:
                     return true
     return false
 
-func _use_shuffle() -> void:
-    if not game_active: return
-    if not _is_booster_unlocked("shuffle"):
-        message_label.text = "Shuffle booster unlocks at Level 20."
-        return
-    if booster_counts["shuffle"] <= 0:
-        message_label.text = "No Shuffle boosters left."
-        return
+func _try_shuffle_board() -> bool:
+    # Treat shuffling as a transaction: an impossible board layout must not
+    # destroy the player's existing board or its special-piece positions.
+    var original_board: Array = board.duplicate(true)
+    var original_specials: Dictionary = specials.duplicate(true)
     var playable := false
     for attempt in range(200):
         for y in range(SIZE):
@@ -1217,6 +1214,20 @@ func _use_shuffle() -> void:
     if not playable:
         playable = _force_playable_board()
     if not playable:
+        board = original_board
+        specials = original_specials
+        return false
+    return true
+
+func _use_shuffle() -> void:
+    if not game_active: return
+    if not _is_booster_unlocked("shuffle"):
+        message_label.text = "Shuffle booster unlocks at Level 20."
+        return
+    if booster_counts["shuffle"] <= 0:
+        message_label.text = "No Shuffle boosters left."
+        return
+    if not _try_shuffle_board():
         message_label.text = "✨ Board refresh failed. Try another move!"
         _refresh_board()
         return
