@@ -172,6 +172,24 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Endless-level objectives must scale gently and remain bounded through level 5,000.
+    if game._level_target_for_level(1) != 30 or game._level_target_for_level(1, true) != 18:
+        push_error("Starting-level collection targets must preserve the agreed baseline.")
+        quit(1)
+        return
+    if game._level_target_for_level(1000) != 55 or game._level_target_for_level(5000) != 80:
+        push_error("Normal collection targets must scale predictably and stay beatable in late game.")
+        quit(1)
+        return
+    if game._level_target_for_level(5000, true) != 56:
+        push_error("Colour-specific collection targets must remain bounded in late game.")
+        quit(1)
+        return
+    if game._level_target_for_level(1000) <= game._level_target_for_level(100, true):
+        push_error("Late-game normal objectives should remain more demanding than early colour goals.")
+        quit(1)
+        return
+
     # Booster access must match the agreed progression milestones exactly.
     var booster_checks := [
         ["shuffle", 19, false], ["shuffle", 20, true],
