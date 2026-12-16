@@ -170,6 +170,25 @@ func _initialize() -> void:
         quit(1)
         return
 
+    game.specials.clear()
+    game.specials[combo_a] = "striped"
+    game.specials[combo_b] = "striped"
+    var double_stripe: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_stripe.size() != 28:
+        push_error("Striped + Striped must clear the shared row and both crossing columns.")
+        quit(1)
+        return
+    for x in range(10):
+        if not double_stripe.has(Vector2i(x, combo_a.y)):
+            push_error("Striped + Striped must clear the shared row.")
+            quit(1)
+            return
+    for y in range(10):
+        if not double_stripe.has(Vector2i(combo_a.x, y)) or not double_stripe.has(Vector2i(combo_b.x, y)):
+            push_error("Striped + Striped must clear both crossing columns.")
+            quit(1)
+            return
+
     # Special Sugar can be swapped directly even when no normal match is formed.
     game.board = []
     for y in range(10):
