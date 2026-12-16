@@ -170,6 +170,24 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Dead-board recovery must produce a match-free board with a legal swap.
+    game.board = []
+    for y in range(10):
+        var recovery_row: Array = []
+        for x in range(10):
+            recovery_row.append((x + y * 2) % 6)
+        game.board.append(recovery_row)
+    game.board[0][0] = -2
+    game.specials[Vector2i(4, 4)] = "striped"
+    if not game._force_playable_board():
+        push_error("Dead-board recovery must construct a legal move when a clear 3x2 area exists.")
+        quit(1)
+        return
+    if not game._find_matches().is_empty() or not game._board_has_valid_move() or not game.specials.is_empty():
+        push_error("Recovered board must be match-free, playable and free of stale special positions.")
+        quit(1)
+        return
+
     # Adaptive coaching appears after ten failed attempts, but not before.
     game.failed_attempts = 9
     if game._should_show_adaptive_hint():
