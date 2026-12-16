@@ -384,7 +384,18 @@ func _show_rewards() -> void:
         var owned := (owned_outfits & (1 << index)) != 0
         var price := 250 + index * 175
         var status := "✓ EQUIPPED" if equipped_outfit == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
-        var button := _make_button("%s — %s" % [OUTFIT_NAMES[index], status], func(): _choose_outfit(index), 48)
+        var button := _make_button("%s  •  %s" % [OUTFIT_NAMES[index], status], func(): _choose_outfit(index), 52)
+        var outfit_style := StyleBoxFlat.new()
+        outfit_style.bg_color = OUTFIT_COLORS[index].darkened(0.58)
+        outfit_style.set_corner_radius_all(14)
+        outfit_style.set_border_width_all(2)
+        outfit_style.border_color = OUTFIT_COLORS[index].lightened(0.18)
+        var outfit_hover := outfit_style.duplicate()
+        outfit_hover.bg_color = OUTFIT_COLORS[index].darkened(0.38)
+        button.add_theme_stylebox_override("normal", outfit_style)
+        button.add_theme_stylebox_override("hover", outfit_hover)
+        button.add_theme_stylebox_override("pressed", outfit_hover)
+        button.add_theme_color_override("font_color", Color("#FFF8E8"))
         button.disabled = not owned and coins < price
         wardrobe.add_child(button)
     wardrobe.add_child(_make_label("20 ACCESSORIES", 21, Color("#FFD86B")))
@@ -393,7 +404,8 @@ func _show_rewards() -> void:
         var owned := (owned_accessories & (1 << index)) != 0
         var price := 100 + index * 65
         var status := "✓ EQUIPPED" if equipped_accessory == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
-        var button := _make_button("%s — %s" % [ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 46)
+        var accessory_icons := ["⭐", "👑", "🌙", "🥽", "🦸", "☄️", "☁️", "🪽", "🌈", "✨", "🎩", "👑", "⚡", "💎", "🌺", "🌌", "🏅", "🪄", "🔥", "💫"]
+        var button := _make_button("%s  %s — %s" % [accessory_icons[index], ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 50)
         button.disabled = not owned and coins < price
         wardrobe.add_child(button)
     layout.add_child(_make_label("Equipped style is previewed above and saved on this device. Costume-specific character artwork is still a separate art task.", 13, Color("#D9C8FF")))
