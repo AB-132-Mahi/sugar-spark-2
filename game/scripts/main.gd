@@ -1202,6 +1202,9 @@ func _apply_level_victory() -> int:
     return rating
 
 func _check_game_state() -> void:
+    # Ignore duplicate or delayed state checks after a level has already ended.
+    if not game_active:
+        return
     if collected >= target:
         game_active = false
         var rating := _apply_level_victory()
