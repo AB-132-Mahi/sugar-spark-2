@@ -1307,6 +1307,13 @@ func _use_shuffle() -> void:
     _refresh_board()
     message_label.text = "✨ Fresh Sugar board! No auto-matches—your next move is ready!"
 
+func _is_valid_sugar_cell(position: Vector2i) -> bool:
+    if position.x < 0 or position.x >= SIZE or position.y < 0 or position.y >= board.size():
+        return false
+    if position.x >= board[position.y].size():
+        return false
+    return int(board[position.y][position.x]) >= 0
+
 func _use_hammer() -> void:
     if not game_active: return
     if not _is_booster_unlocked("hammer"):
@@ -1315,8 +1322,8 @@ func _use_hammer() -> void:
     if booster_counts["hammer"] <= 0:
         message_label.text = "No Hammer boosters left."
         return
-    if selected.x < 0:
-        message_label.text = "Select a Sugar piece first, then tap Hammer."
+    if not _is_valid_sugar_cell(selected):
+        message_label.text = "Select an available Sugar piece first, then tap Hammer."
         return
     var target_cell := selected
     booster_counts["hammer"] -= 1
@@ -1352,8 +1359,8 @@ func _use_rainbow_burst() -> void:
     if booster_counts["rainbow"] <= 0:
         message_label.text = "No Rainbow Bursts left."
         return
-    if selected.x < 0:
-        message_label.text = "Select a Sugar piece first."
+    if not _is_valid_sugar_cell(selected):
+        message_label.text = "Select an available Sugar piece first."
         return
     booster_counts["rainbow"] -= 1
     _save_progress()
@@ -1378,8 +1385,8 @@ func _use_crystal_nova() -> void:
     if booster_counts["nova"] <= 0:
         message_label.text = "No Crystal Novas left."
         return
-    if selected.x < 0:
-        message_label.text = "Select a Sugar piece first."
+    if not _is_valid_sugar_cell(selected):
+        message_label.text = "Select an available Sugar piece first."
         return
     booster_counts["nova"] -= 1
     _save_progress()
