@@ -453,7 +453,7 @@ func _initialize() -> void:
     game.booster_counts["rainbow"] = 0
     game.nova_unlocked = false
     game.booster_counts["nova"] = 0
-    var earned_rating := game._apply_level_victory()
+    var earned_rating: int = int(game._apply_level_victory())
     if earned_rating != 3 or game.unlocked_level != 100 or game.level != 100:
         push_error("Winning level 99 must unlock level 100 and award the correct rating.")
         quit(1)
