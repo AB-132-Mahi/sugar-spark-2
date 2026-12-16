@@ -1166,7 +1166,9 @@ func _board_has_valid_move() -> bool:
                 if board[there.y][there.x] < 0:
                     continue
                 _swap(here, there)
-                var works := not _find_matches().is_empty()
+                # A special Sugar swap is a legal move even when it creates no
+                # ordinary three-in-a-row match; the swap itself activates it.
+                var works := specials.has(here) or specials.has(there) or not _find_matches().is_empty()
                 _swap(here, there)
                 if works:
                     return true
