@@ -107,6 +107,23 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Adaptive coaching appears after ten failed attempts, but not before.
+    game.failed_attempts = 9
+    if game._should_show_adaptive_hint():
+        push_error("Adaptive hint must stay hidden before the tenth failed attempt.")
+        quit(1)
+        return
+    game.failed_attempts = 10
+    if not game._should_show_adaptive_hint():
+        push_error("Adaptive hint must appear at ten failed attempts.")
+        quit(1)
+        return
+    game.failed_attempts = 0
+    if game._should_show_adaptive_hint():
+        push_error("Adaptive hint should reset after a level is cleared.")
+        quit(1)
+        return
+
     # Booster access must match the agreed progression milestones exactly.
     var booster_checks := [
         ["shuffle", 19, false], ["shuffle", 20, true],
