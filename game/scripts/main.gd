@@ -473,7 +473,7 @@ func _boss_extra_obstacles(level_number: int) -> int:
 func _start_level() -> void:
     _start_selected_level(unlocked_level)
 
-func _start_selected_level(value: int) -> void:
+func _reset_level_state(value: int) -> void:
     var requested_level := clampi(value, 1, unlocked_level)
     if requested_level != level:
         failed_attempts = 0
@@ -494,6 +494,9 @@ func _start_selected_level(value: int) -> void:
     last_swap_to = Vector2i(-1, -1)
     specials.clear()
     game_active = true
+
+func _start_selected_level(value: int) -> void:
+    _reset_level_state(value)
     _show_game()
 
 func _show_game(rebuild_board: bool = true) -> void:
@@ -580,11 +583,18 @@ func _show_game(rebuild_board: bool = true) -> void:
     layout.add_child(power_tools)
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
+func _pause_game_state() -> void:
+    game_active = false
+    selected = Vector2i(-1, -1)
+
+func _resume_game_state() -> void:
+    game_active = true
+    selected = Vector2i(-1, -1)
+
 func _pause_game() -> void:
     if not game_active:
         return
-    game_active = false
-    selected = Vector2i(-1, -1)
+    _pause_game_state()
     _save_progress()
     _show_pause()
 
@@ -602,7 +612,7 @@ func _show_pause() -> void:
 func _resume_game() -> void:
     if game_active:
         return
-    game_active = true
+    _resume_game_state()
     _show_game(false)
 
 func _create_board() -> void:
