@@ -218,13 +218,19 @@ func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
     idle_tween.parallel().tween_property(character, "rotation", -0.012, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _apply_sparky_cosmetics(art: TextureRect, accessory_badge: Label) -> void:
-    # Keep Sparky recognizable while making the equipped outfit and accessory visible.
-    art.modulate = Color.WHITE.lerp(OUTFIT_COLORS[equipped_outfit], 0.24)
+    # Apply a stronger, readable equipped-style tint while preserving Sparky's silhouette.
+    # This is a preview treatment, not a claim that separate costume artwork exists yet.
+    var outfit_color: Color = OUTFIT_COLORS[equipped_outfit]
+    art.modulate = Color.WHITE.lerp(outfit_color, 0.38)
     var accessory_icons := ["⭐", "👑", "🌙", "🥽", "🦸", "☄️", "☁️", "🪽", "🌈", "✨", "🎩", "👑", "⚡", "💎", "🌺", "🌌", "🏅", "🪄", "🔥", "💫"]
     accessory_badge.text = accessory_icons[equipped_accessory]
-    accessory_badge.add_theme_font_size_override("font_size", 28)
+    accessory_badge.add_theme_font_size_override("font_size", 30)
     accessory_badge.add_theme_color_override("font_color", Color("#FFE16A"))
+    accessory_badge.add_theme_color_override("font_shadow_color", Color("#24133F"))
+    accessory_badge.add_theme_constant_override("shadow_offset_x", 2)
+    accessory_badge.add_theme_constant_override("shadow_offset_y", 2)
     accessory_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    accessory_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _make_layout() -> VBoxContainer:
     _make_background()
@@ -390,7 +396,7 @@ func _show_rewards() -> void:
         var button := _make_button("%s — %s" % [ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 46)
         button.disabled = not owned and coins < price
         wardrobe.add_child(button)
-    layout.add_child(_make_label("Style choices save on this device. Outfit and accessory artwork rendering will be connected in the cosmetic-art pass.", 13, Color("#D9C8FF")))
+    layout.add_child(_make_label("Equipped style is previewed above and saved on this device. Costume-specific character artwork is still a separate art task.", 13, Color("#D9C8FF")))
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
 func _choose_outfit(index: int) -> void:
