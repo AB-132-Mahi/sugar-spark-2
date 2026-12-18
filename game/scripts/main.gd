@@ -1474,7 +1474,9 @@ func _show_daily_reward() -> void:
 func _daily_reward_streak_for_claim(today: int) -> int:
     # Return -1 when today's reward is already claimed; otherwise calculate
     # the streak that should be recorded for this claim without mutating state.
-    if last_daily_day == today:
+    # Reject same-day and backwards-clock claims. This prevents a local date
+    # rollback from reopening a reward that has already been collected.
+    if today <= last_daily_day:
         return -1
     if last_daily_day == today - 1:
         return daily_streak + 1
