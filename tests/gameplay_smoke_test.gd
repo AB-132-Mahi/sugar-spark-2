@@ -448,6 +448,15 @@ func _initialize() -> void:
         quit(1)
         return
 
+    if game._daily_reward_coins_for_streak(1) != 125 or game._daily_reward_coins_for_streak(7) != 275:
+        push_error("Daily reward coin payout must scale by 25 coins per streak day.")
+        quit(1)
+        return
+    if game._daily_reward_gem_for_streak(6) or not game._daily_reward_gem_for_streak(7) or game._daily_reward_gem_for_streak(14) != true:
+        push_error("Daily reward bonus Gem must be granted on every positive seven-day streak multiple.")
+        quit(1)
+        return
+
     # Victory ratings, rewards and milestone unlocks must be deterministic.
     if game._rating_for_remaining_moves(12) != 3 or game._rating_for_remaining_moves(5) != 2 or game._rating_for_remaining_moves(4) != 1:
         push_error("Level rating boundaries must be 3 stars at 12 moves, 2 at 5, otherwise 1.")
