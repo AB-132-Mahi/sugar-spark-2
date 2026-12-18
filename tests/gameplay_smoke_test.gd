@@ -707,7 +707,10 @@ func _initialize() -> void:
     game.equipped_accessory = 4
     game.music_enabled = false
     game.sfx_enabled = true
-    game._save_progress()
+    if not game._save_progress():
+        push_error("A valid local progress save must report success.")
+        quit(1)
+        return
 
     game.unlocked_level = 1
     game.level = 1
