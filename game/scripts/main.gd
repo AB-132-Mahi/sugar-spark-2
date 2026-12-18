@@ -1453,15 +1453,22 @@ func _show_daily_reward() -> void:
         layout.add_child(_make_button("CLAIM DAILY GIFT 🎁", _claim_daily_reward, 58))
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
 
+func _daily_reward_streak_for_claim(today: int) -> int:
+    # Return -1 when today's reward is already claimed; otherwise calculate
+    # the streak that should be recorded for this claim without mutating state.
+    if last_daily_day == today:
+        return -1
+    if last_daily_day == today - 1:
+        return daily_streak + 1
+    return 1
+
 func _claim_daily_reward() -> void:
     var today := _local_day_index()
-    if last_daily_day == today:
+    var next_streak := _daily_reward_streak_for_claim(today)
+    if next_streak < 0:
         _show_daily_reward()
         return
-    if last_daily_day == today - 1:
-        daily_streak += 1
-    else:
-        daily_streak = 1
+    daily_streak = next_streak
     last_daily_day = today
     var reward_coins := 100 + daily_streak * 25
     coins += reward_coins
