@@ -1461,11 +1461,13 @@ func _show_daily_reward() -> void:
     await _clear_screen()
     var layout := _make_layout()
     var today := _local_day_index()
-    var already_claimed := last_daily_day == today
+    var already_claimed := today <= last_daily_day
     layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
     layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
     layout.add_child(_make_label("Today's gift: 100 base + 25 Coins per streak day + 1 Star\nBonus Gem every 7 consecutive days (Day 7, 14, 21…)", 19))
-    if already_claimed:
+    if today < last_daily_day:
+        layout.add_child(_make_label("⚠️ Your device date is earlier than your last reward claim. Check the date to continue.", 18, Color("#FFD86B")))
+    elif already_claimed:
         layout.add_child(_make_label("✨ Today's reward is already collected. Come back tomorrow!", 18, Color("#72E6A0")))
     else:
         layout.add_child(_make_button("CLAIM DAILY GIFT 🎁", _claim_daily_reward, 58))
