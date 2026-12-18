@@ -408,6 +408,29 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Booster eligibility must reject inactive, locked, empty-inventory and
+    # targetless targeted boosters before any game state can be mutated.
+    if game._booster_can_be_used("shuffle", 20, 1, false, true, true) != true:
+        push_error("Shuffle should be usable without a selected target at its unlock level.")
+        quit(1)
+        return
+    if game._booster_can_be_used("hammer", 50, 1, false, true, true):
+        push_error("Hammer must require a valid selected Sugar target.")
+        quit(1)
+        return
+    if game._booster_can_be_used("hammer", 50, 1, true, true, false) or game._booster_can_be_used("hammer", 50, 0, true, true, true):
+        push_error("Inactive gameplay or empty inventory must reject booster use.")
+        quit(1)
+        return
+    if game._booster_can_be_used("rainbow", 99, 1, true, true, true) or game._booster_can_be_used("nova", 249, 1, true, true, true):
+        push_error("Power boosters must reject use before their unlock milestones.")
+        quit(1)
+        return
+    if game._booster_can_be_used("hammer", 50, 1, true, false, true):
+        push_error("A booster marked unavailable by its unlock flag must be rejected.")
+        quit(1)
+        return
+
     # Booster targets must be real Sugar cells: empty slots, blockers and
     # out-of-range selections must never be treated as usable targets.
     game.board = []
