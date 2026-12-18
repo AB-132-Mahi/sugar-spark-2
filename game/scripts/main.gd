@@ -1462,6 +1462,12 @@ func _daily_reward_streak_for_claim(today: int) -> int:
         return daily_streak + 1
     return 1
 
+func _daily_reward_coins_for_streak(streak: int) -> int:
+    return 100 + maxi(0, streak) * 25
+
+func _daily_reward_gem_for_streak(streak: int) -> bool:
+    return streak > 0 and streak % 7 == 0
+
 func _claim_daily_reward() -> void:
     var today := _local_day_index()
     var next_streak := _daily_reward_streak_for_claim(today)
@@ -1470,11 +1476,11 @@ func _claim_daily_reward() -> void:
         return
     daily_streak = next_streak
     last_daily_day = today
-    var reward_coins := 100 + daily_streak * 25
+    var reward_coins := _daily_reward_coins_for_streak(daily_streak)
     coins += reward_coins
     stars += 1
     var reward_gems := 0
-    if daily_streak % 7 == 0:
+    if _daily_reward_gem_for_streak(daily_streak):
         gems += 1
         reward_gems = 1
     _save_progress()
