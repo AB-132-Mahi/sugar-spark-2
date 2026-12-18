@@ -130,7 +130,7 @@ func _sanitize_progress() -> void:
     if (owned_accessories & (1 << equipped_accessory)) == 0:
         equipped_accessory = 0
 
-func _save_progress() -> void:
+func _save_progress() -> bool:
     var cfg := ConfigFile.new()
     cfg.set_value("progress", "unlocked_level", unlocked_level)
     cfg.set_value("progress", "level", level)
@@ -150,7 +150,11 @@ func _save_progress() -> void:
     cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
     cfg.set_value("audio", "music_enabled", music_enabled)
     cfg.set_value("audio", "sfx_enabled", sfx_enabled)
-    cfg.save(SAVE_PATH)
+    var save_error: Error = cfg.save(SAVE_PATH)
+    if save_error != OK:
+        push_warning("Sugar Spark could not save player progress (error %d)." % save_error)
+        return false
+    return true
 
 func _clear_screen() -> void:
     for child in get_children():
