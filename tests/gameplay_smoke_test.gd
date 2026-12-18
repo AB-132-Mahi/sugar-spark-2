@@ -656,6 +656,31 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Daily Spark reward streak must be deterministic, reject same-day repeats,
+    # reset after a missed day, and grant the milestone Gem only on multiples of 7.
+    game.last_daily_day = 500
+    game.daily_streak = 6
+    if game._daily_reward_streak_for_claim(500) != -1:
+        push_error("Daily reward must reject a second claim on the same day.")
+        quit(1)
+        return
+    if game._daily_reward_streak_for_claim(501) != 7:
+        push_error("A consecutive daily claim must advance the streak to seven.")
+        quit(1)
+        return
+    if game._daily_reward_streak_for_claim(503) != 1:
+        push_error("Missing a day must reset the next daily reward streak to one.")
+        quit(1)
+        return
+    if game._daily_reward_coins_for_streak(1) != 125 or game._daily_reward_coins_for_streak(7) != 275:
+        push_error("Daily Spark coin rewards must match the displayed base-plus-streak formula.")
+        quit(1)
+        return
+    if not game._daily_reward_gem_for_streak(7) or game._daily_reward_gem_for_streak(6) or game._daily_reward_gem_for_streak(14) != true:
+        push_error("Daily Spark bonus Gems must be awarded every seventh consecutive claim.")
+        quit(1)
+        return
+
     # Save/load round-trip: every persisted player setting and inventory field
     # must survive a fresh ConfigFile read, not merely pass sanitization.
     game.unlocked_level = 777
