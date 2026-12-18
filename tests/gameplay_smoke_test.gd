@@ -462,6 +462,10 @@ func _initialize() -> void:
         push_error("Daily reward helper must reject a duplicate same-day claim.")
         quit(1)
         return
+    if game._daily_reward_streak_for_claim(199) != -1:
+        push_error("Daily reward helper must reject claims after the device date moves backwards.")
+        quit(1)
+        return
     if game._daily_reward_streak_for_claim(201) != 5:
         push_error("Daily reward streak must increment after a consecutive day.")
         quit(1)
