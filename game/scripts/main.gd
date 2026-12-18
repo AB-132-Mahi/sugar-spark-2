@@ -1337,6 +1337,16 @@ func _use_shuffle() -> void:
     _refresh_board()
     message_label.text = "✨ Fresh Sugar board! No auto-matches—your next move is ready!"
 
+func _booster_can_be_used(booster_name: String, at_level: int, inventory: int, has_target: bool = true, is_unlocked: bool = true, is_active: bool = true) -> bool:
+    # Shared guard for booster actions: fail closed before touching board or inventory.
+    if not is_active or not is_unlocked or not _is_booster_unlocked(booster_name, at_level):
+        return false
+    if inventory <= 0:
+        return false
+    if booster_name != "shuffle" and not has_target:
+        return false
+    return true
+
 func _is_valid_sugar_cell(position: Vector2i) -> bool:
     if position.x < 0 or position.x >= SIZE or position.y < 0 or position.y >= board.size():
         return false
