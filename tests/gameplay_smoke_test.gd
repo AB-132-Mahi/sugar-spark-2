@@ -431,6 +431,23 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Daily reward streak calculation must be idempotent for the same day,
+    # increment only for consecutive local days, and restart after a missed day.
+    game.daily_streak = 4
+    game.last_daily_day = 200
+    if game._daily_reward_streak_for_claim(200) != -1:
+        push_error("Daily reward helper must reject a duplicate same-day claim.")
+        quit(1)
+        return
+    if game._daily_reward_streak_for_claim(201) != 5:
+        push_error("Daily reward streak must increment after a consecutive day.")
+        quit(1)
+        return
+    if game._daily_reward_streak_for_claim(203) != 1:
+        push_error("Daily reward streak must restart after a missed day.")
+        quit(1)
+        return
+
     # Victory ratings, rewards and milestone unlocks must be deterministic.
     if game._rating_for_remaining_moves(12) != 3 or game._rating_for_remaining_moves(5) != 2 or game._rating_for_remaining_moves(4) != 1:
         push_error("Level rating boundaries must be 3 stars at 12 moves, 2 at 5, otherwise 1.")
