@@ -977,6 +977,8 @@ func _cell_style() -> StyleBoxFlat:
 func _on_cell_pressed(x: int, y: int) -> void:
     if not game_active or moves <= 0 or collected >= target:
         return
+    if y < 0 or y >= board.size() or x < 0 or x >= board[y].size():
+        return
     var current := Vector2i(x, y)
     if board[y][x] == -2:
         message_label.text = "Stone blocker! Clear Sugar around it."

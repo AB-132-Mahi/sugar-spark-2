@@ -599,6 +599,20 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Cell callbacks must safely ignore stale or out-of-range coordinates.
+    game.game_active = true
+    game.moves = 10
+    game.selected = Vector2i(-1, -1)
+    game._on_cell_pressed(-1, 0)
+    game._on_cell_pressed(10, 0)
+    game._on_cell_pressed(0, -1)
+    game._on_cell_pressed(0, 10)
+    if game.selected != Vector2i(-1, -1):
+        push_error("Out-of-range cell callbacks must be ignored without changing the selection.")
+        quit(1)
+        return
+    game.game_active = false
+
     # Daily reward streak calculation must be idempotent for the same day,
     # increment only for consecutive local days, and restart after a missed day.
     game.daily_streak = 4
