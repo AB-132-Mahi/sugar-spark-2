@@ -1459,7 +1459,7 @@ func _show_result(won: bool, rating: int) -> void:
         layout.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
         layout.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
         layout.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
-        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [50 + rating * 20 + int(score / 100), rating, 1 if rating == 3 else 0], 19))
+        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [_level_coin_reward(rating, score), rating, 1 if rating == 3 else 0], 19))
         if unlocked_level < _level_cap():
             layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
         else:
