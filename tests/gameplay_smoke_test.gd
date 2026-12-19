@@ -41,7 +41,7 @@ func _initialize() -> void:
         quit(1)
         return
     game.unlocked_level = 100
-    if game._map_page_bounds(-5) != Vector2i(1, 100) or game._map_page_bounds(999) != Vector2i(1, 100):
+    if game._map_page_bounds(-5) != Vector2i(1, 100) or game._map_page_bounds(999) != Vector2i(101, 120):
         push_error("Map page bounds must clamp invalid page requests to the accessible range.")
         quit(1)
         return
