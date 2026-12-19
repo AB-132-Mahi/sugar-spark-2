@@ -620,6 +620,13 @@ func _initialize() -> void:
         quit(1)
         return
 
+    game.daily_streak = 36500
+    if game._daily_reward_streak_for_claim(201) != 36500:
+        push_error("Daily reward streak progression must remain within its supported maximum.")
+        quit(1)
+        return
+    game.daily_streak = 4
+
     if game._daily_reward_coins_for_streak(1) != 125 or game._daily_reward_coins_for_streak(7) != 275:
         push_error("Daily reward coin payout must scale by 25 coins per streak day.")
         quit(1)
