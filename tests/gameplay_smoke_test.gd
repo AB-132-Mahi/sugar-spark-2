@@ -18,6 +18,30 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # The level map must paginate so late-game accounts never instantiate
+    # thousands of buttons in one screen.
+    game.unlocked_level = 1
+    if game._map_page_bounds(0) != Vector2i(1, 21) or game._map_max_page() != 0:
+        push_error("The first map page must show the first 21 levels and no unreachable page.")
+        quit(1)
+        return
+    game.unlocked_level = 100
+    if game._map_page_bounds(0) != Vector2i(1, 100) or game._map_page_bounds(1) != Vector2i(101, 120) or game._map_max_page() != 1:
+        push_error("Map pagination must expose the next 20 locked levels without creating a huge grid.")
+        quit(1)
+        return
+    game.unlocked_level = 800
+    if game._level_cap() != 2000 or game._map_page_bounds(8) != Vector2i(801, 820):
+        push_error("Map pagination must follow the expanded 2,000-level frontier.")
+        quit(1)
+        return
+    game.unlocked_level = 1500
+    if game._level_cap() != 5000 or game._map_page_bounds(15) != Vector2i(1501, 1520) or game._map_max_page() != 15:
+        push_error("Map pagination must expose the 5,000-level frontier in bounded 100-level pages.")
+        quit(1)
+        return
+    game.unlocked_level = 100
+
     # Portrait orientation is a release-critical Android requirement.
     if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 1:
         push_error("Godot project orientation must be locked to portrait.")
