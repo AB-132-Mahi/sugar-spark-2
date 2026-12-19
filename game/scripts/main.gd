@@ -782,7 +782,10 @@ func _create_board_cells() -> void:
             var cell := Button.new()
             # Scale the 10x10 board cells to the available portrait width.
             # Keep a 44px minimum tap target while allowing larger tiles on wider phones.
-            var cell_size := clampf((get_viewport_rect().size.x - 96.0) / SIZE, 44.0, 62.0)
+            # Tests may construct board cells before this node enters the scene tree.
+            # Use the minimum touch-friendly size off-tree; scale responsively in-game.
+            var viewport_width := get_viewport_rect().size.x if is_inside_tree() else 0.0
+            var cell_size := clampf((viewport_width - 96.0) / SIZE, 44.0, 62.0)
             cell.custom_minimum_size = Vector2(cell_size, cell_size)
             cell.add_theme_font_size_override("font_size", roundi(cell_size * 0.45))
             cell.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
