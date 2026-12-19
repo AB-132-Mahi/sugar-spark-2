@@ -1172,6 +1172,37 @@ func _find_matches() -> Dictionary:
             start = finish
     return found
 
+func _special_kind_for_matches(matches: Dictionary) -> String:
+    # Only the actual line/T/L match may create a new special. Cells added by
+    # a special blast or a direct special combo are clear targets, not a shape.
+    var is_cross := false
+    for point in matches:
+        var horizontal := 0
+        var vertical := 0
+        for other in matches:
+            if other.y == point.y:
+                horizontal += 1
+            if other.x == point.x:
+                vertical += 1
+        if horizontal >= 3 and vertical >= 3:
+            is_cross = true
+            break
+    if is_cross:
+        return "wrapped"
+    if matches.size() >= 9:
+        return "magic_star"
+    if matches.size() >= 8:
+        return "crystal_bomb"
+    if matches.size() >= 7:
+        return "lightning"
+    if matches.size() >= 6:
+        return "fire"
+    if matches.size() >= 5:
+        return "rainbow"
+    if matches.size() == 4:
+        return "striped"
+    return ""
+
 func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
     var score_before := score
@@ -1180,6 +1211,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
     last_swap_to = Vector2i(-1, -1)
     while true:
         var matches := _find_matches()
+        var natural_matches: Dictionary = matches.duplicate()
         for forced_point in forced:
             matches[forced_point] = true
         forced.clear()
@@ -1228,33 +1260,9 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                     for xx in range(SIZE):
                         if board[yy][xx] == colour or board[yy][xx] == second_colour:
                             pending.append(Vector2i(xx, yy))
-        var create_kind := ""
-        var is_cross := false
-        for point in matches:
-            var horizontal := 0
-            var vertical := 0
-            for other in matches:
-                if other.y == point.y: horizontal += 1
-                if other.x == point.x: vertical += 1
-            if horizontal >= 3 and vertical >= 3:
-                is_cross = true
-                break
-        if is_cross:
-            create_kind = "wrapped"
-        elif matches.size() >= 9:
-            create_kind = "magic_star"
-        elif matches.size() >= 8:
-            create_kind = "crystal_bomb"
-        elif matches.size() >= 7:
-            create_kind = "lightning"
-        elif matches.size() >= 6:
-            create_kind = "fire"
-        elif matches.size() >= 5:
-            create_kind = "rainbow"
-        elif matches.size() == 4:
-            create_kind = "striped"
+        var create_kind := _special_kind_for_matches(natural_matches)
         var keep := special_creation_point
-        if chain == 1 and create_kind != "" and matches.has(keep):
+        if chain == 1 and create_kind != "" and natural_matches.has(keep):
             clear_set.erase(keep)
             var safe_type := randi_range(0, TYPES.size() - 1)
             for attempt in range(TYPES.size()):

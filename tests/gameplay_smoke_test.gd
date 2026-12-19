@@ -367,6 +367,36 @@ func _initialize() -> void:
             quit(1)
             return
 
+    # Special creation is based on the natural match shape, never the larger
+    # clear area contributed by a special-combo blast.
+    var four_match := {
+        Vector2i(1, 1): true,
+        Vector2i(2, 1): true,
+        Vector2i(3, 1): true,
+        Vector2i(4, 1): true
+    }
+    if game._special_kind_for_matches(four_match) != "striped":
+        push_error("A natural four-piece line must create a Striped Sugar.")
+        quit(1)
+        return
+    var five_match := four_match.duplicate()
+    five_match[Vector2i(5, 1)] = true
+    if game._special_kind_for_matches(five_match) != "rainbow":
+        push_error("A natural five-piece line must create a Rainbow Sugar.")
+        quit(1)
+        return
+    var cross_match := {
+        Vector2i(4, 3): true,
+        Vector2i(3, 3): true,
+        Vector2i(5, 3): true,
+        Vector2i(4, 2): true,
+        Vector2i(4, 4): true
+    }
+    if game._special_kind_for_matches(cross_match) != "wrapped":
+        push_error("A natural T/L intersection must create a Wrapped Sugar.")
+        quit(1)
+        return
+
     # Special Sugar can be swapped directly even when no normal match is formed.
     game.board = []
     for y in range(10):
