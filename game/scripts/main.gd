@@ -705,7 +705,7 @@ func _resume_game() -> void:
     _resume_game_state()
     _show_game(false)
 
-func _standard_obstacle_formation(level_number: int) -> Array:
+func _standard_obstacle_formation(level_number: int) -> Array[Vector2i]:
     # Regular milestones use five authored blocker patterns that rotate every
     # five levels, giving each chapter a recognizable tactical layout.
     var formations := [
@@ -717,7 +717,7 @@ func _standard_obstacle_formation(level_number: int) -> Array:
     ]
     var selected: Array = formations[int(level_number / 5) % formations.size()]
     var obstacle_count := mini(2 + int(level_number / 25), 12)
-    var result: Array = []
+    var result: Array[Vector2i] = []
     for obstacle in selected:
         if result.size() >= obstacle_count:
             break
@@ -754,7 +754,8 @@ func _create_board() -> void:
                     break
                 blocker_positions.append(obstacle)
         else:
-            blocker_positions = _standard_obstacle_formation(level)
+            for obstacle in _standard_obstacle_formation(level):
+                blocker_positions.append(obstacle)
         for obstacle in blocker_positions:
             board[obstacle.y][obstacle.x] = -2
     var board_attempts := 0
