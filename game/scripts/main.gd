@@ -705,6 +705,25 @@ func _resume_game() -> void:
     _resume_game_state()
     _show_game(false)
 
+func _standard_obstacle_formation(level_number: int) -> Array:
+    # Regular milestones use five authored blocker patterns that rotate every
+    # five levels, giving each chapter a recognizable tactical layout.
+    var formations := [
+        [Vector2i(4, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6), Vector2i(4, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(5, 4)],
+        [Vector2i(3, 3), Vector2i(6, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)],
+        [Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3), Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(7, 6)],
+        [Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 3), Vector2i(3, 4), Vector2i(5, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(4, 5), Vector2i(6, 5), Vector2i(3, 6), Vector2i(5, 6), Vector2i(7, 6)],
+        [Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6)]
+    ]
+    var selected: Array = formations[int(level_number / 5) % formations.size()]
+    var obstacle_count := mini(2 + int(level_number / 25), 12)
+    var result: Array = []
+    for obstacle in selected:
+        if result.size() >= obstacle_count:
+            break
+        result.append(obstacle)
+    return result
+
 func _create_board() -> void:
     board.clear()
     specials.clear()
@@ -735,12 +754,7 @@ func _create_board() -> void:
                     break
                 blocker_positions.append(obstacle)
         else:
-            var placement_attempts := 0
-            while blocker_positions.size() < obstacle_count and placement_attempts < 100:
-                placement_attempts += 1
-                var obstacle := Vector2i(randi_range(2, 7), randi_range(3, 7))
-                if not blocker_positions.has(obstacle):
-                    blocker_positions.append(obstacle)
+            blocker_positions = _standard_obstacle_formation(level)
         for obstacle in blocker_positions:
             board[obstacle.y][obstacle.x] = -2
     var board_attempts := 0
