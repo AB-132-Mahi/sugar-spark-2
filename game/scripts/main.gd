@@ -1716,7 +1716,7 @@ func _daily_reward_streak_for_claim(today: int) -> int:
     if today <= last_daily_day:
         return -1
     if last_daily_day == today - 1:
-        return daily_streak + 1
+        return clampi(daily_streak + 1, 1, 36500)
     return 1
 
 func _daily_reward_coins_for_streak(streak: int) -> int:
