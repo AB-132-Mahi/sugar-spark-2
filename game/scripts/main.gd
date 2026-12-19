@@ -363,7 +363,7 @@ func _show_home() -> void:
     sparky_avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     layout.add_child(sparky_avatar)
     var sparky_art := sparky_avatar.get_child(0) as TextureRect
-    _animate_sparky_idle(sparky_art, 0.02)
+    _animate_sparky_idle(sparky_avatar, 0.02)
     layout.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A")))
     layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
     layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
@@ -640,7 +640,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     var sparky_avatar := _make_sparky_avatar(Vector2(86, 129), 26)
     sparky_row.add_child(sparky_avatar)
     var sparky_portrait := sparky_avatar.get_child(0) as TextureRect
-    _animate_sparky_idle(sparky_portrait, 0.025)
+    _animate_sparky_idle(sparky_avatar, 0.025)
     message_label = _make_label("Sparky • %s • %s: Let's make some magic, Champion!" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 16, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     sparky_row.add_child(message_label)
