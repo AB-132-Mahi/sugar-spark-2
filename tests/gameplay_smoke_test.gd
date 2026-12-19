@@ -938,6 +938,25 @@ func _initialize() -> void:
     if FileAccess.file_exists(save_absolute_path):
         DirAccess.remove_absolute(save_absolute_path)
 
+    # A damaged interrupted-session payload must be ignored without losing
+    # the independently stored level progress and wallet.
+    var damaged_save := ConfigFile.new()
+    damaged_save.set_value("progress", "unlocked_level", 777)
+    damaged_save.set_value("wallet", "coins", 4321)
+    damaged_save.set_value("session", "available", true)
+    damaged_save.set_value("session", "board", [["not-a-sugar-piece"]])
+    if damaged_save.save("user://sugar_spark_progress.cfg") != OK:
+        push_error("Corruption recovery test could not create its damaged save fixture.")
+        quit(1)
+        return
+    game._load_progress()
+    if game.session_available or game.unlocked_level != 777 or game.coins != 4321:
+        push_error("A malformed saved board must disable Resume while preserving valid player progress.")
+        quit(1)
+        return
+    if FileAccess.file_exists(save_absolute_path):
+        DirAccess.remove_absolute(save_absolute_path)
+
     # Pause/resume state must preserve the active level and board data while
     # clearing stale selection, as Android hardware Back uses this path.
     game.level = 654
