@@ -685,8 +685,11 @@ func _create_board_cells() -> void:
         var button_row: Array = []
         for x in range(SIZE):
             var cell := Button.new()
-            cell.custom_minimum_size = Vector2(51, 51)
-            cell.add_theme_font_size_override("font_size", 23)
+            # Scale the 10x10 board cells to the available portrait width.
+            # Keep a 44px minimum tap target while allowing larger tiles on wider phones.
+            var cell_size := clampf((get_viewport_rect().size.x - 96.0) / SIZE, 44.0, 62.0)
+            cell.custom_minimum_size = Vector2(cell_size, cell_size)
+            cell.add_theme_font_size_override("font_size", roundi(cell_size * 0.45))
             cell.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
             cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
             cell.pressed.connect(_on_cell_pressed.bind(x, y))
