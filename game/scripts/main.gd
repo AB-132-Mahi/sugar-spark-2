@@ -772,6 +772,12 @@ func _create_board() -> void:
             board.append(fresh_row)
         for obstacle in blocker_positions:
             board[obstacle.y][obstacle.x] = -2
+    # Rare obstacle-heavy layouts can exhaust random retries. Never launch a
+    # level with a dead board: rebuild a match-free pattern with a guaranteed
+    # legal swap before creating the interactive cells.
+    if not _board_has_valid_move():
+        if not _force_playable_board():
+            push_error("Could not recover a playable Sugar board for level %d." % level)
     _create_board_cells()
 
 func _create_board_cells() -> void:
