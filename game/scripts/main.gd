@@ -1499,7 +1499,8 @@ func _is_hint_swap_valid(a: Vector2i, b: Vector2i) -> bool:
         return false
     if abs(a.x - b.x) + abs(a.y - b.y) != 1:
         return false
-    if board[a.y][a.x] == -2 or board[b.y][b.x] == -2:
+    # Hints must never point at holes, blockers, or stale special entries.
+    if not _is_valid_sugar_cell(a) or not _is_valid_sugar_cell(b):
         return false
     # Special Sugar can always be activated by an adjacent swap, even when
     # the resulting board has no ordinary three-piece line.

@@ -431,6 +431,21 @@ func _initialize() -> void:
         push_error("Hint finder must not recommend a non-adjacent special swap.")
         quit(1)
         return
+    game.board[0][1] = -2
+    if game._is_hint_swap_valid(special_move_a, special_move_b):
+        push_error("Hint finder must reject a special swap blocked by stone.")
+        quit(1)
+        return
+    game.board[0][1] = -1
+    if game._is_hint_swap_valid(special_move_a, special_move_b):
+        push_error("Hint finder must reject stale specials sitting on empty cells.")
+        quit(1)
+        return
+    game.board[0][1] = 1
+    if game._is_hint_swap_valid(Vector2i(-1, 0), special_move_b):
+        push_error("Hint finder must reject out-of-bounds coordinates.")
+        quit(1)
+        return
 
     # Dead-board recovery must produce a match-free board with a legal swap.
     game.board = []
