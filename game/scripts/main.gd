@@ -1823,6 +1823,6 @@ func _claim_daily_reward() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("DAILY GIFT COLLECTED!", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("+%d Gold Coins\n+1 Star\n+%d Gem" % [reward_coins, reward_gems], 25, Color("#72E6A0")))
+    layout.add_child(_make_label("+%d Gold Coins\n+%d Stars\n+%d Gems" % [actual_rewards["coins"], actual_rewards["stars"], actual_rewards["gems"]], 25, Color("#72E6A0")))
     layout.add_child(_make_label("Sparky: You're building a brilliant streak, Champion!", 18, Color("#D9C8FF")))
     layout.add_child(_make_button("CONTINUE", _show_home, 56))
