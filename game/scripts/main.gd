@@ -192,7 +192,9 @@ func _load_saved_session(cfg: ConfigFile) -> void:
             return
         var restored_row: Array = []
         for piece_value in row_value:
-            var piece := int(piece_value)
+            if typeof(piece_value) != TYPE_INT:
+                return
+            var piece: int = piece_value
             if piece < -2 or piece >= TYPES.size():
                 return
             restored_row.append(piece)
@@ -205,28 +207,36 @@ func _load_saved_session(cfg: ConfigFile) -> void:
     for entry in saved_specials:
         if not (entry is Dictionary):
             return
-        var x := int(entry.get("x", -1))
-        var y := int(entry.get("y", -1))
-        var kind := str(entry.get("kind", ""))
+        var x_value: Variant = entry.get("x", -1)
+        var y_value: Variant = entry.get("y", -1)
+        var kind_value: Variant = entry.get("kind", "")
+        if typeof(x_value) != TYPE_INT or typeof(y_value) != TYPE_INT or typeof(kind_value) != TYPE_STRING:
+            return
+        var x: int = x_value
+        var y: int = y_value
+        var kind: String = kind_value
+        var special_position := Vector2i(x, y)
         if x < 0 or x >= SIZE or y < 0 or y >= SIZE or not allowed_specials.has(kind):
             return
-        if restored_board[y][x] < 0:
+        if restored_board[y][x] < 0 or restored_specials.has(special_position):
             return
-        restored_specials[Vector2i(x, y)] = kind
+        restored_specials[special_position] = kind
     var saved_level := int(cfg.get_value("session", "level", -1))
     var saved_moves := int(cfg.get_value("session", "moves", -1))
     var saved_target := int(cfg.get_value("session", "target", -1))
     var saved_collected := int(cfg.get_value("session", "collected", -1))
-    if saved_level < 1 or saved_level > unlocked_level or saved_moves < 0 or saved_moves > 100 or saved_target < 1 or saved_target > 1000 or saved_collected < 0 or saved_collected > saved_target:
+    var saved_score := int(cfg.get_value("session", "score", 0))
+    var saved_target_type := int(cfg.get_value("session", "target_type", -1))
+    if saved_level < 1 or saved_level > unlocked_level or saved_moves < 0 or saved_moves > 100 or saved_target < 1 or saved_target > 1000 or saved_collected < 0 or saved_collected > saved_target or saved_score < 0 or saved_target_type < -1 or saved_target_type >= TYPES.size():
         return
     board = restored_board
     specials = restored_specials
     level = saved_level
-    score = maxi(0, int(cfg.get_value("session", "score", 0)))
+    score = saved_score
     moves = saved_moves
     target = saved_target
     collected = saved_collected
-    target_type = clampi(int(cfg.get_value("session", "target_type", -1)), -1, TYPES.size() - 1)
+    target_type = saved_target_type
     selected = Vector2i(-1, -1)
     last_swap_to = Vector2i(-1, -1)
     session_available = true
