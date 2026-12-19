@@ -78,6 +78,16 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Cancelled Android touch sequences must never become accidental swaps.
+    if game._touch_swipe_target(swipe_origin, Vector2(60, 0), true) != Vector2i(-1, -1):
+        push_error("A cancelled touch gesture must be discarded.")
+        quit(1)
+        return
+    if game._touch_swipe_target(swipe_origin, Vector2(60, 0), false) != Vector2i(5, 5):
+        push_error("A normal touch release must still resolve to its adjacent cell.")
+        quit(1)
+        return
+
     # Portrait orientation is a release-critical Android requirement.
     if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 1:
         push_error("Godot project orientation must be locked to portrait.")

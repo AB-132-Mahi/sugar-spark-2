@@ -80,7 +80,7 @@ func _input(event: InputEvent) -> void:
             swipe_tracking = swipe_start_cell.x >= 0
         elif swipe_tracking:
             var origin := swipe_start_cell
-            var destination := _swipe_target_cell(origin, touch.position - swipe_start_position)
+            var destination := _touch_swipe_target(origin, touch.position - swipe_start_position, touch.canceled)
             swipe_tracking = false
             swipe_start_cell = Vector2i(-1, -1)
             if destination.x >= 0 and _is_valid_sugar_cell(origin):
@@ -90,6 +90,13 @@ func _input(event: InputEvent) -> void:
                 selected = origin
                 _refresh_board()
                 _on_cell_pressed(destination.x, destination.y)
+
+func _touch_swipe_target(start: Vector2i, delta: Vector2, canceled: bool = false) -> Vector2i:
+    # Android can cancel a touch when a system gesture or app interruption takes over.
+    # A cancelled gesture must never be interpreted as an intentional board move.
+    if canceled:
+        return Vector2i(-1, -1)
+    return _swipe_target_cell(start, delta)
 
 func _board_cell_at_position(position: Vector2) -> Vector2i:
     if cells.size() != SIZE:
