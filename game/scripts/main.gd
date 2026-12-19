@@ -117,7 +117,18 @@ func _swipe_target_cell(start: Vector2i, delta: Vector2, threshold: float = 24.0
         return Vector2i(-1, -1)
     return target_cell
 
+func _notification(what: int) -> void:
+    # Android hardware Back should navigate within the game instead of
+    # closing the app and losing the player's current board.
+    if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+        get_tree().set_quit_on_go_back(false)
+        if game_active:
+            _pause_game()
+        else:
+            _show_home()
+
 func _ready() -> void:
+    get_tree().set_quit_on_go_back(false)
     randomize()
     _load_progress()
     music_player = AudioStreamPlayer.new()
