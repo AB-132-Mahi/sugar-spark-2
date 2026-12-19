@@ -193,6 +193,19 @@ func _initialize() -> void:
             quit(1)
             return
 
+    # Recovery fallback must produce a clean board with at least one legal move.
+    game.board = []
+    for y in range(10):
+        var recovery_row: Array = []
+        for x in range(10):
+            recovery_row.append(-1 if (x == 4 and y == 4) else -2 if (x == 0 and y == 0) else 0)
+        game.board.append(recovery_row)
+    game.specials.clear()
+    if not game._force_playable_board() or not game._find_matches().is_empty() or not game._board_has_valid_move():
+        push_error("Board recovery must rebuild a match-free board with a legal move even around blockers and empty cells.")
+        quit(1)
+        return
+
     # Match detection must find horizontal and vertical runs, but never count blockers.
     game.board = []
     for y in range(10):
