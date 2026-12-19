@@ -348,7 +348,7 @@ func _show_map() -> void:
         elif number % 5 == 0:
             var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
             var villain_name: String = villains[int(number / 5 - 1) % villains.size()]
-            b.text = "👑\\n%d" % number
+            b.text = _boss_level_button_text(number)
             b.tooltip_text = "Boss Level • " + villain_name
         else:
             b.text = str(number)
@@ -461,6 +461,12 @@ func _choose_accessory(index: int) -> void:
     _save_progress()
     _show_rewards()
 
+func _boss_level_button_text(level_number: int) -> String:
+    return "👑\n%d" % level_number
+
+func _boss_banner_text(boss_name: String, boss_line: String) -> String:
+    return "👑 BOSS ENCOUNTER: %s\n%s" % [boss_name, boss_line]
+
 func _boss_index_for_level(level_number: int) -> int:
     return int(level_number / 5 - 1) % 3 if level_number > 0 and level_number % 5 == 0 else -1
 
@@ -520,7 +526,7 @@ func _show_game(rebuild_board: bool = true) -> void:
             "Lord Licorice demands a bigger Sugar collection!"
         ]
         var boss_index := int(level / 5 - 1) % boss_names.size()
-        var boss_banner := _make_label("👑 BOSS ENCOUNTER: %s\\n%s" % [boss_names[boss_index], boss_lines[boss_index]], 17, Color("#FFB1D5"))
+        var boss_banner := _make_label(_boss_banner_text(boss_names[boss_index], boss_lines[boss_index]), 17, Color("#FFB1D5"))
         layout.add_child(boss_banner)
     var wallet := _make_label("🪙 %d      💎 %d      ⭐ %d" % [coins, gems, stars], 15, Color("#D9C8FF"))
     layout.add_child(wallet)
