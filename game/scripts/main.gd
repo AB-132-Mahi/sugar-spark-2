@@ -249,7 +249,7 @@ func _sanitize_progress() -> void:
     gems = maxi(0, gems)
     stars = maxi(0, stars)
     failed_attempts = maxi(0, failed_attempts)
-    daily_streak = maxi(0, daily_streak)
+    daily_streak = clampi(daily_streak, 0, 36500)
     last_daily_day = maxi(-1, last_daily_day)
     for booster_name in booster_counts:
         booster_counts[booster_name] = maxi(0, int(booster_counts[booster_name]))
@@ -1720,7 +1720,7 @@ func _daily_reward_streak_for_claim(today: int) -> int:
     return 1
 
 func _daily_reward_coins_for_streak(streak: int) -> int:
-    return 100 + maxi(0, streak) * 25
+    return 100 + clampi(streak, 0, 36500) * 25
 
 func _daily_reward_gem_for_streak(streak: int) -> bool:
     return streak > 0 and streak % 7 == 0
