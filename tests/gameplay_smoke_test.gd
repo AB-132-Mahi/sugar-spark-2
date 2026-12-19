@@ -851,6 +851,24 @@ func _initialize() -> void:
     game.equipped_accessory = 4
     game.music_enabled = false
     game.sfx_enabled = true
+    game.level = 654
+    game.score = 9876
+    game.moves = 14
+    game.collected = 9
+    game.target = 30
+    game.target_type = 2
+    game.game_active = true
+    game.session_available = false
+    game.board = []
+    for y in range(10):
+        var saved_row: Array = []
+        for x in range(10):
+            saved_row.append((x + y) % 6)
+        game.board.append(saved_row)
+    game.specials.clear()
+    game.specials[Vector2i(2, 3)] = "crystal_bomb"
+    var expected_saved_board: Array = game.board.duplicate(true)
+    var expected_saved_specials: Dictionary = game.specials.duplicate(true)
     if not game._save_progress():
         push_error("A valid local progress save must report success.")
         quit(1)
@@ -874,6 +892,10 @@ func _initialize() -> void:
     game.equipped_accessory = 0
     game.music_enabled = true
     game.sfx_enabled = false
+    game.game_active = false
+    game.session_available = false
+    game.board.clear()
+    game.specials.clear()
     game._load_progress()
 
     if game.unlocked_level != 777 or game.level != 654 or game.failed_attempts != 12:
@@ -902,6 +924,14 @@ func _initialize() -> void:
         return
     if game.music_enabled or not game.sfx_enabled:
         push_error("Save/load round-trip must restore audio preferences.")
+        quit(1)
+        return
+    if not game.session_available or game.board != expected_saved_board or game.specials != expected_saved_specials:
+        push_error("Save/load round-trip must restore an interrupted board and its special Sugar pieces.")
+        quit(1)
+        return
+    if game.score != 9876 or game.moves != 14 or game.collected != 9 or game.target != 30 or game.target_type != 2:
+        push_error("Interrupted-session restore must preserve score, moves, target and objective progress.")
         quit(1)
         return
     var save_absolute_path := ProjectSettings.globalize_path("user://sugar_spark_progress.cfg")
