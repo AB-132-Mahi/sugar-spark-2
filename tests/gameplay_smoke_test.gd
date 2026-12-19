@@ -6,6 +6,18 @@ func _initialize() -> void:
     game.grid = GridContainer.new()
     game.add_child(game.grid)
 
+    # Boss UI labels must use real line breaks, not display literal \\n text.
+    var boss_button_text: String = game._boss_level_button_text(25)
+    if boss_button_text != "👑\n25" or boss_button_text.count("\n") != 1:
+        push_error("Boss level map buttons must render the crown and level number on separate lines.")
+        quit(1)
+        return
+    var boss_banner_text: String = game._boss_banner_text("JELLY JINX", "Jelly Jinx cuts your move limit. Stay sharp!")
+    if boss_banner_text.count("\n") != 1 or not boss_banner_text.contains("JELLY JINX"):
+        push_error("Boss encounter banners must render the boss name and hint on separate lines.")
+        quit(1)
+        return
+
     # Portrait orientation is a release-critical Android requirement.
     if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 1:
         push_error("Godot project orientation must be locked to portrait.")
