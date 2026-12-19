@@ -814,14 +814,17 @@ func _resume_game() -> void:
     _show_game(false)
 
 func _standard_obstacle_formation(level_number: int) -> Array[Vector2i]:
-    # Regular milestones use five authored blocker patterns that rotate every
-    # five levels, giving each chapter a recognizable tactical layout.
+    # Regular milestones rotate through eight authored blocker patterns, giving
+    # each chapter a distinct tactical lane layout.
     var formations := [
         [Vector2i(4, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6), Vector2i(4, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(5, 4)],
         [Vector2i(3, 3), Vector2i(6, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)],
         [Vector2i(2, 3), Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(7, 3), Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(7, 6)],
         [Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 3), Vector2i(3, 4), Vector2i(5, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(4, 5), Vector2i(6, 5), Vector2i(3, 6), Vector2i(5, 6), Vector2i(7, 6)],
-        [Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6)]
+        [Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6)],
+        [Vector2i(2, 3), Vector2i(3, 3), Vector2i(6, 3), Vector2i(7, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(2, 6), Vector2i(3, 6), Vector2i(6, 6), Vector2i(7, 6)],
+        [Vector2i(4, 2), Vector2i(5, 2), Vector2i(3, 3), Vector2i(6, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(4, 7), Vector2i(5, 7)],
+        [Vector2i(2, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(2, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(7, 6)]
     ]
     var selected: Array = formations[int(level_number / 5) % formations.size()]
     var obstacle_count := mini(2 + int(level_number / 25), 12)
@@ -854,7 +857,11 @@ func _create_board() -> void:
                 [Vector2i(4, 3), Vector2i(5, 3), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5), Vector2i(4, 6), Vector2i(5, 6), Vector2i(4, 4), Vector2i(5, 5), Vector2i(4, 5), Vector2i(5, 4)],
                 [Vector2i(3, 3), Vector2i(6, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)],
                 [Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(2, 6), Vector2i(7, 6), Vector2i(3, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(6, 5)],
-                [Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)]
+                [Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 3), Vector2i(6, 3), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5)],
+                [Vector2i(2, 3), Vector2i(7, 3), Vector2i(3, 4), Vector2i(4, 4), Vector2i(5, 4), Vector2i(6, 4), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 5), Vector2i(2, 6), Vector2i(7, 6)],
+                [Vector2i(4, 2), Vector2i(5, 2), Vector2i(2, 4), Vector2i(3, 4), Vector2i(6, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(3, 5), Vector2i(6, 5), Vector2i(7, 5), Vector2i(4, 7), Vector2i(5, 7)],
+                [Vector2i(2, 3), Vector2i(3, 3), Vector2i(6, 3), Vector2i(7, 3), Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(5, 5), Vector2i(2, 6), Vector2i(3, 6), Vector2i(6, 6), Vector2i(7, 6)],
+                [Vector2i(3, 2), Vector2i(6, 2), Vector2i(2, 3), Vector2i(7, 3), Vector2i(2, 4), Vector2i(7, 4), Vector2i(2, 5), Vector2i(7, 5), Vector2i(3, 6), Vector2i(6, 6), Vector2i(3, 7), Vector2i(6, 7)]
             ]
             var formation: Array = formations[int(level / 5) % formations.size()]
             for obstacle in formation:
