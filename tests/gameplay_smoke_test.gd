@@ -131,6 +131,27 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Regular chapter levels rotate through five authored blocker layouts.
+    var regular_formation_signatures: Array[String] = []
+    for regular_level in [11, 16, 21, 26, 31]:
+        game.level = regular_level
+        game._create_board()
+        var regular_positions: Array[String] = []
+        for y in range(10):
+            for x in range(10):
+                if game.board[y][x] == -2:
+                    regular_positions.append("%d,%d" % [x, y])
+        regular_formation_signatures.append(",".join(regular_positions))
+        if regular_positions.size() < 2 or not game._find_matches().is_empty() or not game._board_has_valid_move():
+            push_error("Regular level %d must use a clean authored layout with a legal move." % regular_level)
+            quit(1)
+            return
+    for i in range(1, regular_formation_signatures.size()):
+        if regular_formation_signatures[i - 1] == regular_formation_signatures[i]:
+            push_error("Regular chapter levels must rotate through distinct blocker formations.")
+            quit(1)
+            return
+
     # Validate every boss milestone through level 100, not just the first few.
     # Consecutive encounters must rotate boss identity and authored board lanes.
     var formation_signatures: Array[String] = []
