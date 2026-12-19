@@ -392,6 +392,11 @@ func _initialize() -> void:
         push_error("Sparky's hint finder must recognize adjacent special Sugar swaps.")
         quit(1)
         return
+    var best_special_hint: Array[Vector2i] = game._best_hint_swap()
+    if best_special_hint.size() != 2 or best_special_hint[0] != special_move_a or best_special_hint[1] != special_move_b:
+        push_error("Sparky must prioritize a special-special combo over ordinary matches.")
+        quit(1)
+        return
     if game._is_hint_swap_valid(special_move_a, Vector2i(3, 0)):
         push_error("Hint finder must not recommend a non-adjacent special swap.")
         quit(1)

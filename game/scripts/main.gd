@@ -1502,21 +1502,42 @@ func _is_hint_swap_valid(a: Vector2i, b: Vector2i) -> bool:
     _swap(a, b)
     return works
 
-func _give_hint() -> void:
-    if not game_active: return
+func _best_hint_swap() -> Array[Vector2i]:
+    var best: Array[Vector2i] = []
+    var best_priority := 0
     var directions: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
     for y in range(SIZE):
         for x in range(SIZE):
             var here := Vector2i(x, y)
             for direction in directions:
                 var there: Vector2i = here + direction
-                if there.x >= SIZE or there.y >= SIZE: continue
-                if _is_hint_swap_valid(here, there):
-                    selected = here
-                    message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
-                    _refresh_board()
-                    _animate_selected_cell(here)
-                    return
+                if there.x >= SIZE or there.y >= SIZE:
+                    continue
+                if not _is_hint_swap_valid(here, there):
+                    continue
+                var special_count := int(specials.has(here)) + int(specials.has(there))
+                var priority := 3 if special_count == 2 else (2 if special_count == 1 else 1)
+                if priority > best_priority:
+                    best_priority = priority
+                    best = [here, there]
+                    if best_priority == 3:
+                        return best
+    return best
+
+func _give_hint() -> void:
+    if not game_active: return
+    var hint := _best_hint_swap()
+    if hint.size() == 2:
+        selected = hint[0]
+        if specials.has(hint[0]) and specials.has(hint[1]):
+            message_label.text = "✨ Sparky's tip: combine both special Sugar powers!"
+        elif specials.has(hint[0]) or specials.has(hint[1]):
+            message_label.text = "💡 Sparky's hint: activate that special Sugar piece!"
+        else:
+            message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
+        _refresh_board()
+        _animate_selected_cell(hint[0])
+        return
     message_label.text = "No easy match found. Try a shuffle!"
 
 func _board_has_valid_move() -> bool:
