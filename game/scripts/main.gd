@@ -252,14 +252,16 @@ func _sanitize_progress() -> void:
     # Keep local save data within the game's supported progression and wallet ranges.
     unlocked_level = clampi(unlocked_level, 1, 5000)
     level = clampi(level, 1, unlocked_level)
-    coins = maxi(0, coins)
-    gems = maxi(0, gems)
-    stars = maxi(0, stars)
-    failed_attempts = maxi(0, failed_attempts)
+    # Bound persisted balances and inventories so damaged local saves cannot
+    # overflow UI counters or create effectively unlimited booster stock.
+    coins = clampi(coins, 0, 2000000000)
+    gems = clampi(gems, 0, 2000000000)
+    stars = clampi(stars, 0, 2000000000)
+    failed_attempts = clampi(failed_attempts, 0, 1000000)
     daily_streak = clampi(daily_streak, 0, 36500)
     last_daily_day = maxi(-1, last_daily_day)
     for booster_name in booster_counts:
-        booster_counts[booster_name] = maxi(0, int(booster_counts[booster_name]))
+        booster_counts[booster_name] = clampi(int(booster_counts[booster_name]), 0, 9999)
     owned_outfits = maxi(1, owned_outfits) & ((1 << OUTFIT_NAMES.size()) - 1)
     owned_accessories = maxi(1, owned_accessories) & ((1 << ACCESSORY_NAMES.size()) - 1)
     equipped_outfit = clampi(equipped_outfit, 0, OUTFIT_NAMES.size() - 1)

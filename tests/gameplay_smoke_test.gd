@@ -733,6 +733,21 @@ func _initialize() -> void:
         push_error("Save sanitization must clamp corrupted daily streaks to a safe lifetime range.")
         quit(1)
         return
+    game.coins = 9999999999
+    game.gems = -100
+    game.stars = 9999999999
+    game.failed_attempts = 999999999
+    game.booster_counts["shuffle"] = 999999999
+    game.booster_counts["hammer"] = -50
+    game._sanitize_progress()
+    if game.coins != 2000000000 or game.gems != 0 or game.stars != 2000000000 or game.failed_attempts != 1000000:
+        push_error("Save sanitization must clamp corrupted wallet and failure counters.")
+        quit(1)
+        return
+    if game.booster_counts["shuffle"] != 9999 or game.booster_counts["hammer"] != 0:
+        push_error("Save sanitization must clamp booster inventories to safe supported limits.")
+        quit(1)
+        return
     if game._daily_reward_gem_for_streak(6) or not game._daily_reward_gem_for_streak(7) or game._daily_reward_gem_for_streak(14) != true:
         push_error("Daily reward bonus Gem must be granted on every positive seven-day streak multiple.")
         quit(1)
