@@ -624,6 +624,17 @@ func _initialize() -> void:
         push_error("Daily reward coin payout must scale by 25 coins per streak day.")
         quit(1)
         return
+
+    if game._daily_reward_coins_for_streak(999999999) != 912600:
+        push_error("Daily reward payout must clamp extreme streak values to prevent integer overflow.")
+        quit(1)
+        return
+    game.daily_streak = 999999999
+    game._sanitize_progress()
+    if game.daily_streak != 36500:
+        push_error("Save sanitization must clamp corrupted daily streaks to a safe lifetime range.")
+        quit(1)
+        return
     if game._daily_reward_gem_for_streak(6) or not game._daily_reward_gem_for_streak(7) or game._daily_reward_gem_for_streak(14) != true:
         push_error("Daily reward bonus Gem must be granted on every positive seven-day streak multiple.")
         quit(1)
