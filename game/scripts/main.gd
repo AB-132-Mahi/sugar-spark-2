@@ -56,6 +56,9 @@ var music_enabled := true
 var sfx_enabled := true
 var music_player: AudioStreamPlayer
 var game_active := false
+var swipe_tracking := false
+var swipe_start_position := Vector2.ZERO
+var swipe_start_cell := Vector2i(-1, -1)
 
 var score_label: Label
 var moves_label: Label
@@ -64,6 +67,52 @@ var message_label: Label
 var grid: GridContainer
 var board_panel: PanelContainer
 var root_layout: VBoxContainer
+
+func _input(event: InputEvent) -> void:
+    if not game_active:
+        return
+    if event is InputEventScreenTouch:
+        var touch := event as InputEventScreenTouch
+        if touch.pressed:
+            swipe_start_cell = _board_cell_at_position(touch.position)
+            swipe_start_position = touch.position
+            swipe_tracking = swipe_start_cell.x >= 0
+        elif swipe_tracking:
+            var origin := swipe_start_cell
+            var destination := _swipe_target_cell(origin, touch.position - swipe_start_position)
+            swipe_tracking = false
+            swipe_start_cell = Vector2i(-1, -1)
+            if destination.x >= 0:
+                get_viewport().set_input_as_handled()
+                _on_cell_pressed(origin.x, origin.y)
+                _on_cell_pressed(destination.x, destination.y)
+
+func _board_cell_at_position(position: Vector2) -> Vector2i:
+    if cells.size() != SIZE:
+        return Vector2i(-1, -1)
+    for y in range(SIZE):
+        if cells[y].size() != SIZE:
+            continue
+        for x in range(SIZE):
+            var cell: Button = cells[y][x]
+            if is_instance_valid(cell) and cell.get_global_rect().has_point(position):
+                return Vector2i(x, y)
+    return Vector2i(-1, -1)
+
+func _swipe_target_cell(start: Vector2i, delta: Vector2, threshold: float = 24.0) -> Vector2i:
+    if start.x < 0 or start.x >= SIZE or start.y < 0 or start.y >= SIZE:
+        return Vector2i(-1, -1)
+    if delta.length() < threshold:
+        return Vector2i(-1, -1)
+    var direction := Vector2i.ZERO
+    if absf(delta.x) >= absf(delta.y):
+        direction.x = 1 if delta.x > 0.0 else -1
+    else:
+        direction.y = 1 if delta.y > 0.0 else -1
+    var target_cell := start + direction
+    if target_cell.x < 0 or target_cell.x >= SIZE or target_cell.y < 0 or target_cell.y >= SIZE:
+        return Vector2i(-1, -1)
+    return target_cell
 
 func _ready() -> void:
     randomize()
