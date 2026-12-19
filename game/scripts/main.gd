@@ -1511,6 +1511,29 @@ func _is_hint_swap_valid(a: Vector2i, b: Vector2i) -> bool:
     _swap(a, b)
     return works
 
+func _hint_swap_priority(a: Vector2i, b: Vector2i) -> int:
+    var kind_a: String = str(specials.get(a, ""))
+    var kind_b: String = str(specials.get(b, ""))
+    if kind_a == "" and kind_b == "":
+        return 10
+    if kind_a == "" or kind_b == "":
+        return 40
+    if kind_a == "rainbow" and kind_b == "rainbow":
+        return 100
+    if kind_a == "magic_star" and kind_b == "magic_star":
+        return 95
+    if (kind_a == "rainbow" and kind_b == "magic_star") or (kind_b == "rainbow" and kind_a == "magic_star"):
+        return 92
+    if kind_a == "rainbow" or kind_b == "rainbow":
+        return 90
+    if kind_a == "wrapped" and kind_b == "wrapped":
+        return 80
+    if (kind_a == "striped" and kind_b == "wrapped") or (kind_b == "striped" and kind_a == "wrapped"):
+        return 75
+    if kind_a == "striped" and kind_b == "striped":
+        return 70
+    return 60
+
 func _best_hint_swap() -> Array[Vector2i]:
     var best: Array[Vector2i] = []
     var best_priority := 0
@@ -1524,13 +1547,10 @@ func _best_hint_swap() -> Array[Vector2i]:
                     continue
                 if not _is_hint_swap_valid(here, there):
                     continue
-                var special_count := int(specials.has(here)) + int(specials.has(there))
-                var priority := 3 if special_count == 2 else (2 if special_count == 1 else 1)
+                var priority := _hint_swap_priority(here, there)
                 if priority > best_priority:
                     best_priority = priority
                     best = [here, there]
-                    if best_priority == 3:
-                        return best
     return best
 
 func _give_hint() -> void:

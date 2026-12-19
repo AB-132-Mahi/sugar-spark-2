@@ -409,6 +409,10 @@ func _initialize() -> void:
     var special_move_b := Vector2i(1, 0)
     game.specials[special_move_a] = "striped"
     game.specials[special_move_b] = "wrapped"
+    var rainbow_hint_a := Vector2i(4, 4)
+    var rainbow_hint_b := Vector2i(5, 4)
+    game.specials[rainbow_hint_a] = "rainbow"
+    game.specials[rainbow_hint_b] = "rainbow"
     if not game._find_matches().is_empty():
         push_error("Special-swap test board must begin without ordinary matches.")
         quit(1)
@@ -423,8 +427,8 @@ func _initialize() -> void:
         quit(1)
         return
     var best_special_hint: Array[Vector2i] = game._best_hint_swap()
-    if best_special_hint.size() != 2 or best_special_hint[0] != special_move_a or best_special_hint[1] != special_move_b:
-        push_error("Sparky must prioritize a special-special combo over ordinary matches.")
+    if best_special_hint.size() != 2 or best_special_hint[0] != rainbow_hint_a or best_special_hint[1] != rainbow_hint_b:
+        push_error("Sparky must prioritize the strongest Rainbow + Rainbow combo over weaker special pairs.")
         quit(1)
         return
     if game._is_hint_swap_valid(special_move_a, Vector2i(3, 0)):

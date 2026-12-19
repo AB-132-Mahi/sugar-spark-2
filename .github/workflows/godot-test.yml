@@ -18,6 +18,15 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Cache Godot 4.8 editor and Android export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            Godot_v4.8-stable_linux.x86_64
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-4.8-${{ runner.os }}-android-export-v1
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -32,17 +41,22 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Download Godot 4.8 editor
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           wget -q https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           unzip -q Godot_v4.8-stable_linux.x86_64.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
 
       - name: Install Godot Android export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
           mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
           unzip -q Godot_v4.8-stable_export_templates.tpz -d /tmp/godot-templates
           cp -r /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+      - name: Ensure Godot editor is executable
+        run: chmod +x Godot_v4.8-stable_linux.x86_64
 
       - name: Configure Godot Android paths
         run: |
