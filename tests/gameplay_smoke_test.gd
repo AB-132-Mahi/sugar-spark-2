@@ -43,6 +43,22 @@ func _initialize() -> void:
         quit(1)
         return
 
+    var expected_cell_size := clampf((game.get_viewport_rect().size.x - 96.0) / 10.0, 44.0, 62.0)
+    if game.cells.size() != 10 or game.cells[0].size() != 10:
+        push_error("The responsive board must create exactly 100 interactive cells.")
+        quit(1)
+        return
+    for cell_row in game.cells:
+        for cell in cell_row:
+            if absf(cell.custom_minimum_size.x - expected_cell_size) > 0.01 or absf(cell.custom_minimum_size.y - expected_cell_size) > 0.01:
+                push_error("Board cells must scale evenly with the available portrait width.")
+                quit(1)
+                return
+    if expected_cell_size < 44.0 or expected_cell_size > 62.0:
+        push_error("Responsive board cells must remain within safe touch and layout bounds.")
+        quit(1)
+        return
+
     game.level = 10
     game._create_board()
     var blocker_count := 0
