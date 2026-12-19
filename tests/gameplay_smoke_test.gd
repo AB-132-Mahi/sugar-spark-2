@@ -908,6 +908,29 @@ func _initialize() -> void:
     if FileAccess.file_exists(save_absolute_path):
         DirAccess.remove_absolute(save_absolute_path)
 
+    # Pause/resume state must preserve the active level and board data while
+    # clearing stale selection, as Android hardware Back uses this path.
+    game.level = 654
+    game.score = 9876
+    game.moves = 14
+    game.collected = 9
+    game.game_active = true
+    game.selected = Vector2i(2, 3)
+    game._pause_game_state()
+    if game.game_active or game.selected != Vector2i(-1, -1):
+        push_error("Pause state must stop gameplay and clear stale cell selection.")
+        quit(1)
+        return
+    if game.level != 654 or game.score != 9876 or game.moves != 14 or game.collected != 9:
+        push_error("Pausing must preserve current level progress, score, moves, and objective count.")
+        quit(1)
+        return
+    game._resume_game_state()
+    if not game.game_active or game.selected != Vector2i(-1, -1):
+        push_error("Resume state must reactivate gameplay with no stale cell selected.")
+        quit(1)
+        return
+
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
