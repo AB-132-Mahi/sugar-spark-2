@@ -131,9 +131,9 @@ func _initialize() -> void:
         quit(1)
         return
 
-    # Regular chapter levels rotate through five authored blocker layouts.
+    # Regular chapter levels rotate through eight authored blocker layouts.
     var regular_formation_signatures: Array[String] = []
-    for regular_level in [11, 16, 21, 26, 31]:
+    for regular_level in [11, 16, 21, 26, 31, 36, 41, 46]:
         game.level = regular_level
         game._create_board()
         var regular_positions: Array[String] = []
@@ -153,7 +153,8 @@ func _initialize() -> void:
             return
 
     # Validate every boss milestone through level 100, not just the first few.
-    # Consecutive encounters must rotate boss identity and authored board lanes.
+    # Consecutive encounters must rotate boss identity and authored board lanes
+    # across the expanded eight-layout boss pattern cycle.
     var formation_signatures: Array[String] = []
     var previous_boss_index := -1
     for milestone in range(10, 101, 5):
