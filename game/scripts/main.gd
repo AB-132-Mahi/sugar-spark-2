@@ -1,6 +1,7 @@
 extends Control
 
 const SIZE := 10
+const MAP_PAGE_SIZE := 100
 const TYPES := ["◆", "●", "✦", "♦", "★", "⬟"]
 const TYPE_NAMES := ["AZURE", "ROSE", "AMBER", "VIOLET", "MINT", "CORAL"]
 const COLORS := [
@@ -37,6 +38,7 @@ var target := 30
 var target_type := -1
 var level := 1
 var unlocked_level := 1
+var map_page := 0
 var coins := 0
 var gems := 0
 var stars := 0
@@ -325,11 +327,16 @@ func _show_home() -> void:
     bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(bottom)
 
-func _show_map() -> void:
+func _show_map(reset_to_latest: bool = true) -> void:
     await _clear_screen()
+    var max_page := _map_max_page()
+    if reset_to_latest:
+        map_page = clampi(int((unlocked_level - 1) / MAP_PAGE_SIZE), 0, max_page)
+    map_page = clampi(map_page, 0, max_page)
+    var page_bounds := _map_page_bounds(map_page)
     var layout := _make_layout()
     layout.add_child(_make_label("🗺 SUGAR VALLEY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("Your magical journey • Unlocked: %d / %d" % [unlocked_level, _level_cap()], 16, Color("#D9C8FF")))
+    layout.add_child(_make_label("Unlocked: %d / %d   •   Page %d / %d" % [unlocked_level, _level_cap(), map_page + 1, max_page + 1], 16, Color("#D9C8FF")))
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(scroll)
@@ -339,8 +346,7 @@ func _show_map() -> void:
     level_grid.add_theme_constant_override("v_separation", 8)
     level_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(level_grid)
-    for i in range(1, mini(unlocked_level + 20, _level_cap()) + 1):
-        var number := i
+    for number in range(page_bounds.x, page_bounds.y + 1):
         var b := Button.new()
         b.disabled = number > unlocked_level
         if number > unlocked_level:
@@ -357,7 +363,29 @@ func _show_map() -> void:
         b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
         b.pressed.connect(func(): _start_selected_level(number))
         level_grid.add_child(b)
+    var page_controls := HBoxContainer.new()
+    var previous_button := _make_button("‹ PREVIOUS", func(): _change_map_page(-1), 44)
+    previous_button.disabled = map_page <= 0
+    page_controls.add_child(previous_button)
+    page_controls.add_child(_make_label("%d–%d" % [page_bounds.x, page_bounds.y], 15, Color("#FFE16A")))
+    var next_button := _make_button("NEXT ›", func(): _change_map_page(1), 44)
+    next_button.disabled = map_page >= max_page
+    page_controls.add_child(next_button)
+    layout.add_child(page_controls)
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _map_max_page() -> int:
+    var preview_end := mini(_level_cap(), unlocked_level + 20)
+    return maxi(0, int((preview_end - 1) / MAP_PAGE_SIZE))
+
+func _map_page_bounds(page: int) -> Vector2i:
+    var first_level := maxi(1, page * MAP_PAGE_SIZE + 1)
+    var last_level := mini(_level_cap(), mini(first_level + MAP_PAGE_SIZE - 1, unlocked_level + 20))
+    return Vector2i(first_level, maxi(first_level - 1, last_level))
+
+func _change_map_page(delta: int) -> void:
+    map_page = clampi(map_page + delta, 0, _map_max_page())
+    _show_map(false)
 
 func _show_help() -> void:
     var was_in_game := game_active
