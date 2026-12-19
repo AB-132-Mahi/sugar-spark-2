@@ -42,6 +42,7 @@ var map_page := 0
 var coins := 0
 var gems := 0
 var stars := 0
+var last_level_rewards := {"coins": 0, "stars": 0, "gems": 0}
 var failed_attempts := 0
 var daily_streak := 0
 var last_daily_day := -1
@@ -270,6 +271,16 @@ func _sanitize_progress() -> void:
         equipped_outfit = 0
     if (owned_accessories & (1 << equipped_accessory)) == 0:
         equipped_accessory = 0
+
+func _add_wallet_rewards(coin_reward: int, star_reward: int, gem_reward: int) -> Dictionary:
+    # Apply rewards through one bounded path and report the amount actually credited.
+    var old_coins := coins
+    var old_stars := stars
+    var old_gems := gems
+    coins = clampi(coins + maxi(0, coin_reward), 0, 2000000000)
+    stars = clampi(stars + maxi(0, star_reward), 0, 2000000000)
+    gems = clampi(gems + maxi(0, gem_reward), 0, 2000000000)
+    return {"coins": coins - old_coins, "stars": stars - old_stars, "gems": gems - old_gems}
 
 func _save_progress() -> bool:
     var cfg := ConfigFile.new()
@@ -1438,10 +1449,7 @@ func _level_coin_reward(rating: int, score_value: int) -> int:
 
 func _apply_level_victory() -> int:
     var rating := _rating_for_remaining_moves(moves)
-    coins += _level_coin_reward(rating, score)
-    stars += rating
-    if rating == 3:
-        gems += 1
+    last_level_rewards = _add_wallet_rewards(_level_coin_reward(rating, score), rating, 1 if rating == 3 else 0)
     # The global cap expands at 800 and 1,500, but never unlocks beyond 5,000.
     unlocked_level = mini(_level_cap(), maxi(unlocked_level, level + 1))
     if unlocked_level >= 100 and not rainbow_unlocked:
@@ -1479,7 +1487,7 @@ func _show_result(won: bool, rating: int) -> void:
         layout.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
         layout.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
         layout.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
-        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [_level_coin_reward(rating, score), rating, 1 if rating == 3 else 0], 19))
+        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [last_level_rewards["coins"], last_level_rewards["stars"], last_level_rewards["gems"]], 19))
         if unlocked_level < _level_cap():
             layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
         else:
@@ -1809,12 +1817,8 @@ func _claim_daily_reward() -> void:
     daily_streak = next_streak
     last_daily_day = today
     var reward_coins := _daily_reward_coins_for_streak(daily_streak)
-    coins += reward_coins
-    stars += 1
-    var reward_gems := 0
-    if _daily_reward_gem_for_streak(daily_streak):
-        gems += 1
-        reward_gems = 1
+    var reward_gems := 1 if _daily_reward_gem_for_streak(daily_streak) else 0
+    var actual_rewards := _add_wallet_rewards(reward_coins, 1, reward_gems)
     _save_progress()
     await _clear_screen()
     var layout := _make_layout()

@@ -851,6 +851,28 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Wallet rewards must clamp at the supported cap and report only the amount credited.
+    game.coins = 1999999990
+    game.stars = 1999999998
+    game.gems = 2000000000
+    var credited := game._add_wallet_rewards(50, 5, 3)
+    if game.coins != 2000000000 or game.stars != 2000000000 or game.gems != 2000000000:
+        push_error("Wallet reward grants must never exceed the supported currency cap.")
+        quit(1)
+        return
+    if credited["coins"] != 10 or credited["stars"] != 2 or credited["gems"] != 0:
+        push_error("Wallet reward results must report the exact amount credited after clamping.")
+        quit(1)
+        return
+    game.coins = 0
+    game.stars = 0
+    game.gems = 0
+    var normal_credit := game._add_wallet_rewards(70, 3, 1)
+    if normal_credit != {"coins": 70, "stars": 3, "gems": 1}:
+        push_error("Wallet reward grants must preserve normal rewards below the cap.")
+        quit(1)
+        return
+
     # A delayed duplicate game-state check after victory must not award twice.
     game.game_active = false
     game.collected = 30
