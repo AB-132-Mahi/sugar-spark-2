@@ -82,9 +82,12 @@ func _input(event: InputEvent) -> void:
             var destination := _swipe_target_cell(origin, touch.position - swipe_start_position)
             swipe_tracking = false
             swipe_start_cell = Vector2i(-1, -1)
-            if destination.x >= 0:
+            if destination.x >= 0 and _is_valid_sugar_cell(origin):
                 get_viewport().set_input_as_handled()
-                _on_cell_pressed(origin.x, origin.y)
+                # A drag is one intentional swap: select its origin directly so
+                # an earlier tap selection cannot trigger an unintended extra move.
+                selected = origin
+                _refresh_board()
                 _on_cell_pressed(destination.x, destination.y)
 
 func _board_cell_at_position(position: Vector2) -> Vector2i:
