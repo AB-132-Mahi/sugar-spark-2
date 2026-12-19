@@ -15,7 +15,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 ## Implemented gameplay
 
 - Portrait 9:16 layout with a 10×10 match board and a custom Sugar Spark crystal launcher icon with Android adaptive foreground/background layers.
-- Tap-to-select and adjacent swap controls.
+- Tap-to-select, adjacent tap swaps and touch-swipe swaps with direction, distance and board-edge validation.
 - In-level pause/resume menu that preserves the current board, score, objective and remaining moves; restart and map navigation remain available while paused.
 - Match detection, cascading refills, score, moves and collection goals.
 - Special Sugar: Striped, Wrapped (T/L), Rainbow, Fire, Lightning, Crystal Bomb and Magic Star.
@@ -29,12 +29,12 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Sparky character artwork on the home screen, gameplay HUD and wardrobe preview; equipped outfit tint/accessory badge, dialogue, help screen, adaptive in-game coaching after 10 failed attempts on the same level, match pop animation, CC0 swap/match sound effects and looping CC0 background music with saved audio toggles and subtle breathing/sway idle animation.
 - Local Sparky wardrobe with 12 outfit choices and 20 accessories; owned items and equipped selections persist on-device.
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
-- CI gameplay checks cover 10×10 board generation, clean starting boards, legal moves, milestone blockers, exact booster unlock boundaries and level-cap expansion.
+- CI gameplay checks cover 10×10 board generation, clean starting boards, legal moves, swipe direction and boundary handling, milestone blockers, exact booster unlock boundaries and level-cap expansion.
 
 ## Still required before production release
 
 - Device-level gameplay, usability, performance and compatibility testing.
-- Full character animation (beyond the current idle breathing effect) and actual outfit/accessory rendering; wardrobe selections currently save locally but do not yet change the character artwork. Sugar-piece and background-art polish.
+- Full character animation (beyond the current idle breathing effect) and complete outfit/accessory artwork and bespoke character animations; wardrobe selections currently apply a colour tint and an accessory badge, but do not yet provide fully illustrated costumes. Sugar-piece and background-art polish.
 - More authored level layouts, obstacle varieties, boss visuals and balance tuning.
 - Secure account login and cloud save.
 - Online leaderboard, country flags, referral tracking and festival/event service.
