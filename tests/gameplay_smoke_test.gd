@@ -42,6 +42,42 @@ func _initialize() -> void:
         return
     game.unlocked_level = 100
 
+    # Swipe gestures must resolve to one adjacent cell, ignore tiny movement,
+    # prefer the dominant axis, and never wrap around board edges.
+    var swipe_origin := Vector2i(4, 5)
+    if game._swipe_target_cell(swipe_origin, Vector2(60, 8)) != Vector2i(5, 5):
+        push_error("A right swipe must target the adjacent cell.")
+        quit(1)
+        return
+    if game._swipe_target_cell(swipe_origin, Vector2(-60, 4)) != Vector2i(3, 5):
+        push_error("A left swipe must target the adjacent cell.")
+        quit(1)
+        return
+    if game._swipe_target_cell(swipe_origin, Vector2(5, -60)) != Vector2i(4, 4):
+        push_error("An upward swipe must target the adjacent cell.")
+        quit(1)
+        return
+    if game._swipe_target_cell(swipe_origin, Vector2(-5, 60)) != Vector2i(4, 6):
+        push_error("A downward swipe must target the adjacent cell.")
+        quit(1)
+        return
+    if game._swipe_target_cell(swipe_origin, Vector2(18, 4)) != Vector2i(-1, -1):
+        push_error("A gesture below the swipe threshold must be ignored.")
+        quit(1)
+        return
+    if game._swipe_target_cell(Vector2i(9, 5), Vector2(60, 0)) != Vector2i(-1, -1):
+        push_error("A swipe beyond the right board edge must be rejected.")
+        quit(1)
+        return
+    if game._swipe_target_cell(Vector2i(0, 0), Vector2(-60, 0)) != Vector2i(-1, -1):
+        push_error("A swipe beyond the left board edge must be rejected.")
+        quit(1)
+        return
+    if game._swipe_target_cell(Vector2i(-1, 0), Vector2(60, 0)) != Vector2i(-1, -1):
+        push_error("A swipe beginning outside the board must be rejected.")
+        quit(1)
+        return
+
     # Portrait orientation is a release-critical Android requirement.
     if int(ProjectSettings.get_setting("display/window/handheld/orientation", -1)) != 1:
         push_error("Godot project orientation must be locked to portrait.")
