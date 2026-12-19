@@ -56,6 +56,7 @@ var music_enabled := true
 var sfx_enabled := true
 var music_player: AudioStreamPlayer
 var game_active := false
+var session_available := false
 var swipe_tracking := false
 var swipe_start_position := Vector2.ZERO
 var swipe_start_cell := Vector2i(-1, -1)
@@ -126,6 +127,9 @@ func _notification(what: int) -> void:
             _pause_game()
         else:
             _show_home()
+    elif what == NOTIFICATION_APPLICATION_PAUSED and game_active:
+        # Android may suspend or reclaim the process without a Back-button press.
+        _pause_game()
 
 func _ready() -> void:
     get_tree().set_quit_on_go_back(false)
@@ -173,6 +177,59 @@ func _load_progress() -> void:
     if (owned_accessories & (1 << equipped_accessory)) == 0:
         equipped_accessory = 0
     _sanitize_progress()
+    _load_saved_session(cfg)
+
+func _load_saved_session(cfg: ConfigFile) -> void:
+    session_available = false
+    if not bool(cfg.get_value("session", "available", false)):
+        return
+    var saved_board: Variant = cfg.get_value("session", "board", [])
+    if not (saved_board is Array) or saved_board.size() != SIZE:
+        return
+    var restored_board: Array = []
+    for row_value in saved_board:
+        if not (row_value is Array) or row_value.size() != SIZE:
+            return
+        var restored_row: Array = []
+        for piece_value in row_value:
+            var piece := int(piece_value)
+            if piece < -2 or piece >= TYPES.size():
+                return
+            restored_row.append(piece)
+        restored_board.append(restored_row)
+    var restored_specials: Dictionary = {}
+    var saved_specials: Variant = cfg.get_value("session", "specials", [])
+    if not (saved_specials is Array):
+        return
+    var allowed_specials := ["striped", "wrapped", "rainbow", "fire", "lightning", "crystal_bomb", "magic_star"]
+    for entry in saved_specials:
+        if not (entry is Dictionary):
+            return
+        var x := int(entry.get("x", -1))
+        var y := int(entry.get("y", -1))
+        var kind := str(entry.get("kind", ""))
+        if x < 0 or x >= SIZE or y < 0 or y >= SIZE or not allowed_specials.has(kind):
+            return
+        if restored_board[y][x] < 0:
+            return
+        restored_specials[Vector2i(x, y)] = kind
+    var saved_level := int(cfg.get_value("session", "level", -1))
+    var saved_moves := int(cfg.get_value("session", "moves", -1))
+    var saved_target := int(cfg.get_value("session", "target", -1))
+    var saved_collected := int(cfg.get_value("session", "collected", -1))
+    if saved_level < 1 or saved_level > unlocked_level or saved_moves < 0 or saved_moves > 100 or saved_target < 1 or saved_target > 1000 or saved_collected < 0 or saved_collected > saved_target:
+        return
+    board = restored_board
+    specials = restored_specials
+    level = saved_level
+    score = maxi(0, int(cfg.get_value("session", "score", 0)))
+    moves = saved_moves
+    target = saved_target
+    collected = saved_collected
+    target_type = clampi(int(cfg.get_value("session", "target_type", -1)), -1, TYPES.size() - 1)
+    selected = Vector2i(-1, -1)
+    last_swap_to = Vector2i(-1, -1)
+    session_available = true
 
 func _sanitize_progress() -> void:
     # Keep local save data within the game's supported progression and wallet ranges.
@@ -215,6 +272,21 @@ func _save_progress() -> bool:
     cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
     cfg.set_value("audio", "music_enabled", music_enabled)
     cfg.set_value("audio", "sfx_enabled", sfx_enabled)
+    var keep_session := (game_active or session_available) and board.size() == SIZE
+    cfg.set_value("session", "available", keep_session)
+    if keep_session:
+        cfg.set_value("session", "board", board.duplicate(true))
+        cfg.set_value("session", "level", level)
+        cfg.set_value("session", "score", score)
+        cfg.set_value("session", "moves", moves)
+        cfg.set_value("session", "collected", collected)
+        cfg.set_value("session", "target", target)
+        cfg.set_value("session", "target_type", target_type)
+        var saved_specials: Array = []
+        for cell in specials:
+            var position: Vector2i = cell
+            saved_specials.append({"x": position.x, "y": position.y, "kind": str(specials[cell])})
+        cfg.set_value("session", "specials", saved_specials)
     var save_error: Error = cfg.save(SAVE_PATH)
     if save_error != OK:
         push_warning("Sugar Spark could not save player progress (error %d)." % save_error)
@@ -377,6 +449,8 @@ func _show_home() -> void:
     _animate_sparky_idle(sparky_avatar, 0.02)
     layout.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A")))
     layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
+    if session_available:
+        layout.add_child(_make_button("▶  RESUME LEVEL %d" % level, _resume_saved_game, 60))
     layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
     layout.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map))
     layout.add_child(_make_button("❔  HOW TO PLAY", _show_help))
@@ -389,6 +463,17 @@ func _show_home() -> void:
     var bottom := Control.new()
     bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(bottom)
+
+func _resume_saved_game() -> void:
+    if not session_available or board.size() != SIZE:
+        session_available = false
+        _show_home()
+        return
+    game_active = true
+    session_available = false
+    selected = Vector2i(-1, -1)
+    last_swap_to = Vector2i(-1, -1)
+    _show_game(false)
 
 func _show_map(reset_to_latest: bool = true) -> void:
     await _clear_screen()
@@ -595,6 +680,7 @@ func _reset_level_state(value: int) -> void:
     last_swap_to = Vector2i(-1, -1)
     specials.clear()
     game_active = true
+    session_available = false
 
 func _start_selected_level(value: int) -> void:
     _reset_level_state(value)
@@ -696,6 +782,7 @@ func _pause_game() -> void:
     if not game_active:
         return
     _pause_game_state()
+    session_available = true
     _save_progress()
     _show_pause()
 
@@ -911,6 +998,7 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if activated_special:
         forced = _special_combo_forced(previous, current)
     await _resolve_matches(forced)
+    _save_progress()
     _check_game_state()
 
 func _special_combo_forced(a: Vector2i, b: Vector2i) -> Dictionary:
@@ -1335,11 +1423,13 @@ func _check_game_state() -> void:
         return
     if collected >= target:
         game_active = false
+        session_available = false
         var rating := _apply_level_victory()
         _save_progress()
         _show_result(true, rating)
     elif moves <= 0:
         game_active = false
+        session_available = false
         failed_attempts += 1
         _save_progress()
         _show_result(false, 0)
