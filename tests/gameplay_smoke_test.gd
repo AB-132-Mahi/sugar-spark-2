@@ -213,6 +213,28 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Match detection must also split runs around empty slots and blockers.
+    game.board = []
+    for y in range(10):
+        var gap_row: Array = []
+        for x in range(10):
+            gap_row.append((x + y * 2) % 6)
+        game.board.append(gap_row)
+    game.board[0][0] = 2
+    game.board[0][1] = 2
+    game.board[0][2] = -1
+    game.board[0][3] = 2
+    game.board[0][4] = 2
+    game.board[0][5] = -2
+    game.board[0][6] = 2
+    game.board[0][7] = 2
+    game.board[0][8] = 2
+    var split_matches: Dictionary = game._find_matches()
+    if split_matches.size() != 3 or not split_matches.has(Vector2i(6, 0)) or not split_matches.has(Vector2i(8, 0)) or split_matches.has(Vector2i(0, 0)):
+        push_error("Match detection must not join pairs across empty slots or stone blockers, and must still detect a valid run after them.")
+        quit(1)
+        return
+
     # Gravity must preserve blocker barriers instead of moving Sugar through them.
     game.board = []
     for y in range(10):
