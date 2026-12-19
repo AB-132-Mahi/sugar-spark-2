@@ -20,7 +20,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Match detection, cascading refills, score, moves and collection goals.
 - Special Sugar: Striped, Wrapped (T/L), Rainbow, Fire, Lightning, Crystal Bomb and Magic Star.
 - Special-piece swaps activate effects; swapping two specials combines their clears.
-- Stone blockers, segmented gravity, blocker breaking and four rotating authored obstacle formations for milestone levels.
+- Stone blockers, segmented gravity, blocker breaking and eight rotating authored obstacle formations for regular milestones, plus eight distinct boss-encounter layouts.
 - Colour-specific Sugar collection objectives on every fourth level, with difficulty scaling.
 - Level progression, local save data, coins, stars and gems.
 - Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250); locked boosters are visibly disabled until their level milestone.
@@ -35,7 +35,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 
 - Device-level gameplay, usability, performance and compatibility testing.
 - Full character animation (beyond the current idle breathing effect) and complete outfit/accessory artwork and bespoke character animations; wardrobe selections currently apply a colour tint and an accessory badge, but do not yet provide fully illustrated costumes. Sugar-piece and background-art polish.
-- More authored level layouts, obstacle varieties, boss visuals and balance tuning.
+- A larger library of authored level layouts, additional obstacle mechanics, boss visuals and balance tuning.
 - Secure account login and cloud save.
 - Online leaderboard, country flags, referral tracking and festival/event service.
 - Rewarded-ad and optional in-app purchase integration, with server-side purchase validation.
