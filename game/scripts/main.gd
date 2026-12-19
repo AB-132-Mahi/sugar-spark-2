@@ -1484,9 +1484,26 @@ func _show_result(won: bool, rating: int) -> void:
     layout.add_child(_make_button("SUGAR VALLEY MAP", _show_map))
     layout.add_child(_make_button("HOME", _show_home))
 
+func _is_hint_swap_valid(a: Vector2i, b: Vector2i) -> bool:
+    if a.x < 0 or a.x >= SIZE or a.y < 0 or a.y >= SIZE:
+        return false
+    if b.x < 0 or b.x >= SIZE or b.y < 0 or b.y >= SIZE:
+        return false
+    if abs(a.x - b.x) + abs(a.y - b.y) != 1:
+        return false
+    if board[a.y][a.x] == -2 or board[b.y][b.x] == -2:
+        return false
+    # Special Sugar can always be activated by an adjacent swap, even when
+    # the resulting board has no ordinary three-piece line.
+    if specials.has(a) or specials.has(b):
+        return true
+    _swap(a, b)
+    var works := not _find_matches().is_empty()
+    _swap(a, b)
+    return works
+
 func _give_hint() -> void:
     if not game_active: return
-    var matches := _find_matches()
     var directions: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
     for y in range(SIZE):
         for x in range(SIZE):
@@ -1494,11 +1511,7 @@ func _give_hint() -> void:
             for direction in directions:
                 var there: Vector2i = here + direction
                 if there.x >= SIZE or there.y >= SIZE: continue
-                if board[here.y][here.x] == -2 or board[there.y][there.x] == -2: continue
-                _swap(here, there)
-                var works := not _find_matches().is_empty()
-                _swap(here, there)
-                if works:
+                if _is_hint_swap_valid(here, there):
                     selected = here
                     message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
                     _refresh_board()

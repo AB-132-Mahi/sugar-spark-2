@@ -388,6 +388,15 @@ func _initialize() -> void:
         quit(1)
         return
 
+    if not game._is_hint_swap_valid(special_move_a, special_move_b):
+        push_error("Sparky's hint finder must recognize adjacent special Sugar swaps.")
+        quit(1)
+        return
+    if game._is_hint_swap_valid(special_move_a, Vector2i(3, 0)):
+        push_error("Hint finder must not recommend a non-adjacent special swap.")
+        quit(1)
+        return
+
     # Dead-board recovery must produce a match-free board with a legal swap.
     game.board = []
     for y in range(10):
