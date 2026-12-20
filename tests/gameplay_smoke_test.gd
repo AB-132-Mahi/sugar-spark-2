@@ -1656,6 +1656,16 @@ func _initialize() -> void:
         push_error("Score-based coin bonus must remain nonnegative and safely bounded.")
         quit(1)
         return
+    var reward_preview := game._level_reward_preview(5, 3, 999)
+    if reward_preview["coins"] != 119 or reward_preview["stars"] != 3 or reward_preview["gems"] != 1:
+        push_error("Three-star boss reward preview must match the live award policy.")
+        quit(1)
+        return
+    var standard_reward_preview := game._level_reward_preview(1, 2, 500)
+    if standard_reward_preview["coins"] != 95 or standard_reward_preview["stars"] != 2 or standard_reward_preview["gems"] != 0:
+        push_error("Standard level reward preview must calculate bounded score coins and rating rewards.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
