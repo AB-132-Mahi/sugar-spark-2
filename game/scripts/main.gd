@@ -1453,11 +1453,15 @@ func _is_booster_unlocked(booster_name: String, at_level: int = -1) -> bool:
     return checked_level >= _booster_unlock_level(booster_name)
 
 func _level_target_for_level(level_number: int, colour_goal: bool = false) -> int:
-    # Use gentle square-root scaling so endless levels remain demanding but beatable.
+    # Scale collection goals to the playable board area so 9x9 levels keep
+    # the same challenge density as the original 10x10 tuning.
     var safe_level := maxi(1, level_number)
+    var base_target := 0
     if colour_goal:
-        return 18 + mini(40, int(sqrt(float(safe_level)) * 0.55))
-    return 30 + mini(50, int(sqrt(float(safe_level)) * 0.8))
+        base_target = 18 + mini(40, int(sqrt(float(safe_level)) * 0.55))
+    else:
+        base_target = 30 + mini(50, int(sqrt(float(safe_level)) * 0.8))
+    return maxi(1, roundi(float(base_target) * float(SIZE * SIZE) / 100.0))
 
 func _level_cap() -> int:
     if unlocked_level >= 1500:
