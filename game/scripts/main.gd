@@ -295,7 +295,24 @@ func _session_save_status() -> Dictionary:
             if not (row_value is Array) or row_value.size() != SIZE:
                 valid_board = false
                 break
-    var valid_state := valid_board and level >= 1 and level <= unlocked_level and moves >= 1 and moves <= 100 and target >= 1 and target <= 1000 and collected >= 0 and collected <= target and score >= 0 and target_type >= -1 and target_type < TYPES.size()
+            for piece_value in row_value:
+                if typeof(piece_value) != TYPE_INT or int(piece_value) < -2 or int(piece_value) >= TYPES.size():
+                    valid_board = false
+                    break
+            if not valid_board:
+                break
+    var valid_specials := true
+    var allowed_specials := ["striped", "wrapped", "rainbow", "fire", "lightning", "crystal_bomb", "magic_star"]
+    for cell in specials:
+        var position: Vector2i = cell
+        var kind := str(specials[cell])
+        if position.x < 0 or position.x >= SIZE or position.y < 0 or position.y >= SIZE or not allowed_specials.has(kind):
+            valid_specials = false
+            break
+        if not valid_board or board[position.y][position.x] < 0:
+            valid_specials = false
+            break
+    var valid_state := valid_board and valid_specials and level >= 1 and level <= unlocked_level and moves >= 1 and moves <= 100 and target >= 1 and target <= 1000 and collected >= 0 and collected <= target and score >= 0 and target_type >= -1 and target_type < TYPES.size()
     return {"available": valid_state and (game_active or session_available), "valid": valid_state}
 
 func _can_resume_saved_game() -> bool:
