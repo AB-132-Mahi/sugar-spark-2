@@ -9,13 +9,14 @@ A player should understand the goal quickly, feel rewarded for a clever move, se
 ## Phase A — Offline game quality (before device testing)
 
 ### Level design and difficulty
-- [ ] Audit the first 50 levels one by one: objective, move budget, blocker layout, legal opening move, estimated difficulty, and a distinct gameplay beat.
+- [x] Automated audit for levels 1–50: objective type/target, boss move and target adjustments, blocker count/layout, and legal opening move across 300 deterministic board seeds. Manual play-feel/difficulty review remains open.
 - [ ] Ensure tutorial levels teach one mechanic at a time; introduce blockers, colour goals, specials, and boss mechanics gradually.
 - [ ] Add authored level patterns beyond the current rotating blocker formations; avoid relying on a single repeated pattern for long stretches.
-- [ ] Verify every generated board starts without automatic matches and has at least one legal move.
+- [x] Verify every generated board in the first 50 levels starts without automatic matches and has at least one legal move across six fixed seeds per level.
 - [ ] Verify every objective is achievable with the board's available colours, blockers, and move budget.
 - [ ] Add difficulty guardrails: avoid sudden spikes, repeated trivial levels, and late-game targets that grow faster than board throughput.
-- [ ] Add a deterministic level audit test over representative early, middle, milestone, boss, and late-game levels.
+- [x] Add a deterministic level audit test for all 50 launch-window levels, including eight regular and eight boss obstacle layouts.
+- [ ] Extend the deterministic audit to representative middle-, milestone-, and late-game levels.
 
 ### Feedback, animation, and feel
 - [ ] Add clear swap, invalid-swap, match, cascade, special-creation, special-combo, blocker-break, objective-progress, victory, and failure feedback.
