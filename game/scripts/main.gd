@@ -899,7 +899,7 @@ func _boss_encounter_info(level_number: int) -> Dictionary:
     var index := int(level_number / 5 - 1) % names.size()
     return {"is_boss": true, "name": names[index], "clue": clues[index]}
 
-func _show_game(rebuild_board: bool = true) void:
+func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
     var top := HBoxContainer.new()
