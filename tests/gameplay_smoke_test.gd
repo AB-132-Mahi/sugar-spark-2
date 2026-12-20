@@ -1629,6 +1629,10 @@ func _initialize() -> void:
         push_error("Chapter progress labels must handle the normal and expanded level frontier.")
         quit(1)
         return
+    if game._retry_hint_tier(0) != 0 or game._retry_hint_tier(10) != 1 or game._retry_hint_tier(15) != 2 or game._retry_hint_tier(-1) != 0:
+        push_error("Retry assistance must progress through three bounded hint tiers.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

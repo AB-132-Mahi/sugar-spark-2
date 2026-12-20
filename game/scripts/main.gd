@@ -950,6 +950,14 @@ func _chapter_progress_text(level_number: int) -> String:
     var chapter_end := mini(chapter_start + 99, 5000)
     return "LEVEL %d / %d • CHAPTER %d" % [safe_level, chapter_end, int((safe_level - 1) / 100) + 1]
 
+func _retry_hint_tier(attempts: int) -> int:
+    var safe_attempts := maxi(0, attempts)
+    if safe_attempts >= 15:
+        return 2
+    if safe_attempts >= 10:
+        return 1
+    return 0
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
