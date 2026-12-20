@@ -1157,7 +1157,7 @@ func _refresh_board() -> void:
             cell.tooltip_text = _sugar_piece_tooltip(piece)
             if specials.has(Vector2i(x, y)):
                 var tooltip_special: String = str(specials[Vector2i(x, y)])
-                cell.tooltip_text = _sugar_piece_tooltip(piece, tooltip_special)"
+                cell.tooltip_text = _sugar_piece_tooltip(piece, tooltip_special)
             cell.text = ""
             cell.icon = SUGAR_TEXTURES[piece]
             cell.expand_icon = true
