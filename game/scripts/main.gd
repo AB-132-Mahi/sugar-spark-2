@@ -751,7 +751,7 @@ func _show_rewards() -> void:
         var index := i
         var owned := (owned_outfits & (1 << index)) != 0
         var price := 250 + index * 175
-        var status := "✓ EQUIPPED" if equipped_outfit == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
+        var status := _wardrobe_status_text(owned, equipped_outfit == index, price)
         var button := _make_button("%s  •  %s" % [OUTFIT_NAMES[index], status], func(): _choose_outfit(index), 52)
         var outfit_style := StyleBoxFlat.new()
         outfit_style.bg_color = OUTFIT_COLORS[index].darkened(0.58)
@@ -771,7 +771,7 @@ func _show_rewards() -> void:
         var index := i
         var owned := (owned_accessories & (1 << index)) != 0
         var price := 100 + index * 65
-        var status := "✓ EQUIPPED" if equipped_accessory == index else ("OWNED • TAP TO WEAR" if owned else "UNLOCK • %d COINS" % price)
+        var status := _wardrobe_status_text(owned, equipped_accessory == index, price)
         var accessory_icons := ["⭐", "👑", "🌙", "🥽", "🦸", "☄️", "☁️", "🪽", "🌈", "✨", "🎩", "👑", "⚡", "💎", "🌺", "🌌", "🏅", "🪄", "🔥", "💫"]
         var button := _make_button("%s  %s — %s" % [accessory_icons[index], ACCESSORY_NAMES[index], status], func(): _choose_accessory(index), 50)
         button.disabled = not owned and coins < price

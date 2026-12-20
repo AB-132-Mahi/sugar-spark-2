@@ -1585,6 +1585,10 @@ func _initialize() -> void:
         push_error("Daily streak guidance must cover a fresh start, milestone, countdown and bounded maximum.")
         quit(1)
         return
+    if game._wardrobe_status_text(true, true, 250) != "✓ EQUIPPED" or game._wardrobe_status_text(true, false, 250) != "OWNED • TAP TO WEAR" or game._wardrobe_status_text(false, false, -1) != "UNLOCK • 0 COINS":
+        push_error("Wardrobe status labels must be consistent and clamp invalid prices.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
