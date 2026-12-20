@@ -1666,6 +1666,14 @@ func _initialize() -> void:
         push_error("Standard level reward preview must calculate bounded score coins and rating rewards.")
         quit(1)
         return
+    if not game._level_is_selectable(1, 1) or game._level_is_selectable(2, 1) or game._level_is_selectable(5001, 5000) or game._level_is_selectable(0, 10):
+        push_error("Level selection must reject locked, out-of-cap and invalid levels.")
+        quit(1)
+        return
+    if game._next_level_after_victory(1, 1) != 2 or game._next_level_after_victory(1000, 1000) != 1000 or game._next_level_after_victory(2000, 2000) != 2000:
+        push_error("Next-level progression must remain inside the unlocked global cap.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
