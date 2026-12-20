@@ -1843,10 +1843,12 @@ func _show_daily_reward() -> void:
     await _clear_screen()
     var layout := _make_layout()
     var today := _local_day_index()
-    var already_claimed := today <= last_daily_day
+    var reward_status: Dictionary = _daily_reward_status(today)
+    var already_claimed := not bool(reward_status.get("claimable", false))
     layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
     layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
-    layout.add_child(_make_label("Today's gift: 100 base + 25 Coins per streak day + 1 Star\nBonus Gem every 7 consecutive days (Day 7, 14, 21…)", 19))
+    var preview: Dictionary = reward_status.get("rewards", _daily_reward_preview_for_streak(daily_streak + 1))
+    layout.add_child(_make_label("Today's gift: +%d Gold Coins, +%d Star, +%d Gem\nBonus Gem every 7 consecutive days (Day 7, 14, 21… )" % [preview["coins"], preview["stars"], preview["gems"]], 19))
     if today < last_daily_day:
         layout.add_child(_make_label("⚠️ Your device date is earlier than your last reward claim. Check the date to continue.", 18, Color("#FFD86B")))
     elif already_claimed:
@@ -1871,6 +1873,17 @@ func _daily_reward_coins_for_streak(streak: int) -> int:
 
 func _daily_reward_gem_for_streak(streak: int) -> bool:
     return streak > 0 and streak % 7 == 0
+
+
+func _daily_reward_preview_for_streak(streak: int) -> Dictionary:
+    var safe_streak := clampi(streak, 0, 36500)
+    return {"coins": _daily_reward_coins_for_streak(safe_streak), "stars": 1, "gems": 1 if _daily_reward_gem_for_streak(safe_streak) else 0}
+
+func _daily_reward_status(today: int) -> Dictionary:
+    var next_streak := _daily_reward_streak_for_claim(today)
+    if next_streak < 0:
+        return {"claimable": false, "streak": daily_streak, "reason": "claimed"}
+    return {"claimable": true, "streak": next_streak, "reason": "ready", "rewards": _daily_reward_preview_for_streak(next_streak)}
 
 func _claim_daily_reward() -> void:
     var today := _local_day_index()
