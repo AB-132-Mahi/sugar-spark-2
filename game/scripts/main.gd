@@ -859,7 +859,7 @@ func _start_selected_level(value: int) -> void:
 func _sugar_piece_tooltip(piece: int, special_kind: String = "") -> String:
     if piece < 0 or piece >= TYPE_NAMES.size():
         return "Stone blocker • cannot be swapped. Clear nearby Sugar to break its barrier."
-    var base := TYPE_NAMES[piece] + " Sugar crystal"
+    var base: String = TYPE_NAMES[piece] + " Sugar crystal"
     var power_lines := {"striped": "clears a full row or column", "wrapped": "bursts nearby Sugar in a wide blast", "rainbow": "clears a colour when swapped", "fire": "burns a nearby cluster", "lightning": "chains lightning through the board", "crystal_bomb": "shatters a large crystal area", "magic_star": "rare star power clears a huge area"}
     if special_kind == "":
         return base + " • tap a neighbouring piece to swap"
@@ -898,6 +898,32 @@ func _boss_encounter_info(level_number: int) -> Dictionary:
     var clues := ["Watch for stone defenses around the board.", "Save moves: this foe makes the challenge tighter.", "Plan your colour goal and collect carefully."]
     var index := int(level_number / 5 - 1) % names.size()
     return {"is_boss": true, "name": names[index], "clue": clues[index]}
+
+func _wardrobe_status_text(is_owned: bool, is_equipped: bool, price: int) -> String:
+    if is_equipped:
+        return "✓ EQUIPPED"
+    if is_owned:
+        return "OWNED • TAP TO WEAR"
+    return "UNLOCK • %d COINS" % maxi(0, price)
+
+func _adaptive_hint_text(attempts: int) -> String:
+    var safe_attempts := clampi(attempts, 0, 1000000)
+    if safe_attempts >= 15:
+        return "extra help is ready: here's a champion tip—set up matches near the bottom for cascading Sugar."
+    if safe_attempts >= 10:
+        return "extra help is ready: try the lower rows to build a cascade, or tap Sparky for a swap hint."
+    return "Keep experimenting; Sparky can help when a level gets tricky."
+
+func _daily_streak_status_text(streak: int) -> String:
+    var safe_streak := clampi(streak, 0, 36500)
+    if safe_streak == 0:
+        return "Start your daily Spark streak today and earn a growing gift!"
+    if safe_streak >= 36500:
+        return "Amazing! You've reached the 36500 days maximum streak."
+    if safe_streak % 7 == 0:
+        return "Daily streak milestone reached—bonus Gem earned!"
+    var days_left := 7 - (safe_streak % 7)
+    return "Keep your streak: %d more day%s until the bonus Gem milestone." % [days_left, "" if days_left == 1 else "s"]
 
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
