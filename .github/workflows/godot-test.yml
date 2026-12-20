@@ -2,7 +2,7 @@ name: Sugar Spark Android APK Build
 
 concurrency:
   group: sugar-spark-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   push:

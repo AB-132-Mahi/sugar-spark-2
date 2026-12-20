@@ -175,6 +175,10 @@ func _initialize() -> void:
         push_error("The responsive board must create exactly 100 interactive cells.")
         quit(1)
         return
+    if game.cells[0][0].focus_mode != Control.FOCUS_ALL or not game.cells[0][0].tooltip_text.contains("Sugar crystal"):
+        push_error("Playable Sugar cells must expose keyboard focus and a clear piece description.")
+        quit(1)
+        return
     for cell_row in game.cells:
         for cell in cell_row:
             if absf(cell.custom_minimum_size.x - expected_cell_size) > 0.01 or absf(cell.custom_minimum_size.y - expected_cell_size) > 0.01:

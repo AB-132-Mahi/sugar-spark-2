@@ -1004,6 +1004,7 @@ func _create_board_cells() -> void:
             cell.custom_minimum_size = Vector2(cell_size, cell_size)
             cell.add_theme_font_size_override("font_size", roundi(cell_size * 0.45))
             cell.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            cell.focus_mode = Control.FOCUS_ALL
             cell.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
             cell.pressed.connect(_on_cell_pressed.bind(x, y))
             grid.add_child(cell)
@@ -1021,6 +1022,7 @@ func _refresh_board() -> void:
             cell.scale = Vector2.ONE
             cell.pivot_offset = cell.size / 2.0
             if piece == -2:
+                cell.tooltip_text = "Stone blocker • cannot be swapped. Clear nearby Sugar to break its barrier."
                 cell.icon = null
                 cell.text = "🪨"
                 cell.disabled = true
@@ -1029,6 +1031,11 @@ func _refresh_board() -> void:
                 cell.add_theme_stylebox_override("normal", _cell_style())
                 continue
             cell.disabled = false
+            var cell_kind: String = TYPE_NAMES[piece]
+            cell.tooltip_text = cell_kind + " Sugar crystal • tap a neighbouring piece to swap"
+            if specials.has(Vector2i(x, y)):
+                var tooltip_special: String = str(specials[Vector2i(x, y)])
+                cell.tooltip_text = cell_kind + " Sugar • " + tooltip_special.replace("_", " ").capitalize() + " power • swap with a neighbour to activate"
             cell.text = ""
             cell.icon = SUGAR_TEXTURES[piece]
             cell.expand_icon = true
