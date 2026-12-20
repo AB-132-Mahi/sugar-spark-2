@@ -15,7 +15,7 @@ A player should understand the goal quickly, feel rewarded for a clever move, se
 - [x] Verify every generated board in the first 50 levels starts without automatic matches and has at least one legal move across six fixed seeds per level.
 - [ ] Verify every objective is achievable with the board's available colours, blockers, and move budget.
 - [ ] Add difficulty guardrails: avoid sudden spikes, repeated trivial levels, and late-game targets that grow faster than board throughput.
-- [x] Add a deterministic level audit test for all 50 launch-window levels, including eight regular and eight boss obstacle layouts.
+- [x] Add a deterministic level audit test for all 50 launch-window levels, including eight authored regular and eight authored boss formations, with progressive blocker density.
 - [ ] Extend the deterministic audit to representative middle-, milestone-, and late-game levels.
 
 ### Feedback, animation, and feel
