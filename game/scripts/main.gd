@@ -1574,9 +1574,10 @@ func _special_kind_for_matches(matches: Dictionary) -> String:
     # to manufacture a stronger special piece.
     var longest_horizontal := 0
     var longest_vertical := 0
-    for point in matches:
+    for point_value in matches:
+        var point: Vector2i = point_value
         var horizontal := 1
-        var cursor := point + Vector2i(-1, 0)
+        var cursor: Vector2i = point + Vector2i(-1, 0)
         while matches.has(cursor):
             horizontal += 1
             cursor.x -= 1
