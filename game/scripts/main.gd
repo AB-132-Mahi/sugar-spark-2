@@ -480,12 +480,25 @@ func _toggle_music() -> void:
     else:
         music_player.stop()
     _save_progress()
-    _show_home()
+    _show_settings()
 
 func _toggle_sfx() -> void:
     sfx_enabled = not sfx_enabled
     _save_progress()
-    _show_home()
+    _show_settings()
+
+func _audio_settings_summary() -> String:
+    return "Music: %s • Sound Effects: %s" % ["ON" if music_enabled else "OFF", "ON" if sfx_enabled else "OFF"]
+
+func _show_settings() -> void:
+    await _clear_screen()
+    var layout := _make_layout()
+    layout.add_child(_make_label("⚙ SETTINGS", 32, Color("#FFD86B")))
+    layout.add_child(_make_label("Choose the sounds that make your Sugar adventure feel right.", 17, Color("#D9C8FF")))
+    layout.add_child(_make_label(_audio_settings_summary(), 20, Color("#FFE16A")))
+    layout.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 52))
+    layout.add_child(_make_button("♪  SOUND EFFECTS: %s" % ("ON" if sfx_enabled else "OFF"), _toggle_sfx, 52))
+    layout.add_child(_make_button("⌂ BACK TO HOME", _show_home, 48))
 
 func _show_home() -> void:
     await _clear_screen()
@@ -517,8 +530,7 @@ func _show_home() -> void:
     content.add_child(_make_button("❔  HOW TO PLAY", _show_help, 50))
     content.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward, 50))
     content.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards, 50))
-    content.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 44))
-    content.add_child(_make_button("♪  SOUND EFFECTS: %s" % ("ON" if sfx_enabled else "OFF"), _toggle_sfx, 44))
+    content.add_child(_make_button("⚙  SETTINGS", _show_settings, 48))
     content.add_child(_make_label("Match • Discover • Shine", 14, Color("#BDA9E8")))
 
 func _resume_saved_game() -> void:

@@ -617,6 +617,22 @@ func _initialize() -> void:
         quit(1)
         return
 
+
+    game.music_enabled = true
+    game.sfx_enabled = false
+    if game._audio_settings_summary() != "Music: ON • Sound Effects: OFF":
+        push_error("Settings summary must reflect the persisted music and sound-effect preferences.")
+        quit(1)
+        return
+    game.music_enabled = false
+    game.sfx_enabled = true
+    if game._audio_settings_summary() != "Music: OFF • Sound Effects: ON":
+        push_error("Settings summary must update immediately when audio preferences change.")
+        quit(1)
+        return
+    game.music_enabled = true
+    game.sfx_enabled = true
+
     # Boss identity and difficulty modifiers rotate in a predictable three-villain cycle.
     var boss_expectations := [
         [5, 0, 0, 0],
