@@ -54,6 +54,9 @@ func _initialize() -> void:
     var cheer_style: Dictionary = game._sparky_reaction_values("cheer")
     var think_style: Dictionary = game._sparky_reaction_values("think")
     var oops_style: Dictionary = game._sparky_reaction_values("oops")
+    var mega_style: Dictionary = game._sparky_reaction_values("mega")
+    var victory_style: Dictionary = game._sparky_reaction_values("victory")
+    var encourage_style: Dictionary = game._sparky_reaction_values("encourage")
     if cheer_style["scale"].x <= 1.0 or cheer_style["tint"] != Color("#FFE16A"):
         push_error("Sparky's combo reaction must visibly celebrate with a warm highlight.")
         quit(1)
@@ -64,6 +67,14 @@ func _initialize() -> void:
         return
     if oops_style["scale"].x >= 1.0 or oops_style["tint"] != Color("#FFB4A2"):
         push_error("Sparky's invalid-move reaction must be distinct from success and hint feedback.")
+        quit(1)
+        return
+    if mega_style["scale"].x <= cheer_style["scale"].x or mega_style["duration"] >= cheer_style["duration"]:
+        push_error("Sparky's mega-combo reaction must be more energetic and quicker than a regular combo.")
+        quit(1)
+        return
+    if victory_style["tint"] != Color("#72E6A0") or encourage_style["tint"] != Color("#A5E8FF"):
+        push_error("Sparky's win and retry reactions must use distinct positive feedback states.")
         quit(1)
         return
 
