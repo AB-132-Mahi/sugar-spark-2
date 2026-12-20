@@ -1625,6 +1625,10 @@ func _initialize() -> void:
         push_error("Booster inventory display must clamp invalid counts.")
         quit(1)
         return
+    if game._chapter_progress_text(1) != "LEVEL 1 / 100 • CHAPTER 1" or game._chapter_progress_text(101) != "LEVEL 101 / 200 • CHAPTER 2" or not game._chapter_progress_text(5001).contains("LEVEL 5000 / 5000"):
+        push_error("Chapter progress labels must handle the normal and expanded level frontier.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

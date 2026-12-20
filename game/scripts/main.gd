@@ -944,6 +944,12 @@ func _boss_victory_gem_reward(level_number: int, rating: int) -> int:
 func _booster_inventory_text(count: int) -> String:
     return "%d AVAILABLE" % clampi(count, 0, 9999)
 
+func _chapter_progress_text(level_number: int) -> String:
+    var safe_level := clampi(level_number, 1, 5000)
+    var chapter_start := int((safe_level - 1) / 100) * 100 + 1
+    var chapter_end := mini(chapter_start + 99, 5000)
+    return "LEVEL %d / %d • CHAPTER %d" % [safe_level, chapter_end, int((safe_level - 1) / 100) + 1]
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
