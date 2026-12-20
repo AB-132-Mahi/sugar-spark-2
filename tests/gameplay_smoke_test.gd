@@ -1605,6 +1605,10 @@ func _initialize() -> void:
         push_error("A board with an immediate horizontal match must fail the quality check.")
         quit(1)
         return
+    if game._combo_score_multiplier(1) != 1 or game._combo_score_multiplier(5) != 5 or game._combo_score_multiplier(99) != 10 or game._combo_score_multiplier(0) != 1:
+        push_error("Cascade score multiplier must clamp chain depth to a safe 1–10 range.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

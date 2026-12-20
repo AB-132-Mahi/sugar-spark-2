@@ -925,6 +925,9 @@ func _daily_streak_status_text(streak: int) -> String:
     var days_left := 7 - (safe_streak % 7)
     return "Keep your streak: %d more day%s until the bonus Gem milestone." % [days_left, "" if days_left == 1 else "s"]
 
+func _combo_score_multiplier(chain: int) -> int:
+    return clampi(chain, 1, 10)
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1578,7 +1581,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                     objective_count += 1
                 board[point.y][point.x] = -1
                 specials.erase(point)
-        score += count * 10 * chain
+        score += count * 10 * _combo_score_multiplier(chain)
         collected += objective_count
         if count > 0 and not clear_set.is_empty():
             var popup_point: Vector2i = clear_set.keys()[0]
