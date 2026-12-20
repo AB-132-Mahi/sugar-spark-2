@@ -467,32 +467,36 @@ func _toggle_sfx() -> void:
 func _show_home() -> void:
     await _clear_screen()
     var layout := _make_layout()
-    var spacer := Control.new()
-    spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    layout.add_child(spacer)
-    layout.add_child(_make_label("✨ SUGAR SPARK 2.0 ✨", 34, Color("#FFD86B")))
-    layout.add_child(_make_label("A MAGICAL SUGAR ADVENTURE", 16, Color("#D9C8FF")))
-    var sparky_avatar := _make_sparky_avatar(Vector2(190, 285), 34)
+    # Home is the most content-heavy screen. A vertical scroll region prevents
+    # clipped buttons and Sparky art on short Android phones while keeping
+    # every control comfortably sized for touch.
+    var home_scroll := ScrollContainer.new()
+    home_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    home_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    home_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    layout.add_child(home_scroll)
+    var content := VBoxContainer.new()
+    content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    content.add_theme_constant_override("separation", 10)
+    home_scroll.add_child(content)
+    content.add_child(_make_label("✨ SUGAR SPARK 2.0 ✨", 32, Color("#FFD86B")))
+    content.add_child(_make_label("A MAGICAL SUGAR ADVENTURE", 16, Color("#D9C8FF")))
+    var sparky_avatar := _make_sparky_avatar(Vector2(160, 225), 30)
     sparky_avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    layout.add_child(sparky_avatar)
-    var sparky_art := sparky_avatar.get_child(0) as TextureRect
+    content.add_child(sparky_avatar)
     _animate_sparky_idle(sparky_avatar, 0.02)
-    layout.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A")))
-    layout.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17))
+    content.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A")))
+    content.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 16))
     if session_available:
-        layout.add_child(_make_button("▶  RESUME LEVEL %d" % level, _resume_saved_game, 60))
-    layout.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 60))
-    layout.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map))
-    layout.add_child(_make_button("❔  HOW TO PLAY", _show_help))
-    layout.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward))
-    layout.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards))
-    layout.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 44))
-    layout.add_child(_make_button("♪  SOUND EFFECTS: %s" % ("ON" if sfx_enabled else "OFF"), _toggle_sfx, 44))
-    var footer := _make_label("Match • Discover • Shine", 14, Color("#BDA9E8"))
-    layout.add_child(footer)
-    var bottom := Control.new()
-    bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    layout.add_child(bottom)
+        content.add_child(_make_button("▶  RESUME LEVEL %d" % level, _resume_saved_game, 56))
+    content.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 56))
+    content.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map, 50))
+    content.add_child(_make_button("❔  HOW TO PLAY", _show_help, 50))
+    content.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward, 50))
+    content.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards, 50))
+    content.add_child(_make_button("♫  MUSIC: %s" % ("ON" if music_enabled else "OFF"), _toggle_music, 44))
+    content.add_child(_make_button("♪  SOUND EFFECTS: %s" % ("ON" if sfx_enabled else "OFF"), _toggle_sfx, 44))
+    content.add_child(_make_label("Match • Discover • Shine", 14, Color("#BDA9E8")))
 
 func _resume_saved_game() -> void:
     if not session_available or board.size() != SIZE:
