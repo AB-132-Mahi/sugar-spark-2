@@ -101,6 +101,17 @@ jobs:
           mkdir -p build
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
 
+      - name: Verify exported APK package and portrait manifest
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          BADGING="$("$AAPT" dump badging build/SugarSpark-debug.apk)"
+          printf '%s\\n' "$BADGING" | grep -F "package: name='com.sugarspark.game'"
+          printf '%s\\n' "$BADGING" | grep -F "application-label:'Sugar Spark 2.0'"
+          MANIFEST="$("$AAPT" dump xmltree build/SugarSpark-debug.apk AndroidManifest.xml)"
+          printf '%s\\n' "$MANIFEST" | grep -Eq 'android:screenOrientation.*0x1([[:space:]]|$)'
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
