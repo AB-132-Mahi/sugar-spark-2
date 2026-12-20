@@ -1274,6 +1274,62 @@ func _initialize() -> void:
     if FileAccess.file_exists(save_absolute_path):
         DirAccess.remove_absolute(save_absolute_path)
 
+
+    # A structurally valid board with an out-of-range special coordinate must not resume.
+    var invalid_special_save := ConfigFile.new()
+    invalid_special_save.set_value("progress", "unlocked_level", 777)
+    invalid_special_save.set_value("wallet", "coins", 4321)
+    invalid_special_save.set_value("session", "available", true)
+    var guarded_board: Array = []
+    for y in range(10):
+        var guarded_row: Array = []
+        for x in range(10):
+            guarded_row.append((x + y) % 6)
+        guarded_board.append(guarded_row)
+    invalid_special_save.set_value("session", "board", guarded_board)
+    invalid_special_save.set_value("session", "level", 654)
+    invalid_special_save.set_value("session", "moves", 14)
+    invalid_special_save.set_value("session", "target", 30)
+    invalid_special_save.set_value("session", "collected", 9)
+    invalid_special_save.set_value("session", "score", 9876)
+    invalid_special_save.set_value("session", "target_type", 2)
+    invalid_special_save.set_value("session", "specials", [{"x": 10, "y": 3, "kind": "striped"}])
+    if invalid_special_save.save("user://sugar_spark_progress.cfg") != OK:
+        push_error("Invalid-special fixture could not be saved.")
+        quit(1)
+        return
+    game._load_progress()
+    if game.session_available or game.unlocked_level != 777 or game.coins != 4321:
+        push_error("An out-of-range special coordinate must disable Resume while preserving valid progress.")
+        quit(1)
+        return
+    if FileAccess.file_exists(save_absolute_path):
+        DirAccess.remove_absolute(save_absolute_path)
+
+    # Objective counters must be internally consistent before a saved session is resumed.
+    var invalid_objective_save := ConfigFile.new()
+    invalid_objective_save.set_value("progress", "unlocked_level", 777)
+    invalid_objective_save.set_value("session", "available", true)
+    invalid_objective_save.set_value("session", "board", guarded_board)
+    invalid_objective_save.set_value("session", "level", 654)
+    invalid_objective_save.set_value("session", "moves", 14)
+    invalid_objective_save.set_value("session", "target", 30)
+    invalid_objective_save.set_value("session", "collected", 31)
+    invalid_objective_save.set_value("session", "score", 9876)
+    invalid_objective_save.set_value("session", "target_type", 2)
+    invalid_objective_save.set_value("session", "specials", [])
+    if invalid_objective_save.save("user://sugar_spark_progress.cfg") != OK:
+        push_error("Invalid-objective fixture could not be saved.")
+        quit(1)
+        return
+    game._load_progress()
+    if game.session_available or game.unlocked_level != 777:
+        push_error("A saved objective already beyond its target must not be offered as a resumable level.")
+        quit(1)
+        return
+    if FileAccess.file_exists(save_absolute_path):
+        DirAccess.remove_absolute(save_absolute_path)
+
     # Pause/resume state must preserve the active level and board data while
     # clearing stale selection, as Android hardware Back uses this path.
     game.level = 654
