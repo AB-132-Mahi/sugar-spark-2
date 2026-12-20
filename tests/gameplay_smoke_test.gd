@@ -1699,8 +1699,13 @@ func _initialize() -> void:
         quit(1)
         return
     game.unlocked_level = 800
-    if game._map_page_bounds(0) != Vector2i(1, 20) or game._map_page_bounds(40).y > 2000:
-        push_error("Map preview bounds must expand safely with the global level cap.")
+    if game._level_cap() != 2000 or game._map_page_bounds(0) != Vector2i(1, 100) or game._map_page_bounds(8) != Vector2i(801, 820):
+        push_error("Map preview bounds must expose the progression frontier safely after the 800-level cap expansion.")
+        quit(1)
+        return
+    game.unlocked_level = 1500
+    if game._level_cap() != 5000 or game._map_page_bounds(14) != Vector2i(1401, 1500):
+        push_error("Map preview bounds must remain safe after the 1,500-level cap expansion.")
         quit(1)
         return
     game.unlocked_level = 1
