@@ -1085,7 +1085,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     game_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
     game_scroll.follow_focus = true
-    game_content.add_child(game_scroll)
+    layout.add_child(game_scroll)
     var game_content := VBoxContainer.new()
     game_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     game_content.add_theme_constant_override("separation", 6)
