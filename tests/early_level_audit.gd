@@ -1,0 +1,90 @@
+extends SceneTree
+
+const BOARD_SIZE := 9
+const SEEDS_PER_LEVEL := 6
+
+func _initialize() -> void:
+    var game_script = load("res://game/scripts/main.gd")
+    if game_script == null:
+        push_error("Early-level audit could not load the Sugar Spark game script.")
+        quit(1)
+        return
+
+    var game: Variant = game_script.new()
+    game.grid = GridContainer.new()
+    game.add_child(game.grid)
+    game.unlocked_level = 50
+
+    # Audit every launch-window level, not only a handful of milestones.
+    # Multiple fixed seeds expose random layouts that happen to be unfair.
+    var boards_checked := 0
+    for level_number in range(1, 51):
+        game.level = level_number
+        var expected_moves := game._level_move_budget(level_number)
+        if expected_moves < 20 or expected_moves > 30:
+            push_error("Level %d has an out-of-range move budget: %d." % [level_number, expected_moves])
+            quit(1)
+            return
+
+        var is_colour_goal := level_number % 4 == 0
+        var expected_target := game._level_target_for_level(level_number, is_colour_goal)
+        if expected_target < 1 or expected_target > 81:
+            push_error("Level %d has an invalid objective target: %d." % [level_number, expected_target])
+            quit(1)
+            return
+
+        if is_colour_goal and game._objective_type_name(int(level_number / 4 - 1) % game.TYPE_NAMES.size()) == "ANY SUGAR":
+            push_error("Colour-goal level %d did not resolve to a named Sugar colour." % level_number)
+            quit(1)
+            return
+
+        for seed_index in range(SEEDS_PER_LEVEL):
+            seed(910000 + level_number * 100 + seed_index)
+            game._create_board()
+            boards_checked += 1
+
+            if game.board.size() != BOARD_SIZE:
+                push_error("Level %d seed %d generated the wrong board height." % [level_number, seed_index])
+                quit(1)
+                return
+            for row_index in range(BOARD_SIZE):
+                if game.board[row_index].size() != BOARD_SIZE:
+                    push_error("Level %d seed %d generated a malformed row %d." % [level_number, seed_index, row_index])
+                    quit(1)
+                    return
+
+            if not game._board_has_no_start_matches():
+                push_error("Level %d seed %d begins with a free match." % [level_number, seed_index])
+                quit(1)
+                return
+            if not game._board_has_valid_move():
+                push_error("Level %d seed %d has no legal opening swap." % [level_number, seed_index])
+                quit(1)
+                return
+
+            var blocker_count := 0
+            for row in game.board:
+                for piece in row:
+                    if piece == -2:
+                        blocker_count += 1
+                    elif piece < 0 or piece >= game.TYPES.size():
+                        push_error("Level %d seed %d contains an unsupported board cell." % [level_number, seed_index])
+                        quit(1)
+                        return
+
+            if level_number < 10 and blocker_count != 0:
+                push_error("Tutorial level %d unexpectedly contains blockers." % level_number)
+                quit(1)
+                return
+            if level_number >= 10 and blocker_count < 2:
+                push_error("Obstacle level %d did not introduce its blocker mechanic." % level_number)
+                quit(1)
+                return
+            if blocker_count > 12:
+                push_error("Level %d exceeds the readable blocker limit." % level_number)
+                quit(1)
+                return
+
+    game.free()
+    print("Sugar Spark early-level audit passed: %d boards across levels 1–50." % boards_checked)
+    quit(0)
