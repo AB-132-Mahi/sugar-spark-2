@@ -416,7 +416,7 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.focus_mode = Control.FOCUS_ALL
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.add_theme_font_size_override("font_size", 18)
+    button.add_theme_font_size_override("font_size", 16)
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color("#50368A")
     normal.set_corner_radius_all(14)
@@ -547,10 +547,10 @@ func _make_layout() -> VBoxContainer:
     _make_background()
     var margin := MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    margin.add_theme_constant_override("margin_left", 18)
-    margin.add_theme_constant_override("margin_right", 18)
-    margin.add_theme_constant_override("margin_top", 24)
-    margin.add_theme_constant_override("margin_bottom", 18)
+    margin.add_theme_constant_override("margin_left", 12)
+    margin.add_theme_constant_override("margin_right", 12)
+    margin.add_theme_constant_override("margin_top", 12)
+    margin.add_theme_constant_override("margin_bottom", 10)
     add_child(margin)
     var layout := VBoxContainer.new()
     layout.add_theme_constant_override("separation", 12)
@@ -656,7 +656,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(scroll)
     var level_grid := GridContainer.new()
-    level_grid.columns = 4
+    level_grid.columns = 5
     level_grid.add_theme_constant_override("h_separation", 8)
     level_grid.add_theme_constant_override("v_separation", 8)
     level_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -674,7 +674,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
             b.tooltip_text = "Boss Level • " + villain_name
         else:
             b.text = str(number)
-        b.custom_minimum_size = Vector2(0, 58)
+        b.custom_minimum_size = Vector2(0, 48)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
         _style_level_map_button(b, number)
@@ -1040,8 +1040,9 @@ func _score_coin_bonus(score_value: int) -> int:
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
+    layout.add_theme_constant_override("separation", 6)
     var top := HBoxContainer.new()
-    top.add_child(_make_button("‹ MAP", _show_map, 42))
+    top.add_child(_make_button("‹ VALLEY", _show_map, 38))
     top.add_child(_make_label("LEVEL %d" % level, 24, Color("#FFD86B")))
     top.add_child(_make_button("Ⅱ", _pause_game, 42))
     top.add_child(_make_button("❔", _show_help, 42))
@@ -1097,7 +1098,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     else:
         _create_board_cells()
     var sparky_row := HBoxContainer.new()
-    var sparky_avatar := _make_sparky_avatar(Vector2(86, 129), 26)
+    var sparky_avatar := _make_sparky_avatar(Vector2(72, 104), 24)
     sparky_row.add_child(sparky_avatar)
     var sparky_portrait := sparky_avatar.get_child(0) as TextureRect
     _animate_sparky_idle(sparky_avatar, 0.025)
