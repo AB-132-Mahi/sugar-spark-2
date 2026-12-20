@@ -69,6 +69,7 @@ var goal_label: Label
 var objective_progress: ProgressBar
 var message_label: Label
 var active_sparky_art: TextureRect
+var sparky_reaction_tween: Tween
 var grid: GridContainer
 var board_panel: PanelContainer
 var root_layout: VBoxContainer
@@ -470,21 +471,29 @@ func _sparky_reaction_values(reaction: String) -> Dictionary:
             return {"scale": Vector2(0.94, 1.08), "rotation": 0.08, "tint": Color("#A5E8FF"), "duration": 0.20}
         "oops":
             return {"scale": Vector2(0.90, 1.12), "rotation": 0.12, "tint": Color("#FFB4A2"), "duration": 0.14}
+        "mega":
+            return {"scale": Vector2(1.24, 0.84), "rotation": -0.16, "tint": Color("#FFE16A"), "duration": 0.13}
+        "victory":
+            return {"scale": Vector2(1.20, 0.90), "rotation": -0.08, "tint": Color("#72E6A0"), "duration": 0.18}
+        "encourage":
+            return {"scale": Vector2(1.06, 0.96), "rotation": -0.04, "tint": Color("#A5E8FF"), "duration": 0.20}
         _:
             return {"scale": Vector2.ONE, "rotation": 0.0, "tint": Color.WHITE, "duration": 0.16}
 
 func _react_sparky(reaction: String) -> void:
     if not is_instance_valid(active_sparky_art):
         return
+    if sparky_reaction_tween != null and sparky_reaction_tween.is_running():
+        sparky_reaction_tween.kill()
     var style := _sparky_reaction_values(reaction)
-    var tween := active_sparky_art.create_tween()
-    tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    tween.tween_property(active_sparky_art, "scale", style["scale"], float(style["duration"]))
-    tween.parallel().tween_property(active_sparky_art, "rotation", float(style["rotation"]), float(style["duration"]))
-    tween.parallel().tween_property(active_sparky_art, "modulate", style["tint"], float(style["duration"]))
-    tween.tween_property(active_sparky_art, "scale", Vector2.ONE, 0.18)
-    tween.parallel().tween_property(active_sparky_art, "rotation", 0.0, 0.18)
-    tween.parallel().tween_property(active_sparky_art, "modulate", Color.WHITE, 0.18)
+    sparky_reaction_tween = active_sparky_art.create_tween()
+    sparky_reaction_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    sparky_reaction_tween.tween_property(active_sparky_art, "scale", style["scale"], float(style["duration"]))
+    sparky_reaction_tween.parallel().tween_property(active_sparky_art, "rotation", float(style["rotation"]), float(style["duration"]))
+    sparky_reaction_tween.parallel().tween_property(active_sparky_art, "modulate", style["tint"], float(style["duration"]))
+    sparky_reaction_tween.tween_property(active_sparky_art, "scale", Vector2.ONE, 0.18)
+    sparky_reaction_tween.parallel().tween_property(active_sparky_art, "rotation", 0.0, 0.18)
+    sparky_reaction_tween.parallel().tween_property(active_sparky_art, "modulate", Color.WHITE, 0.18)
 
 func _make_sparky_avatar(minimum_size: Vector2, badge_size: int) -> Control:
     # Keep the accessory visibly attached to Sparky in every screen, rather than
@@ -1709,7 +1718,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
     _refresh_board()
 
 func _celebrate_combo(chain: int, points_earned: int) -> void:
-    _react_sparky("cheer")
+    _react_sparky("mega" if chain >= 5 else "cheer")
     message_label.text = _combo_feedback_text(chain, points_earned) + " Sparky cheers!"
     message_label.pivot_offset = message_label.size / 2.0
     var tween := create_tween()
@@ -1878,6 +1887,10 @@ func _check_game_state() -> void:
 func _show_result(won: bool, rating: int) -> void:
     await _clear_screen()
     var layout := _make_layout()
+    var result_avatar := _make_sparky_avatar(Vector2(132, 132), 42)
+    layout.add_child(result_avatar)
+    _animate_sparky_idle(result_avatar, 0.018)
+    _react_sparky("victory" if won else "encourage")
     var result_content := _make_scroll_region(layout)
     if won:
         result_content.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
