@@ -27,6 +27,7 @@ func _initialize() -> void:
     var game: Variant = game_script.new()
     game.grid = GridContainer.new()
     game.add_child(game.grid)
+    root.add_child(game)
 
     # Shared menu buttons must have a clear keyboard/controller focus state
     # and tactile pressed styling, in addition to their normal/hover appearance.
@@ -220,8 +221,8 @@ func _initialize() -> void:
         return
 
     var expected_cell_size := clampf((game.get_viewport_rect().size.x - 96.0) / float(BOARD_SIZE), 44.0, 62.0)
-    if game.cells.size() != BOARD_SIZE or game.cells[0].size() != BOARD_SIZE:
-        push_error("The responsive board must create exactly 81 interactive cells.")
+    if game.cells.size() != BOARD_SIZE or game.cells[0].size() != BOARD_SIZE or game.grid.get_child_count() != BOARD_SIZE * BOARD_SIZE:
+        push_error("The responsive board must create exactly 81 interactive cells (rows=%d, first_row=%d, grid_children=%d)." % [game.cells.size(), game.cells[0].size() if not game.cells.is_empty() else 0, game.grid.get_child_count()])
         quit(1)
         return
     if game.cells[0][0].focus_mode != Control.FOCUS_ALL or not game.cells[0][0].tooltip_text.contains("Sugar crystal"):
