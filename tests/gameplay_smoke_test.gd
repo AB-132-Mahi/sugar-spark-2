@@ -434,7 +434,7 @@ func _initialize() -> void:
 
     game.board[0][0] = -2
     var double_rainbow_with_blocker: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if double_rainbow_with_blocker.size() != 99 or double_rainbow_with_blocker.has(Vector2i(0, 0)):
+    if double_rainbow_with_blocker.size() != BOARD_SIZE * BOARD_SIZE - 1 or double_rainbow_with_blocker.has(Vector2i(0, 0)):
         push_error("Rainbow + Rainbow must clear all Sugar while respecting stone blockers.")
         quit(1)
         return
@@ -456,7 +456,7 @@ func _initialize() -> void:
     game.specials[combo_a] = "striped"
     game.specials[combo_b] = "wrapped"
     var stripe_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if stripe_wrap.size() != 51:
+    if stripe_wrap.size() != (BOARD_SIZE * 6 - 9):
         push_error("Striped + Wrapped must clear exactly three rows and three columns, without double-counting intersections.")
         quit(1)
         return
