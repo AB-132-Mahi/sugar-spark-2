@@ -184,6 +184,23 @@ func _initialize() -> void:
         quit(1)
         return
 
+    if game._swipe_target_cell(swipe_origin, Vector2(30, 30)) != Vector2i(5, 5):
+        push_error("A diagonal gesture with equal axes must resolve consistently to horizontal.")
+        quit(1)
+        return
+    if game._swipe_target_cell(Vector2i(4, 0), Vector2(0, -60)) != Vector2i(-1, -1):
+        push_error("An upward swipe from the top edge must be rejected.")
+        quit(1)
+        return
+    if game._swipe_target_cell(Vector2i(4, 8), Vector2(0, 60)) != Vector2i(-1, -1):
+        push_error("A downward swipe from the bottom edge must be rejected.")
+        quit(1)
+        return
+    if game._touch_swipe_target(Vector2i(9, 9), Vector2(60, 0), true) != Vector2i(-1, -1):
+        push_error("A cancelled gesture with an invalid origin must remain safely rejected.")
+        quit(1)
+        return
+
     # Cancelled Android touch sequences must never become accidental swaps.
     if game._touch_swipe_target(swipe_origin, Vector2(60, 0), true) != Vector2i(-1, -1):
         push_error("A cancelled touch gesture must be discarded.")
