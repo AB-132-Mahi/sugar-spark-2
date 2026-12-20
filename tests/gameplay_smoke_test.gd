@@ -1708,6 +1708,17 @@ func _initialize() -> void:
         push_error("Map preview bounds must remain safe after the 1,500-level cap expansion.")
         quit(1)
         return
+    # Representative level-generation sweep across every progression band.
+    # Every sampled board must be 9x9, start without a free match, and retain
+    # at least one legal swap, including boss and cap-expansion milestones.
+    for sampled_level in [1, 2, 9, 10, 11, 20, 50, 100, 101, 250, 500, 799, 800, 801, 999, 1000, 1001, 1499, 1500, 1501, 1999, 2000, 2001, 2500, 3000, 4000, 4999, 5000]:
+        game.level = sampled_level
+        game._create_board()
+        if game.board.size() != BOARD_SIZE or not game._board_has_no_start_matches() or not game._board_has_valid_move():
+            push_error("Generated level %d must be a clean, playable 9x9 board." % sampled_level)
+            quit(1)
+            return
+
     game.unlocked_level = 1
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
