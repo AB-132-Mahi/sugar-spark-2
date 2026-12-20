@@ -667,15 +667,15 @@ func _initialize() -> void:
         return
 
     # Endless-level objectives must scale gently and remain bounded through level 5,000.
-    if game._level_target_for_level(1) != 30 or game._level_target_for_level(1, true) != 18:
+    if game._level_target_for_level(1) != 24 or game._level_target_for_level(1, true) != 15:
         push_error("Starting-level collection targets must preserve the agreed baseline.")
         quit(1)
         return
-    if game._level_target_for_level(1000) != 55 or game._level_target_for_level(5000) != 80:
+    if game._level_target_for_level(1000) != 45 or game._level_target_for_level(5000) != 65:
         push_error("Normal collection targets must scale predictably and stay beatable in late game.")
         quit(1)
         return
-    if game._level_target_for_level(5000, true) != 56:
+    if game._level_target_for_level(5000, true) != 45:
         push_error("Colour-specific collection targets must remain bounded in late game.")
         quit(1)
         return
