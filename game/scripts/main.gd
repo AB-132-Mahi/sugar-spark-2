@@ -1919,6 +1919,9 @@ func _give_hint() -> void:
         return
     message_label.text = "No easy match found. Try a shuffle!"
 
+func _board_has_no_start_matches() -> bool:
+    return _find_matches().is_empty()
+
 func _board_has_valid_move() -> bool:
     for y in range(SIZE):
         for x in range(SIZE):
