@@ -1,15 +1,17 @@
 # Sugar Spark 2.0 — Release checklist
 
-This checklist separates automated repository checks from work that requires a real Android device, release credentials, or production services.
+This checklist separates automated repository checks from work that requires a real Android device, release credentials, or production services. Automated checks below reflect the latest verified run; they must be rechecked after code changes.
 
 ## Automated on every CI build
 
-- [ ] Godot 4.8 imports and validates the project without script errors.
-- [ ] Headless game startup completes.
-- [ ] Gameplay logic smoke tests pass, including board generation, matching, specials, boosters, save/resume, rewards and UI helpers.
-- [ ] Project and Android export settings remain portrait (720×1280 project viewport; Android orientation portrait).
-- [ ] Android package ID remains `com.sugarspark.game`.
-- [ ] Android debug APK exports and uploads as `SugarSpark-Android-debug`.
+- [x] Godot 4.8 imports and validates the project without script errors.
+- [x] Headless game startup completes.
+- [x] Gameplay logic smoke tests pass, including board generation, matching, specials, boosters, save/resume, rewards and UI helpers.
+- [x] Project and Android export settings remain portrait (720×1280 project viewport; Android orientation portrait).
+- [x] Android package ID remains `com.sugarspark.game`.
+- [x] Android debug APK exports and uploads as `SugarSpark-Android-debug`.
+
+Latest verified run: [Build #303](https://github.com/AB-132-Mahi/sugar-spark-2/actions/runs/50620007171) — commit `155ffade0b8fb105b6445d461d10013717f9c5cc`. The uploaded debug APK is approximately 28.7 MB and is retained by GitHub Actions for 14 days.
 
 ## Required before friends-and-family device testing
 
@@ -31,4 +33,4 @@ This checklist separates automated repository checks from work that requires a r
 
 ## Current release boundary
 
-GitHub Actions currently produces a **debug APK for testing**, not a signed Play Store release. Online services and monetization are not considered implemented until their backend, credentials and validation are integrated. Device testing and release signing remain explicit gates; a green CI build does not replace them.
+GitHub Actions currently produces a **debug APK for testing**, not a signed Play Store release. Online services and monetization are not considered working features until their backend, credentials and validation are integrated. Device testing and release signing remain explicit gates; a green CI build does not replace them.
