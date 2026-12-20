@@ -650,8 +650,26 @@ func _show_map(reset_to_latest: bool = true) -> void:
     map_page = clampi(map_page, 0, max_page)
     var page_bounds := _map_page_bounds(map_page)
     var layout := _make_layout()
-    layout.add_child(_make_label("🗺 SUGAR VALLEY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("Unlocked: %d / %d   •   Page %d / %d" % [unlocked_level, _level_cap(), map_page + 1, max_page + 1], 16, Color("#D9C8FF")))
+    layout.add_child(_make_label("✦ SUGAR VALLEY ✦", 30, Color("#FFD86B")))
+    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
+    var chapter_index := int((unlocked_level - 1) / 100) % chapter_names.size()
+    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 17, Color("#A5E8FF")))
+    var map_progress := ProgressBar.new()
+    map_progress.custom_minimum_size = Vector2(0, 14)
+    map_progress.min_value = 0
+    map_progress.max_value = 100
+    map_progress.value = float(unlocked_level % 100) if unlocked_level % 100 != 0 else 100.0
+    map_progress.show_percentage = false
+    var map_progress_bg := StyleBoxFlat.new()
+    map_progress_bg.bg_color = Color("#25183F")
+    map_progress_bg.set_corner_radius_all(8)
+    var map_progress_fill := StyleBoxFlat.new()
+    map_progress_fill.bg_color = Color("#55D6FF")
+    map_progress_fill.set_corner_radius_all(8)
+    map_progress.add_theme_stylebox_override("background", map_progress_bg)
+    map_progress.add_theme_stylebox_override("fill", map_progress_fill)
+    layout.add_child(map_progress)
+    layout.add_child(_make_label("✧ Unlocked %d / %d   •   World %d/%d ✧" % [unlocked_level, _level_cap(), map_page + 1, max_page + 1], 15, Color("#D9C8FF")))
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(scroll)
