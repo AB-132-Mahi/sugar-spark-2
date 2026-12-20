@@ -485,7 +485,7 @@ func _initialize() -> void:
     game.specials[combo_a] = "striped"
     game.specials[combo_b] = "striped"
     var double_stripe: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if double_stripe.size() != (BOARD_SIZE * 3 - 3):
+    if double_stripe.size() != (BOARD_SIZE * 3 - 2):
         push_error("Striped + Striped must clear the shared row and both crossing columns.")
         quit(1)
         return
