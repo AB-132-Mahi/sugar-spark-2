@@ -579,6 +579,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
         _style_level_map_button(b, number)
+        b.tooltip_text = _level_map_tooltip(number)
         b.pressed.connect(func(): _start_selected_level(number))
         level_grid.add_child(b)
     var page_controls := HBoxContainer.new()
@@ -591,6 +592,16 @@ func _show_map(reset_to_latest: bool = true) -> void:
     page_controls.add_child(next_button)
     layout.add_child(page_controls)
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _level_map_tooltip(number: int) -> String:
+    if number > unlocked_level:
+        return "Level %d • Locked. Complete Level %d to unlock this path." % [number, number - 1]
+    if number < unlocked_level:
+        return "Level %d • Completed. Tap to replay this challenge." % number
+    if number % 5 == 0:
+        var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+        return "Level %d • Boss encounter: %s. Tap to challenge!" % [number, villains[int(number / 5 - 1) % villains.size()]]
+    return "Level %d • Your current frontier. Tap to play!" % number
 
 func _style_level_map_button(button: Button, number: int) -> void:
     # Distinguish cleared, current-frontier and locked nodes at a glance.

@@ -85,6 +85,10 @@ func _initialize() -> void:
         return
 
     game.unlocked_level = 10
+    if not game._level_map_tooltip(9).contains("Completed") or not game._level_map_tooltip(10).contains("current frontier") or not game._level_map_tooltip(11).contains("Locked") or not game._level_map_tooltip(10).contains("Boss encounter"):
+        push_error("Level map nodes must explain completed, current, locked and boss states.")
+        quit(1)
+        return
     var cleared_map_button := Button.new()
     var frontier_map_button := Button.new()
     var locked_map_button := Button.new()
