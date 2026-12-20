@@ -1819,6 +1819,24 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Seeded board-generation stress sweep: exercise obstacle and boss
+    # layouts repeatedly so a lucky single random board cannot hide dead starts.
+    var stress_levels: Array[int] = [1, 10, 20, 50, 100, 250, 500, 800, 1000, 1500, 2000, 5000]
+    for stress_seed in range(12):
+        seed(73000 + stress_seed)
+        for stress_level in stress_levels:
+            game.level = stress_level
+            game._create_board()
+            var blocker_total := 0
+            for stress_row in game.board:
+                for stress_piece in stress_row:
+                    if stress_piece == -2:
+                        blocker_total += 1
+            if game.board.size() != BOARD_SIZE or not game._board_has_no_start_matches() or not game._board_has_valid_move() or blocker_total > 12:
+                push_error("Seed %d generated an invalid or dead 9x9 board at level %d." % [stress_seed, stress_level])
+                quit(1)
+                return
+
     game.unlocked_level = 1
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
