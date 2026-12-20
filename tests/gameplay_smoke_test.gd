@@ -1129,6 +1129,22 @@ func _initialize() -> void:
             return
 
 
+    if game._moves_status_color() != Color("#FFF8FF"):
+        push_error("A comfortable move count must use the normal HUD text color.")
+        quit(1)
+        return
+    game.moves = 7
+    if game._moves_status_color() != Color("#FFE16A"):
+        push_error("Seven or fewer moves must show an amber warning.")
+        quit(1)
+        return
+    game.moves = 3
+    if game._moves_status_color() != Color("#FF718B"):
+        push_error("Three or fewer moves must show an urgent low-move warning.")
+        quit(1)
+        return
+    game.moves = 30
+
     # Objective progress feedback stays bounded and follows the live collection counter.
     game.target = 20
     game.collected = 0

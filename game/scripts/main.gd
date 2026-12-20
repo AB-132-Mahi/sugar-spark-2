@@ -849,6 +849,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     var hud := HBoxContainer.new()
     score_label = _make_label("SCORE 0", 16)
     moves_label = _make_label("MOVES %d" % moves, 16)
+    moves_label.add_theme_color_override("font_color", _moves_status_color())
     hud.add_child(score_label)
     hud.add_child(moves_label)
     layout.add_child(hud)
@@ -1117,6 +1118,7 @@ func _refresh_board() -> void:
     if score_label:
         score_label.text = "SCORE %d" % score
         moves_label.text = "MOVES %d" % moves
+        moves_label.add_theme_color_override("font_color", _moves_status_color())
         goal_label.text = _level_objective_text()
     if is_instance_valid(objective_progress):
         objective_progress.value = _objective_progress_percent()
@@ -1300,6 +1302,13 @@ func _level_cap() -> int:
     if unlocked_level >= 800:
         return 2000
     return 1000
+
+func _moves_status_color() -> Color:
+    if moves <= 3:
+        return Color("#FF718B")
+    if moves <= 7:
+        return Color("#FFE16A")
+    return Color("#FFF8FF")
 
 func _objective_progress_percent() -> float:
     if target <= 0:
