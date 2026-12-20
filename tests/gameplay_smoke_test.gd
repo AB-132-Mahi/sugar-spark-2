@@ -39,8 +39,6 @@ func _initialize() -> void:
         push_error("Interactive menu buttons must expose keyboard focus and a readable action label.")
         quit(1)
         return
-        quit(1)
-        return
     for style_name in ["normal", "hover", "pressed", "focus"]:
         if menu_button.get_theme_stylebox(style_name) == null:
             push_error("Menu buttons must define a visible %s interaction style." % style_name)
@@ -1825,8 +1823,9 @@ func _initialize() -> void:
 
     # Seeded board-generation stress sweep: exercise obstacle and boss
     # layouts repeatedly so a lucky single random board cannot hide dead starts.
+    # 24 deterministic seeds × 12 progression milestones = 288 board checks.
     var stress_levels: Array[int] = [1, 10, 20, 50, 100, 250, 500, 800, 1000, 1500, 2000, 5000]
-    for stress_seed in range(12):
+    for stress_seed in range(24):
         seed(73000 + stress_seed)
         for stress_level in stress_levels:
             game.level = stress_level
