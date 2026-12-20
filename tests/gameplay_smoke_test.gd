@@ -1674,6 +1674,10 @@ func _initialize() -> void:
         push_error("Next-level progression must remain inside the unlocked global cap.")
         quit(1)
         return
+    if game._level_map_state_text(1, 1) != "CURRENT" or game._level_map_state_text(1, 2) != "CLEARED" or game._level_map_state_text(2, 1) != "LOCKED":
+        push_error("Level map state labels must agree with unlock frontier.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
