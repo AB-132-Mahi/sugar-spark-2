@@ -20,14 +20,14 @@ func _initialize() -> void:
     var boards_checked := 0
     for level_number in range(1, 51):
         game.level = level_number
-        var expected_moves := game._level_move_budget(level_number)
+        var expected_moves: int = int(game._level_move_budget(level_number))
         if expected_moves < 20 or expected_moves > 30:
             push_error("Level %d has an out-of-range move budget: %d." % [level_number, expected_moves])
             quit(1)
             return
 
         var is_colour_goal := level_number % 4 == 0
-        var expected_target := game._level_target_for_level(level_number, is_colour_goal)
+        var expected_target: int = int(game._level_target_for_level(level_number, is_colour_goal))
         if expected_target < 1 or expected_target > 81:
             push_error("Level %d has an invalid objective target: %d." % [level_number, expected_target])
             quit(1)
