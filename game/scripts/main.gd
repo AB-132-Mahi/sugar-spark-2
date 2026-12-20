@@ -1569,33 +1569,49 @@ func _find_matches() -> Dictionary:
     return found
 
 func _special_kind_for_matches(matches: Dictionary) -> String:
-    # Only the actual line/T/L match may create a new special. Cells added by
-    # a special blast or a direct special combo are clear targets, not a shape.
-    var is_cross := false
+    # Only one contiguous natural line or a true T/L intersection may create
+    # a special. Separate simultaneous matches must never be added together
+    # to manufacture a stronger special piece.
+    var longest_horizontal := 0
+    var longest_vertical := 0
     for point in matches:
-        var horizontal := 0
-        var vertical := 0
-        for other in matches:
-            if other.y == point.y:
-                horizontal += 1
-            if other.x == point.x:
-                vertical += 1
+        var horizontal := 1
+        var cursor := point + Vector2i(-1, 0)
+        while matches.has(cursor):
+            horizontal += 1
+            cursor.x -= 1
+        cursor = point + Vector2i(1, 0)
+        while matches.has(cursor):
+            horizontal += 1
+            cursor.x += 1
+
+        var vertical := 1
+        cursor = point + Vector2i(0, -1)
+        while matches.has(cursor):
+            vertical += 1
+            cursor.y -= 1
+        cursor = point + Vector2i(0, 1)
+        while matches.has(cursor):
+            vertical += 1
+            cursor.y += 1
+
+        longest_horizontal = maxi(longest_horizontal, horizontal)
+        longest_vertical = maxi(longest_vertical, vertical)
         if horizontal >= 3 and vertical >= 3:
-            is_cross = true
-            break
-    if is_cross:
-        return "wrapped"
-    if matches.size() >= 9:
+            return "wrapped"
+
+    var longest_line := maxi(longest_horizontal, longest_vertical)
+    if longest_line >= 9:
         return "magic_star"
-    if matches.size() >= 8:
+    if longest_line >= 8:
         return "crystal_bomb"
-    if matches.size() >= 7:
+    if longest_line >= 7:
         return "lightning"
-    if matches.size() >= 6:
+    if longest_line >= 6:
         return "fire"
-    if matches.size() >= 5:
+    if longest_line >= 5:
         return "rainbow"
-    if matches.size() == 4:
+    if longest_line == 4:
         return "striped"
     return ""
 
