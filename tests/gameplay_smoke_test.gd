@@ -33,6 +33,12 @@ func _initialize() -> void:
         push_error("Menu buttons must retain their requested touch height and expand to the available width.")
         quit(1)
         return
+    if menu_button.focus_mode != Control.FOCUS_ALL or menu_button.tooltip_text != "TEST MENU":
+        push_error("Interactive menu buttons must expose keyboard focus and a readable action label.")
+        quit(1)
+        return
+        quit(1)
+        return
     for style_name in ["normal", "hover", "pressed", "focus"]:
         if menu_button.get_theme_stylebox(style_name) == null:
             push_error("Menu buttons must define a visible %s interaction style." % style_name)

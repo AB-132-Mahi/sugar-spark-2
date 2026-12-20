@@ -372,6 +372,8 @@ func _make_label(value: String, size: int = 18, color: Color = Color.WHITE) -> L
 func _make_button(value: String, callback: Callable, min_height: float = 52.0) -> Button:
     var button := Button.new()
     button.text = value
+    button.tooltip_text = value.strip_edges()
+    button.focus_mode = Control.FOCUS_ALL
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 18)
