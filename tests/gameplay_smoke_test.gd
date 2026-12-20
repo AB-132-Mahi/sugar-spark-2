@@ -1267,6 +1267,30 @@ func _initialize() -> void:
         push_error("A complete, playable interrupted board must remain resumable.")
         quit(1)
         return
+    # A resumable save must reject corrupt tile IDs and detached special metadata.
+    game.board[0][0] = 999
+    var invalid_tile_session_status: Dictionary = game._session_save_status()
+    if invalid_tile_session_status["available"] or invalid_tile_session_status["valid"]:
+        push_error("A session containing an out-of-range Sugar tile ID must not be saved.")
+        quit(1)
+        return
+    game.board[0][0] = 0
+    game.specials.clear()
+    game.specials[Vector2i(BOARD_SIZE, 0)] = "rainbow"
+    var invalid_special_session_status: Dictionary = game._session_save_status()
+    if invalid_special_session_status["available"] or invalid_special_session_status["valid"]:
+        push_error("A special Sugar outside the board must invalidate a saved session.")
+        quit(1)
+        return
+    game.specials.clear()
+    game.specials[Vector2i(0, 0)] = "unknown_power"
+    var unknown_special_session_status: Dictionary = game._session_save_status()
+    if unknown_special_session_status["available"] or unknown_special_session_status["valid"]:
+        push_error("Unknown special Sugar metadata must invalidate a saved session.")
+        quit(1)
+        return
+    game.specials.clear()
+
     game.moves = 0
     var exhausted_session_status: Dictionary = game._session_save_status()
     if exhausted_session_status["available"] or exhausted_session_status["valid"]:
