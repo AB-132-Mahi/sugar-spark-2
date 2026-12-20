@@ -1550,6 +1550,10 @@ func _initialize() -> void:
         quit(1)
         return
 
+    if not game._sugar_piece_tooltip(0).contains("AZURE Sugar crystal") or not game._sugar_piece_tooltip(4, "rainbow").contains("clears a colour") or not game._sugar_piece_tooltip(-2).contains("Stone blocker"):
+        push_error("Sugar crystal tooltips must describe normal, special and blocked cells clearly.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

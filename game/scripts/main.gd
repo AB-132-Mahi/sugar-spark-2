@@ -856,6 +856,15 @@ func _start_selected_level(value: int) -> void:
     _reset_level_state(value)
     _show_game()
 
+func _sugar_piece_tooltip(piece: int, special_kind: String = "") -> String:
+    if piece < 0 or piece >= TYPE_NAMES.size():
+        return "Stone blocker • cannot be swapped. Clear nearby Sugar to break its barrier."
+    var base := TYPE_NAMES[piece] + " Sugar crystal"
+    var power_lines := {"striped": "clears a full row or column", "wrapped": "bursts nearby Sugar in a wide blast", "rainbow": "clears a colour when swapped", "fire": "burns a nearby cluster", "lightning": "chains lightning through the board", "crystal_bomb": "shatters a large crystal area", "magic_star": "rare star power clears a huge area"}
+    if special_kind == "":
+        return base + " • tap a neighbouring piece to swap"
+    return base + " • " + special_kind.replace("_", " ").capitalize() + " " + str(power_lines.get(special_kind, "special Sugar power")) + " • swap to activate"
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1106,7 +1115,7 @@ func _refresh_board() -> void:
             cell.scale = Vector2.ONE
             cell.pivot_offset = cell.size / 2.0
             if piece == -2:
-                cell.tooltip_text = "Stone blocker • cannot be swapped. Clear nearby Sugar to break its barrier."
+                cell.tooltip_text = _sugar_piece_tooltip(-2)
                 cell.icon = null
                 cell.text = "🪨"
                 cell.disabled = true
@@ -1116,10 +1125,10 @@ func _refresh_board() -> void:
                 continue
             cell.disabled = false
             var cell_kind: String = TYPE_NAMES[piece]
-            cell.tooltip_text = cell_kind + " Sugar crystal • tap a neighbouring piece to swap"
+            cell.tooltip_text = _sugar_piece_tooltip(piece)
             if specials.has(Vector2i(x, y)):
                 var tooltip_special: String = str(specials[Vector2i(x, y)])
-                cell.tooltip_text = cell_kind + " Sugar • " + tooltip_special.replace("_", " ").capitalize() + " power • swap with a neighbour to activate"
+                cell.tooltip_text = _sugar_piece_tooltip(piece, tooltip_special)"
             cell.text = ""
             cell.icon = SUGAR_TEXTURES[piece]
             cell.expand_icon = true
