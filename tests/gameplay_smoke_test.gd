@@ -1689,6 +1689,17 @@ func _initialize() -> void:
         push_error("Level map state labels must agree with unlock frontier.")
         quit(1)
         return
+    game.unlocked_level = 1
+    if game._map_page_bounds(0) != Vector2i(1, 21) or game._map_page_bounds(1) != Vector2i(21, 1):
+        push_error("Map pages must show the first 20 future levels only and not exceed the cap.")
+        quit(1)
+        return
+    game.unlocked_level = 800
+    if game._map_page_bounds(0) != Vector2i(1, 20) or game._map_page_bounds(40).y > 2000:
+        push_error("Map preview bounds must expand safely with the global level cap.")
+        quit(1)
+        return
+    game.unlocked_level = 1
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
