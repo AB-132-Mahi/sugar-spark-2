@@ -836,7 +836,7 @@ func _reset_level_state(value: int) -> void:
     level = requested_level
     score = 0
     # Keep late-game goals demanding but achievable on the 10×10 board.
-    moves = maxi(20, 30 - int(level / 100))
+    moves = _level_move_budget(level)
     collected = 0
     target_type = -1
     if level % 4 == 0:
@@ -927,6 +927,9 @@ func _daily_streak_status_text(streak: int) -> String:
 
 func _combo_score_multiplier(chain: int) -> int:
     return clampi(chain, 1, 10)
+
+func _level_move_budget(level_number: int) -> int:
+    return maxi(20, 30 - int(maxi(1, level_number) / 100))
 
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()

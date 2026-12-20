@@ -1609,6 +1609,10 @@ func _initialize() -> void:
         push_error("Cascade score multiplier must clamp chain depth to a safe 1–10 range.")
         quit(1)
         return
+    if game._level_move_budget(1) != 30 or game._level_move_budget(100) != 29 or game._level_move_budget(1000) != 20 or game._level_move_budget(-5) != 30:
+        push_error("Level move budget must scale gradually and respect its minimum.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
