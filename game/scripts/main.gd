@@ -1942,6 +1942,13 @@ func _local_day_index() -> int:
     local_date["second"] = 0
     return int(Time.get_unix_time_from_datetime_dict(local_date) / 86400)
 
+func _daily_gem_progress_text(next_streak: int) -> String:
+    var safe_streak := clampi(next_streak, 1, 36500)
+    if safe_streak % 7 == 0:
+        return "💎 BONUS GEM MILESTONE — DAY %d!" % safe_streak
+    var days_left := 7 - (safe_streak % 7)
+    return "💎 Next bonus Gem in %d consecutive day%s" % [days_left, "" if days_left == 1 else "s"]
+
 func _show_daily_reward() -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1951,7 +1958,9 @@ func _show_daily_reward() -> void:
     layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
     layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
     var preview: Dictionary = reward_status.get("rewards", _daily_reward_preview_for_streak(daily_streak + 1))
+    var preview_streak := int(reward_status.get("streak", daily_streak + 1)) if not already_claimed else daily_streak + 1
     layout.add_child(_make_label("Today's gift: +%d Gold Coins, +%d Star, +%d Gem\nBonus Gem every 7 consecutive days (Day 7, 14, 21… )" % [preview["coins"], preview["stars"], preview["gems"]], 19))
+    layout.add_child(_make_label(_daily_gem_progress_text(preview_streak), 18, Color("#67E8F9")))
     if today < last_daily_day:
         layout.add_child(_make_label("⚠️ Your device date is earlier than your last reward claim. Check the date to continue.", 18, Color("#FFD86B")))
     elif already_claimed:

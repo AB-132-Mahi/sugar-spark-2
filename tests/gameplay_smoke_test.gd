@@ -1196,6 +1196,11 @@ func _initialize() -> void:
         quit(1)
         return
 
+    if game._daily_gem_progress_text(6) != "💎 Next bonus Gem in 1 consecutive day" or game._daily_gem_progress_text(7) != "💎 BONUS GEM MILESTONE — DAY 7!" or game._daily_gem_progress_text(13) != "💎 Next bonus Gem in 1 consecutive day":
+        push_error("Daily Spark must clearly preview the next seven-day Gem milestone.")
+        quit(1)
+        return
+
     # Save/load round-trip: every persisted player setting and inventory field
     # must survive a fresh ConfigFile read, not merely pass sanitization.
     game.unlocked_level = 777
