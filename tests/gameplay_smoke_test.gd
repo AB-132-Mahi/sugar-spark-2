@@ -1577,6 +1577,10 @@ func _initialize() -> void:
         push_error("Boss encounter guidance must cycle the three villains only on milestone levels.")
         quit(1)
         return
+    if game._adaptive_hint_text(0).contains("extra help") or not game._adaptive_hint_text(10).contains("extra help") or not game._adaptive_hint_text(15).contains("champion tip"):
+        push_error("Adaptive hints must become more actionable as repeated failures rise.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

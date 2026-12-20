@@ -968,7 +968,7 @@ func _show_game(rebuild_board: bool = true) void:
     sparky_row.add_child(message_label)
     layout.add_child(sparky_row)
     if _should_show_adaptive_hint():
-        layout.add_child(_make_label("💡 SPARKY'S EXTRA HELP: Try matching near the lower rows to trigger cascades. Use HINT if you get stuck!", 15, Color("#FFE16A")))
+        layout.add_child(_make_label("💡 SPARKY'S EXTRA HELP: " + _adaptive_hint_text(failed_attempts), 15, Color("#FFE16A")))
     layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
