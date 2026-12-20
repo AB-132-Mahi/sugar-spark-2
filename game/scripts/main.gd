@@ -859,6 +859,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     nova_button.disabled = not nova_available
     power_tools.add_child(nova_button)
     layout.add_child(power_tools)
+    layout.add_child(_make_label(_booster_progress_text(), 14, Color("#D9C8FF")))
     layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
 func _pause_game_state() -> void:
@@ -1188,6 +1189,23 @@ func _booster_unlock_level(booster_name: String) -> int:
             return 250
         _:
             return 999999
+
+
+func _booster_progress_text() -> String:
+    var lines: Array[String] = []
+    var names := ["shuffle", "hammer", "rainbow", "nova"]
+    var labels := {"shuffle": "Shuffle", "hammer": "Hammer", "rainbow": "Rainbow Burst", "nova": "Crystal Nova"}
+    for booster_name in names:
+        var unlock_at := _booster_unlock_level(booster_name)
+        if level < unlock_at:
+            lines.append("%s unlocks in %d levels (Level %d)" % [labels[booster_name], unlock_at - level, unlock_at])
+        elif booster_name == "rainbow" and not rainbow_unlocked:
+            lines.append("Rainbow Burst: milestone reached — unlock reward pending")
+        elif booster_name == "nova" and not nova_unlocked:
+            lines.append("Crystal Nova: milestone reached — unlock reward pending")
+        else:
+            lines.append("%s ready • %d available" % [labels[booster_name], int(booster_counts.get(booster_name, 0))])
+    return "BOOSTER ROADMAP\n" + "\n".join(lines)
 
 func _is_booster_unlocked(booster_name: String, at_level: int = -1) -> bool:
     var checked_level := level if at_level < 0 else at_level

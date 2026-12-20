@@ -599,6 +599,24 @@ func _initialize() -> void:
             quit(1)
             return
 
+
+    game.level = 1
+    game.rainbow_unlocked = false
+    game.nova_unlocked = false
+    var early_booster_roadmap: String = game._booster_progress_text()
+    if not early_booster_roadmap.contains("Shuffle unlocks in 19 levels") or not early_booster_roadmap.contains("Crystal Nova unlocks in 249 levels"):
+        push_error("Early-game booster roadmap must show accurate remaining levels for every locked booster.")
+        quit(1)
+        return
+    game.level = 100
+    game.rainbow_unlocked = true
+    game.booster_counts["rainbow"] = 2
+    var rainbow_roadmap: String = game._booster_progress_text()
+    if not rainbow_roadmap.contains("Rainbow Burst ready • 2 available") or not rainbow_roadmap.contains("Crystal Nova unlocks in 150 levels"):
+        push_error("Booster roadmap must distinguish an unlocked inventory from a future milestone.")
+        quit(1)
+        return
+
     # Boss identity and difficulty modifiers rotate in a predictable three-villain cycle.
     var boss_expectations := [
         [5, 0, 0, 0],
