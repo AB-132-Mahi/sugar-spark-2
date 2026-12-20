@@ -877,6 +877,11 @@ func _moves_pressure_text(remaining_moves: int) -> String:
         return "CAREFUL"
     return "STEADY"
 
+func _objective_type_name(type_index: int) -> String:
+    if type_index < 0 or type_index >= TYPE_NAMES.size():
+        return "ANY SUGAR"
+    return TYPE_NAMES[type_index] + " SUGAR"
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1374,9 +1379,7 @@ func _level_objective_text() -> String:
     if level % 5 == 0:
         var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
         boss = "  •  BOSS: " + villains[int(level / 5 - 1) % villains.size()]
-    var objective_name := "ANY SUGAR"
-    if target_type >= 0:
-        objective_name = TYPE_NAMES[target_type] + " SUGAR"
+    var objective_name := _objective_type_name(target_type)
     return "COLLECT %s  %d / %d%s" % [objective_name, collected, target, boss]
 
 func _find_matches() -> Dictionary:

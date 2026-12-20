@@ -1562,6 +1562,10 @@ func _initialize() -> void:
         push_error("Move-pressure labels must transition at the HUD warning thresholds.")
         quit(1)
         return
+    if game._objective_type_name(-1) != "ANY SUGAR" or game._objective_type_name(0) != "AZURE SUGAR" or game._objective_type_name(5) != "CORAL SUGAR" or game._objective_type_name(99) != "ANY SUGAR":
+        push_error("Objective type names must remain readable and safely handle invalid indices.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
