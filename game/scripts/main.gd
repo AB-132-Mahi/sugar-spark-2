@@ -958,6 +958,9 @@ func _retry_hint_tier(attempts: int) -> int:
         return 1
     return 0
 
+func _safe_progress_frontier(requested_level: int) -> int:
+    return clampi(requested_level, 1, _level_cap())
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()

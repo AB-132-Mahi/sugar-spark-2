@@ -1633,6 +1633,21 @@ func _initialize() -> void:
         push_error("Retry assistance must progress through three bounded hint tiers.")
         quit(1)
         return
+    game.unlocked_level = 1
+    if game._safe_progress_frontier(0) != 1 or game._safe_progress_frontier(9000) != 1000:
+        push_error("Progress frontier must clamp to the currently unlocked global cap.")
+        quit(1)
+        return
+    game.unlocked_level = 800
+    if game._safe_progress_frontier(9000) != 2000:
+        push_error("Progress frontier must follow the 2,000-level expansion.")
+        quit(1)
+        return
+    game.unlocked_level = 1500
+    if game._safe_progress_frontier(9000) != 5000:
+        push_error("Progress frontier must follow the 5,000-level expansion.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
