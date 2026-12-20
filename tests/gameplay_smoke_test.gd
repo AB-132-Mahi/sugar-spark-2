@@ -1690,8 +1690,8 @@ func _initialize() -> void:
         quit(1)
         return
     game.unlocked_level = 1
-    if game._map_page_bounds(0) != Vector2i(1, 21) or game._map_page_bounds(1) != Vector2i(21, 1):
-        push_error("Map pages must show the first 20 future levels only and not exceed the cap.")
+    if game._map_page_bounds(0) != Vector2i(1, 21) or game._map_page_bounds(1) != Vector2i(21, 21):
+        push_error("Map pages must show unlocked levels plus the 20-level preview frontier.")
         quit(1)
         return
     game.unlocked_level = 800
