@@ -618,8 +618,9 @@ func _show_map(reset_to_latest: bool = true) -> void:
     scroll.add_child(level_grid)
     for number in range(page_bounds.x, page_bounds.y + 1):
         var b := Button.new()
-        b.disabled = number > unlocked_level
-        if number > unlocked_level:
+        b.disabled = not _level_is_selectable(number, unlocked_level)
+        var map_state := _level_map_state_text(number, unlocked_level)
+        if map_state == "LOCKED":
             b.text = "🔒"
         elif number % 5 == 0:
             var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
@@ -661,11 +662,12 @@ func _style_level_map_button(button: Button, number: int) -> void:
     var base := StyleBoxFlat.new()
     base.set_corner_radius_all(12)
     base.set_border_width_all(2)
-    if number > unlocked_level:
+    var state := _level_map_state_text(number, unlocked_level)
+    if state == "LOCKED":
         base.bg_color = Color("#302448")
         base.border_color = Color("#65547D")
         button.add_theme_color_override("font_color", Color("#B9A8D0"))
-    elif number < unlocked_level:
+    elif state == "CLEARED":
         base.bg_color = Color("#245B73")
         base.border_color = Color("#55D6FF")
         button.add_theme_color_override("font_color", Color("#E8FAFF"))
@@ -964,6 +966,13 @@ func _safe_progress_frontier(requested_level: int) -> int:
 func _level_is_selectable(level_number: int, frontier: int) -> bool:
     var safe_frontier := clampi(frontier, 1, 5000)
     return level_number >= 1 and level_number <= safe_frontier and level_number <= _level_cap()
+
+func _level_map_state_text(level_number: int, frontier: int) -> String:
+    if not _level_is_selectable(level_number, frontier):
+        return "LOCKED"
+    if level_number < frontier:
+        return "CLEARED"
+    return "CURRENT"
 
 func _next_level_after_victory(completed_level: int, frontier: int) -> int:
     var safe_frontier := clampi(frontier, 1, _level_cap())
