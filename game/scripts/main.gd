@@ -499,6 +499,18 @@ func _toggle_sfx() -> void:
 func _audio_settings_summary() -> String:
     return "Music: %s • Sound Effects: %s" % ["ON" if music_enabled else "OFF", "ON" if sfx_enabled else "OFF"]
 
+func _make_scroll_region(layout: VBoxContainer) -> VBoxContainer:
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    layout.add_child(scroll)
+    var content := VBoxContainer.new()
+    content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    content.add_theme_constant_override("separation", 10)
+    scroll.add_child(content)
+    return content
+
 func _show_settings() -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -663,7 +675,8 @@ func _show_help() -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label(_help_rules_text(), 18, Color("#E9E0FF")))
+    var guide_content := _make_scroll_region(layout)
+    guide_content.add_child(_make_label(_help_rules_text(), 18, Color("#E9E0FF")))
     layout.add_child(_make_button("GOT IT — LET'S PLAY", func(): _return_from_help(was_in_game)))
     layout.add_child(_make_button("⌂ HOME", _show_home, 46))
 
@@ -1620,22 +1633,23 @@ func _check_game_state() -> void:
 func _show_result(won: bool, rating: int) -> void:
     await _clear_screen()
     var layout := _make_layout()
+    var result_content := _make_scroll_region(layout)
     if won:
-        layout.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
-        layout.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
-        layout.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
-        layout.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [last_level_rewards["coins"], last_level_rewards["stars"], last_level_rewards["gems"]], 19))
+        result_content.add_child(_make_label("🏆 LEVEL COMPLETE!", 32, Color("#FFD86B")))
+        result_content.add_child(_make_label("Sparky says: You're a Sugar Champion!", 20, Color("#D9C8FF")))
+        result_content.add_child(_make_label("⭐".repeat(rating), 42, Color("#FFE16A")))
+        result_content.add_child(_make_label("+%d Gold Coins   +%d Stars   +%d Gems" % [last_level_rewards["coins"], last_level_rewards["stars"], last_level_rewards["gems"]], 19))
         if unlocked_level < _level_cap():
-            layout.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
+            result_content.add_child(_make_button("NEXT LEVEL  ➜", _start_level, 58))
         else:
-            layout.add_child(_make_label("✨ You've reached the current Sugar Valley frontier!", 18, Color("#72E6A0")))
+            result_content.add_child(_make_label("✨ You've reached the current Sugar Valley frontier!", 18, Color("#72E6A0")))
     else:
-        layout.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
-        layout.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
-        layout.add_child(_make_label(_level_objective_text(), 18))
+        result_content.add_child(_make_label("SO CLOSE, CHAMPION!", 30, Color("#FFD86B")))
+        result_content.add_child(_make_label("Sparky: Take a breath. We can do this!", 19, Color("#D9C8FF")))
+        result_content.add_child(_make_label(_level_objective_text(), 18))
         if _should_show_adaptive_hint():
-            layout.add_child(_make_label("💡 Sparky's tip: Focus on the lower rows to create cascading matches!", 17, Color("#FFE16A")))
-        layout.add_child(_make_button("TRY AGAIN", func(): _start_selected_level(level), 58))
+            result_content.add_child(_make_label("💡 Sparky's tip: Focus on the lower rows to create cascading matches!", 17, Color("#FFE16A")))
+        result_content.add_child(_make_button("TRY AGAIN", func(): _start_selected_level(level), 58))
     layout.add_child(_make_button("SUGAR VALLEY MAP", _show_map))
     layout.add_child(_make_button("HOME", _show_home))
 

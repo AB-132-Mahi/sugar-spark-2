@@ -44,6 +44,20 @@ func _initialize() -> void:
         return
     menu_button.free()
 
+    # Long help and result screens use a vertical scroll region on short phones.
+    var scroll_test_layout := VBoxContainer.new()
+    var scroll_test_content: VBoxContainer = game._make_scroll_region(scroll_test_layout)
+    if scroll_test_layout.get_child_count() != 1 or not (scroll_test_layout.get_child(0) is ScrollContainer):
+        push_error("Long-form screens must place their content inside a scroll container.")
+        quit(1)
+        return
+    var scroll_test := scroll_test_layout.get_child(0) as ScrollContainer
+    if scroll_test.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED or scroll_test.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_AUTO or scroll_test_content.size_flags_horizontal != Control.SIZE_EXPAND_FILL:
+        push_error("Long-form screens must scroll vertically without introducing horizontal overflow.")
+        quit(1)
+        return
+    scroll_test_layout.free()
+
     # Boss UI labels must use real line breaks, not display literal \\n text.
     var boss_button_text: String = game._boss_level_button_text(25)
     if boss_button_text != "👑\n25" or boss_button_text.count("\n") != 1:
