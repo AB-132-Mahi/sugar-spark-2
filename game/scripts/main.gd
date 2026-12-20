@@ -673,32 +673,49 @@ func _show_map(reset_to_latest: bool = true) -> void:
     var scroll := ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     layout.add_child(scroll)
-    var level_grid := GridContainer.new()
-    level_grid.columns = 5
-    level_grid.add_theme_constant_override("h_separation", 8)
-    level_grid.add_theme_constant_override("v_separation", 8)
-    level_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    scroll.add_child(level_grid)
-    for number in range(page_bounds.x, page_bounds.y + 1):
-        var b := Button.new()
-        b.disabled = not _level_is_selectable(number, unlocked_level)
-        var map_state := _level_map_state_text(number, unlocked_level)
-        if map_state == "LOCKED":
-            b.text = "🔒"
-        elif number % 5 == 0:
-            var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
-            var villain_name: String = villains[int(number / 5 - 1) % villains.size()]
-            b.text = _boss_level_button_text(number)
-            b.tooltip_text = "Boss Level • " + villain_name
-        else:
-            b.text = str(number)
-        b.custom_minimum_size = Vector2(0, 48)
-        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
-        _style_level_map_button(b, number)
-        b.tooltip_text = _level_map_tooltip(number)
-        b.pressed.connect(func(): _start_selected_level(number))
-        level_grid.add_child(b)
+    # Sugar Valley is presented as a winding level trail, not a spreadsheet-like tile grid.
+    var trail := VBoxContainer.new()
+    trail.add_theme_constant_override("separation", 10)
+    trail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(trail)
+    var first_row := int((page_bounds.x - 1) / 5)
+    var last_row := int((page_bounds.y - 1) / 5)
+    for row_number in range(first_row, last_row + 1):
+        var path_row := HBoxContainer.new()
+        path_row.add_theme_constant_override("separation", 8)
+        path_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        trail.add_child(path_row)
+        var row_start := row_number * 5 + 1
+        var row_end := mini(row_start + 4, page_bounds.y)
+        var row_levels: Array[int] = []
+        for number in range(maxi(row_start, page_bounds.x), row_end + 1):
+            row_levels.append(number)
+        if row_number % 2 == 1:
+            row_levels.reverse()
+        for number in row_levels:
+            var b := Button.new()
+            b.disabled = not _level_is_selectable(number, unlocked_level)
+            var map_state := _level_map_state_text(number, unlocked_level)
+            if map_state == "LOCKED":
+                b.text = "🔒"
+            elif number % 5 == 0:
+                var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+                var villain_name: String = villains[int(number / 5 - 1) % villains.size()]
+                b.text = _boss_level_button_text(number)
+                b.tooltip_text = "Boss Level • " + villain_name
+            else:
+                b.text = "✦\n%d" % number
+            b.custom_minimum_size = Vector2(54, 58)
+            b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            b.add_theme_font_size_override("font_size", 15 if number % 5 == 0 else 17)
+            _style_level_map_button(b, number)
+            b.tooltip_text = _level_map_tooltip(number)
+            b.pressed.connect(func(): _start_selected_level(number))
+            path_row.add_child(b)
+        if row_number < last_row:
+            var trail_link := _make_label("✧  ·  ✦  ·  ✧  ·  ✦  ·  ✧", 15, Color("#8C76B8"))
+            trail_link.custom_minimum_size = Vector2(0, 18)
+            trail.add_child(trail_link)
     var page_controls := HBoxContainer.new()
     var previous_button := _make_button("‹ PREVIOUS", func(): _change_map_page(-1), 44)
     previous_button.disabled = map_page <= 0
@@ -723,7 +740,8 @@ func _level_map_tooltip(number: int) -> String:
 func _style_level_map_button(button: Button, number: int) -> void:
     # Distinguish cleared, current-frontier and locked nodes at a glance.
     var base := StyleBoxFlat.new()
-    base.set_corner_radius_all(12)
+    # Round, luminous level markers read as trail nodes on portrait mobile screens.
+    base.set_corner_radius_all(22)
     base.set_border_width_all(2)
     var state := _level_map_state_text(number, unlocked_level)
     if state == "LOCKED":
