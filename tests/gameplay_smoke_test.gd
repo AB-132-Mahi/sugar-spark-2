@@ -437,11 +437,15 @@ func _initialize() -> void:
     game.specials.clear()
     game.board[4][0] = -2
     game.board[2][0] = 2
-    game.specials[Vector2i(2, 0)] = "striped"
+    game.specials[Vector2i(0, 2)] = "striped"
     game.board[7][0] = 4
     game._collapse_columns()
     if game.board[4][0] != -2 or game.board[BOARD_SIZE - 1][0] != 4 or game.board[3][0] != 2:
         push_error("Segmented gravity must keep blockers fixed and settle Sugar within its segment.")
+        quit(1)
+        return
+    if game.specials.size() != 1 or game.specials.get(Vector2i(0, 3), "") != "striped":
+        push_error("Segmented gravity must move special Sugar metadata with its tile and clear the old coordinate.")
         quit(1)
         return
 
