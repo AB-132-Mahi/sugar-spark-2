@@ -1581,6 +1581,10 @@ func _initialize() -> void:
         push_error("Adaptive hints must become more actionable as repeated failures rise.")
         quit(1)
         return
+    if not game._daily_streak_status_text(0).contains("Start your daily") or not game._daily_streak_status_text(7).contains("milestone reached") or not game._daily_streak_status_text(6).contains("1 more day") or not game._daily_streak_status_text(36501).contains("36500 days"):
+        push_error("Daily streak guidance must cover a fresh start, milestone, countdown and bounded maximum.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

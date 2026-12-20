@@ -2062,6 +2062,7 @@ func _show_daily_reward() -> void:
     var already_claimed := not bool(reward_status.get("claimable", false))
     layout.add_child(_make_label("DAILY SPARK REWARD", 30, Color("#FFD86B")))
     layout.add_child(_make_label("Your login streak: %d days" % daily_streak, 22, Color("#D9C8FF")))
+    layout.add_child(_make_label(_daily_streak_status_text(daily_streak), 17, Color("#67E8F9")))
     var preview: Dictionary = reward_status.get("rewards", _daily_reward_preview_for_streak(daily_streak + 1))
     var preview_streak := int(reward_status.get("streak", daily_streak + 1)) if not already_claimed else daily_streak + 1
     layout.add_child(_make_label("Today's gift: +%d Gold Coins, +%d Star, +%d Gem\nBonus Gem every 7 consecutive days (Day 7, 14, 21… )" % [preview["coins"], preview["stars"], preview["gems"]], 19))
