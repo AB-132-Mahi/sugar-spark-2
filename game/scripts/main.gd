@@ -961,6 +961,15 @@ func _retry_hint_tier(attempts: int) -> int:
 func _safe_progress_frontier(requested_level: int) -> int:
     return clampi(requested_level, 1, _level_cap())
 
+func _level_is_selectable(level_number: int, frontier: int) -> bool:
+    var safe_frontier := clampi(frontier, 1, 5000)
+    return level_number >= 1 and level_number <= safe_frontier and level_number <= _level_cap()
+
+func _next_level_after_victory(completed_level: int, frontier: int) -> int:
+    var safe_frontier := clampi(frontier, 1, _level_cap())
+    var safe_completed := clampi(completed_level, 1, safe_frontier)
+    return mini(_level_cap(), maxi(1, safe_completed + 1))
+
 func _objective_completion_text(current: int, required: int) -> String:
     var safe_required := maxi(1, required)
     var safe_current := clampi(current, 0, safe_required)
