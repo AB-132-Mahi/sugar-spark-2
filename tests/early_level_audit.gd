@@ -20,14 +20,14 @@ func _initialize() -> void:
     var game: Variant = game_script.new()
     game.grid = GridContainer.new()
     game.add_child(game.grid)
-    game.unlocked_level = 100
+    game.unlocked_level = 200
 
-    # Audit every first 100 levels, not only a handful of milestones.
+    # Audit every first 200 levels, not only a handful of milestones.
     # Multiple fixed seeds expose random layouts that happen to be unfair.
     var boards_checked := 0
     var standard_layouts: Dictionary = {}
     var boss_layouts: Dictionary = {}
-    for level_number in range(1, 101):
+    for level_number in range(1, 201):
         game.level = level_number
         var base_moves: int = int(game._level_move_budget(level_number))
         if base_moves < 20 or base_moves > 30:
@@ -132,5 +132,5 @@ func _initialize() -> void:
         return
 
     game.free()
-    print("Sugar Spark early-level audit passed: %d boards across levels 1–100, with distinct regular and boss layouts." % boards_checked)
+    print("Sugar Spark early-level audit passed: %d boards across levels 1–200, with distinct regular and boss layouts." % boards_checked)
     quit(0)
