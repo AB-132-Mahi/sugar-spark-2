@@ -64,6 +64,21 @@ func _initialize() -> void:
         quit(1)
         return
 
+    game.unlocked_level = 10
+    var cleared_map_button := Button.new()
+    var frontier_map_button := Button.new()
+    var locked_map_button := Button.new()
+    game._style_level_map_button(cleared_map_button, 5)
+    game._style_level_map_button(frontier_map_button, 10)
+    game._style_level_map_button(locked_map_button, 11)
+    if cleared_map_button.get_theme_stylebox("normal").bg_color != Color("#245B73") or frontier_map_button.get_theme_stylebox("normal").bg_color != Color("#6B4A19") or locked_map_button.get_theme_stylebox("normal").bg_color != Color("#302448"):
+        push_error("Level map must visually distinguish completed, current frontier, and locked nodes.")
+        quit(1)
+        return
+    cleared_map_button.free()
+    frontier_map_button.free()
+    locked_map_button.free()
+
     # Swipe gestures must resolve to one adjacent cell, ignore tiny movement,
     # prefer the dominant axis, and never wrap around board edges.
     var swipe_origin := Vector2i(4, 5)

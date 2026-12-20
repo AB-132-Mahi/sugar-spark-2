@@ -554,6 +554,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
         b.custom_minimum_size = Vector2(0, 58)
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.add_theme_font_size_override("font_size", 16 if number % 5 == 0 else 18)
+        _style_level_map_button(b, number)
         b.pressed.connect(func(): _start_selected_level(number))
         level_grid.add_child(b)
     var page_controls := HBoxContainer.new()
@@ -566,6 +567,35 @@ func _show_map(reset_to_latest: bool = true) -> void:
     page_controls.add_child(next_button)
     layout.add_child(page_controls)
     layout.add_child(_make_button("⌂ HOME", _show_home, 48))
+
+func _style_level_map_button(button: Button, number: int) -> void:
+    # Distinguish cleared, current-frontier and locked nodes at a glance.
+    var base := StyleBoxFlat.new()
+    base.set_corner_radius_all(12)
+    base.set_border_width_all(2)
+    if number > unlocked_level:
+        base.bg_color = Color("#302448")
+        base.border_color = Color("#65547D")
+        button.add_theme_color_override("font_color", Color("#B9A8D0"))
+    elif number < unlocked_level:
+        base.bg_color = Color("#245B73")
+        base.border_color = Color("#55D6FF")
+        button.add_theme_color_override("font_color", Color("#E8FAFF"))
+    else:
+        base.bg_color = Color("#6B4A19")
+        base.border_color = Color("#FFE16A")
+        button.add_theme_color_override("font_color", Color("#FFF5C2"))
+    var hover := base.duplicate()
+    hover.bg_color = base.bg_color.lightened(0.16)
+    var pressed := base.duplicate()
+    pressed.bg_color = base.bg_color.darkened(0.18)
+    var focus := base.duplicate()
+    focus.set_border_width_all(3)
+    focus.border_color = Color("#FFFFFF")
+    button.add_theme_stylebox_override("normal", base)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_stylebox_override("focus", focus)
 
 func _map_max_page() -> int:
     var preview_end := mini(_level_cap(), unlocked_level + 20)
