@@ -1129,6 +1129,29 @@ func _initialize() -> void:
             return
 
 
+    # Objective progress feedback stays bounded and follows the live collection counter.
+    game.target = 20
+    game.collected = 0
+    if game._objective_progress_percent() != 0.0:
+        push_error("Objective progress must begin at zero.")
+        quit(1)
+        return
+    game.collected = 7
+    if absf(game._objective_progress_percent() - 35.0) > 0.01:
+        push_error("Objective progress must reflect the collected Sugar percentage.")
+        quit(1)
+        return
+    game.collected = 25
+    if game._objective_progress_percent() != 100.0:
+        push_error("Objective progress must never exceed 100 percent.")
+        quit(1)
+        return
+    game.target = 0
+    if game._objective_progress_percent() != 0.0:
+        push_error("An invalid zero target must not divide by zero in the progress display.")
+        quit(1)
+        return
+
     # Wallet reward inputs must be non-negative and saturate safely at the display cap.
     game.coins = 1999999990
     game.stars = 10

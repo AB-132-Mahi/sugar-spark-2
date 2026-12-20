@@ -65,6 +65,7 @@ var swipe_start_cell := Vector2i(-1, -1)
 var score_label: Label
 var moves_label: Label
 var goal_label: Label
+var objective_progress: ProgressBar
 var message_label: Label
 var grid: GridContainer
 var board_panel: PanelContainer
@@ -853,6 +854,22 @@ func _show_game(rebuild_board: bool = true) -> void:
     layout.add_child(hud)
     goal_label = _make_label(_level_objective_text(), 18, Color("#FFE16A"))
     layout.add_child(goal_label)
+    objective_progress = ProgressBar.new()
+    objective_progress.custom_minimum_size = Vector2(0, 12)
+    objective_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    objective_progress.min_value = 0
+    objective_progress.max_value = 100
+    objective_progress.show_percentage = false
+    objective_progress.value = _objective_progress_percent()
+    var progress_background := StyleBoxFlat.new()
+    progress_background.bg_color = Color("#25183F")
+    progress_background.set_corner_radius_all(8)
+    var progress_fill := StyleBoxFlat.new()
+    progress_fill.bg_color = Color("#72E6A0")
+    progress_fill.set_corner_radius_all(8)
+    objective_progress.add_theme_stylebox_override("background", progress_background)
+    objective_progress.add_theme_stylebox_override("fill", progress_fill)
+    layout.add_child(objective_progress)
     board_panel = PanelContainer.new()
     board_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     var panel_style := StyleBoxFlat.new()
@@ -1101,6 +1118,8 @@ func _refresh_board() -> void:
         score_label.text = "SCORE %d" % score
         moves_label.text = "MOVES %d" % moves
         goal_label.text = _level_objective_text()
+    if is_instance_valid(objective_progress):
+        objective_progress.value = _objective_progress_percent()
 
 func _cell_style() -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
@@ -1281,6 +1300,11 @@ func _level_cap() -> int:
     if unlocked_level >= 800:
         return 2000
     return 1000
+
+func _objective_progress_percent() -> float:
+    if target <= 0:
+        return 0.0
+    return clampf(float(collected) / float(target) * 100.0, 0.0, 100.0)
 
 func _level_objective_text() -> String:
     var boss := ""
