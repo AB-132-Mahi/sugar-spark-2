@@ -1,5 +1,7 @@
 extends SceneTree
 
+const BOARD_SIZE := 9
+
 func _initialize() -> void:
     # Android release configuration must remain portrait-first and use the stable package ID.
     var viewport_width := int(ProjectSettings.get_setting("display/window/size/viewport_width", 0))
@@ -169,7 +171,7 @@ func _initialize() -> void:
         push_error("A gesture below the swipe threshold must be ignored.")
         quit(1)
         return
-    if game._swipe_target_cell(Vector2i(9, 5), Vector2(60, 0)) != Vector2i(-1, -1):
+    if game._swipe_target_cell(Vector2i(8, 5), Vector2(60, 0)) != Vector2i(-1, -1):
         push_error("A swipe beyond the right board edge must be rejected.")
         quit(1)
         return
@@ -212,14 +214,14 @@ func _initialize() -> void:
     game.target_type = 0
     game.target = 19
     game._create_board()
-    if game.board.size() != 10 or not game._find_matches().is_empty() or not game._board_has_valid_move():
-        push_error("Level 4 board must be 10x10, match-free at start, and have a legal move.")
+    if game.board.size() != BOARD_SIZE or not game._find_matches().is_empty() or not game._board_has_valid_move():
+        push_error("Level 4 board must be 9x9, match-free at start, and have a legal move.")
         quit(1)
         return
 
-    var expected_cell_size := clampf((game.get_viewport_rect().size.x - 96.0) / 10.0, 44.0, 62.0)
+    var expected_cell_size := clampf((game.get_viewport_rect().size.x - 96.0) / float(BOARD_SIZE), 44.0, 62.0)
     if game.cells.size() != 10 or game.cells[0].size() != 10:
-        push_error("The responsive board must create exactly 100 interactive cells.")
+        push_error("The responsive board must create exactly 81 interactive cells.")
         quit(1)
         return
     if game.cells[0][0].focus_mode != Control.FOCUS_ALL or not game.cells[0][0].tooltip_text.contains("Sugar crystal"):
@@ -255,8 +257,8 @@ func _initialize() -> void:
         game.level = regular_level
         game._create_board()
         var regular_positions: Array[String] = []
-        for y in range(10):
-            for x in range(10):
+        for y in range(BOARD_SIZE):
+            for x in range(BOARD_SIZE):
                 if game.board[y][x] == -2:
                     regular_positions.append("%d,%d" % [x, y])
         regular_formation_signatures.append(",".join(regular_positions))
@@ -292,8 +294,8 @@ func _initialize() -> void:
             quit(1)
             return
         var positions: Array[String] = []
-        for y in range(10):
-            for x in range(10):
+        for y in range(BOARD_SIZE):
+            for x in range(BOARD_SIZE):
                 if game.board[y][x] == -2:
                     positions.append("%d,%d" % [x, y])
         formation_signatures.append(",".join(positions))
@@ -314,9 +316,9 @@ func _initialize() -> void:
 
     # Automatic dead-board recovery must preserve earned special Sugar pieces.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var dead_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             dead_row.append(0)
         game.board.append(dead_row)
     game.board[0][0] = -2
@@ -339,9 +341,9 @@ func _initialize() -> void:
 
     # Recovery fallback must produce a clean board with at least one legal move.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var recovery_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             recovery_row.append(-1 if (x == 4 and y == 4) else -2 if (x == 0 and y == 0) else 0)
         game.board.append(recovery_row)
     game.specials.clear()
@@ -352,9 +354,9 @@ func _initialize() -> void:
 
     # Match detection must find horizontal and vertical runs, but never count blockers.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             row.append((x + y * 2) % 6)
         game.board.append(row)
     game.board[0][0] = 3
@@ -372,9 +374,9 @@ func _initialize() -> void:
 
     # Match detection must also split runs around empty slots and blockers.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var gap_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             gap_row.append((x + y * 2) % 6)
         game.board.append(gap_row)
     game.board[0][0] = 2
@@ -394,9 +396,9 @@ func _initialize() -> void:
 
     # Gravity must preserve blocker barriers instead of moving Sugar through them.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             row.append(-1)
         game.board.append(row)
     game.specials.clear()
@@ -412,9 +414,9 @@ func _initialize() -> void:
 
     # Special-to-special swaps have distinct combo footprints.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var combo_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             combo_row.append((x + y) % 6)
         game.board.append(combo_row)
     game.specials.clear()
@@ -441,8 +443,8 @@ func _initialize() -> void:
     game.specials[combo_b] = "striped"
     var rainbow_stripe: Dictionary = game._special_combo_forced(combo_a, combo_b)
     var expected_colour: int = game.board[combo_b.y][combo_b.x]
-    for y in range(10):
-        for x in range(10):
+    for y in range(BOARD_SIZE):
+        for x in range(BOARD_SIZE):
             if game.board[y][x] == expected_colour and not rainbow_stripe.has(Vector2i(x, y)):
                 push_error("Rainbow + special must target every Sugar piece of the partner's colour.")
                 quit(1)
@@ -485,12 +487,12 @@ func _initialize() -> void:
         push_error("Striped + Striped must clear the shared row and both crossing columns.")
         quit(1)
         return
-    for x in range(10):
+    for x in range(BOARD_SIZE):
         if not double_stripe.has(Vector2i(x, combo_a.y)):
             push_error("Striped + Striped must clear the shared row.")
             quit(1)
             return
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         if not double_stripe.has(Vector2i(combo_a.x, y)) or not double_stripe.has(Vector2i(combo_b.x, y)):
             push_error("Striped + Striped must clear both crossing columns.")
             quit(1)
@@ -528,9 +530,9 @@ func _initialize() -> void:
 
     # Special Sugar can be swapped directly even when no normal match is formed.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var special_move_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             special_move_row.append((x + y * 2) % 6)
         game.board.append(special_move_row)
     game.specials.clear()
@@ -582,9 +584,9 @@ func _initialize() -> void:
 
     # Dead-board recovery must produce a match-free board with a legal swap.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var recovery_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             recovery_row.append((x + y * 2) % 6)
         game.board.append(recovery_row)
     game.board[0][0] = -2
@@ -601,9 +603,9 @@ func _initialize() -> void:
     # A successful shuffle must retain special Sugar pieces and their types,
     # even though their board positions may change.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var shuffle_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             shuffle_row.append((x + y * 2) % 6)
         game.board.append(shuffle_row)
     game.specials.clear()
@@ -628,9 +630,9 @@ func _initialize() -> void:
     # A shuffle that cannot make a fully blocked board playable must roll back
     # both the board and its special-piece map instead of leaving partial changes.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var blocked_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             blocked_row.append(-2)
         game.board.append(blocked_row)
     game.specials.clear()
@@ -819,12 +821,12 @@ func _initialize() -> void:
     # Booster targets must be real Sugar cells: empty slots, blockers and
     # out-of-range selections must never be treated as usable targets.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var validation_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             validation_row.append(0)
         game.board.append(validation_row)
-    if not game._is_valid_sugar_cell(Vector2i(0, 0)) or not game._is_valid_sugar_cell(Vector2i(9, 9)):
+    if not game._is_valid_sugar_cell(Vector2i(0, 0)) or not game._is_valid_sugar_cell(Vector2i(8, 8)):
         push_error("Booster target validation must accept Sugar cells at board boundaries.")
         quit(1)
         return
@@ -1060,9 +1062,9 @@ func _initialize() -> void:
     game.selected = Vector2i(4, 5)
     game.last_swap_to = Vector2i(5, 5)
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var pause_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             pause_row.append((x + y) % 6)
         game.board.append(pause_row)
     game.specials.clear()
@@ -1116,9 +1118,9 @@ func _initialize() -> void:
 
     # Sparky's hint copy remains contextual and explicitly names the suggested swap.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var hint_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             hint_row.append((x + y) % 6)
         game.board.append(hint_row)
     game.specials.clear()
@@ -1215,9 +1217,9 @@ func _initialize() -> void:
         quit(1)
         return
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var ready_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             ready_row.append((x + y) % 6)
         game.board.append(ready_row)
     game.level = 4
@@ -1300,9 +1302,9 @@ func _initialize() -> void:
     game.game_active = true
     game.session_available = false
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var saved_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             saved_row.append((x + y) % 6)
         game.board.append(saved_row)
     game.specials.clear()
@@ -1403,9 +1405,9 @@ func _initialize() -> void:
     exhausted_save.set_value("wallet", "coins", 4321)
     exhausted_save.set_value("session", "available", true)
     var exhausted_board: Array = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var exhausted_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             exhausted_row.append((x + y) % 6)
         exhausted_board.append(exhausted_row)
     exhausted_save.set_value("session", "board", exhausted_board)
@@ -1435,9 +1437,9 @@ func _initialize() -> void:
     invalid_special_save.set_value("wallet", "coins", 4321)
     invalid_special_save.set_value("session", "available", true)
     var guarded_board: Array = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var guarded_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             guarded_row.append((x + y) % 6)
         guarded_board.append(guarded_row)
     invalid_special_save.set_value("session", "board", guarded_board)
@@ -1486,9 +1488,9 @@ func _initialize() -> void:
 
     # Empty cells created during a cascade are never selectable or swappable.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var hole_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             hole_row.append((x + y) % 6)
         game.board.append(hole_row)
     game.board[2][2] = -1
@@ -1503,9 +1505,9 @@ func _initialize() -> void:
 
     # Resume is offered only for a complete, internally consistent saved board.
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var resumable_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             resumable_row.append((x + y) % 6)
         game.board.append(resumable_row)
     game.level = 654
@@ -1590,9 +1592,9 @@ func _initialize() -> void:
         quit(1)
         return
     game.board = []
-    for y in range(10):
+    for y in range(BOARD_SIZE):
         var clean_board_row: Array = []
-        for x in range(10):
+        for x in range(BOARD_SIZE):
             clean_board_row.append((x + y) % 6)
         game.board.append(clean_board_row)
     if not game._board_has_no_start_matches():
