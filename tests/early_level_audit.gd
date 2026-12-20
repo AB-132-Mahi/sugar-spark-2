@@ -20,9 +20,9 @@ func _initialize() -> void:
     var boards_checked := 0
     for level_number in range(1, 51):
         game.level = level_number
-        var expected_moves: int = int(game._level_move_budget(level_number))
-        if expected_moves < 20 or expected_moves > 30:
-            push_error("Level %d has an out-of-range move budget: %d." % [level_number, expected_moves])
+        var base_moves: int = int(game._level_move_budget(level_number))
+        if base_moves < 20 or base_moves > 30:
+            push_error("Level %d has an out-of-range base move budget: %d." % [level_number, base_moves])
             quit(1)
             return
 
@@ -33,7 +33,24 @@ func _initialize() -> void:
             quit(1)
             return
 
-        if is_colour_goal and game._objective_type_name(int(level_number / 4 - 1) % game.TYPE_NAMES.size()) == "ANY SUGAR":
+        game._reset_level_state(level_number)
+        var expected_moves: int = maxi(15, base_moves - int(game._boss_move_penalty(level_number)))
+        var boss_target_bonus: int = int(game._boss_target_bonus(level_number))
+        if game.moves != expected_moves:
+            push_error("Level %d starts with %d moves; expected %d after boss tuning." % [level_number, game.moves, expected_moves])
+            quit(1)
+            return
+        if game.target != expected_target + boss_target_bonus:
+            push_error("Level %d starts with objective %d; expected %d including boss tuning." % [level_number, game.target, expected_target + boss_target_bonus])
+            quit(1)
+            return
+
+        var expected_type := int(level_number / 4 - 1) % game.TYPES.size() if is_colour_goal else -1
+        if game.target_type != expected_type:
+            push_error("Level %d selected the wrong objective type." % level_number)
+            quit(1)
+            return
+        if is_colour_goal and game._objective_type_name(game.target_type) == "ANY SUGAR":
             push_error("Colour-goal level %d did not resolve to a named Sugar colour." % level_number)
             quit(1)
             return
