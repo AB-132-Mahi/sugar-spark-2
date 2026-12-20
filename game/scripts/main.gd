@@ -67,6 +67,7 @@ var moves_label: Label
 var goal_label: Label
 var objective_progress: ProgressBar
 var message_label: Label
+var active_sparky_art: TextureRect
 var grid: GridContainer
 var board_panel: PanelContainer
 var root_layout: VBoxContainer
@@ -346,6 +347,7 @@ func _save_progress() -> bool:
     return true
 
 func _clear_screen() -> void:
+    active_sparky_art = null
     for child in get_children():
         if child == music_player:
             continue
@@ -423,6 +425,31 @@ func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
     idle_tween.tween_property(character, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
     idle_tween.parallel().tween_property(character, "rotation", -0.012, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+func _sparky_reaction_values(reaction: String) -> Dictionary:
+    # Small, readable reactions make Sparky feel responsive without obscuring play.
+    match reaction:
+        "cheer":
+            return {"scale": Vector2(1.18, 0.88), "rotation": -0.10, "tint": Color("#FFE16A"), "duration": 0.16}
+        "think":
+            return {"scale": Vector2(0.94, 1.08), "rotation": 0.08, "tint": Color("#A5E8FF"), "duration": 0.20}
+        "oops":
+            return {"scale": Vector2(0.90, 1.12), "rotation": 0.12, "tint": Color("#FFB4A2"), "duration": 0.14}
+        _:
+            return {"scale": Vector2.ONE, "rotation": 0.0, "tint": Color.WHITE, "duration": 0.16}
+
+func _react_sparky(reaction: String) -> void:
+    if not is_instance_valid(active_sparky_art):
+        return
+    var style := _sparky_reaction_values(reaction)
+    var tween := active_sparky_art.create_tween()
+    tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tween.tween_property(active_sparky_art, "scale", style["scale"], float(style["duration"]))
+    tween.parallel().tween_property(active_sparky_art, "rotation", float(style["rotation"]), float(style["duration"]))
+    tween.parallel().tween_property(active_sparky_art, "modulate", style["tint"], float(style["duration"]))
+    tween.tween_property(active_sparky_art, "scale", Vector2.ONE, 0.18)
+    tween.parallel().tween_property(active_sparky_art, "rotation", 0.0, 0.18)
+    tween.parallel().tween_property(active_sparky_art, "modulate", Color.WHITE, 0.18)
+
 func _make_sparky_avatar(minimum_size: Vector2, badge_size: int) -> Control:
     # Keep the accessory visibly attached to Sparky in every screen, rather than
     # displaying it as a separate label beside the character.
@@ -430,6 +457,8 @@ func _make_sparky_avatar(minimum_size: Vector2, badge_size: int) -> Control:
     avatar.custom_minimum_size = minimum_size
     var art := TextureRect.new()
     art.texture = SPARKY_TEXTURE
+    active_sparky_art = art
+    art.pivot_offset = minimum_size / 2.0
     art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1171,6 +1200,7 @@ func _on_cell_pressed(x: int, y: int) -> void:
         _swap(previous, current)
         last_swap_to = Vector2i(-1, -1)
         message_label.text = "No match. Try another swap!"
+        _react_sparky("oops")
         _refresh_board()
         return
     _play_sfx(SFX_SWAP)
@@ -1505,6 +1535,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
     _refresh_board()
 
 func _celebrate_combo(chain: int, points_earned: int) -> void:
+    _react_sparky("cheer")
     message_label.text = "🔥 SUGAR RUSH! %d× COMBO  •  +%d POINTS! Sparky cheers!" % [chain, points_earned]
     message_label.pivot_offset = message_label.size / 2.0
     var tween := create_tween()
@@ -1775,6 +1806,7 @@ func _give_hint() -> void:
     if not game_active: return
     var hint := _best_hint_swap()
     if hint.size() == 2:
+        _react_sparky("think")
         selected = hint[0]
         message_label.text = _hint_message_for_swap(hint)
         _refresh_board()

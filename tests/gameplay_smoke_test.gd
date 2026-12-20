@@ -50,6 +50,23 @@ func _initialize() -> void:
         return
     menu_button.free()
 
+    # Sparky has distinct, bounded visual reactions for success, guidance and mistakes.
+    var cheer_style: Dictionary = game._sparky_reaction_values("cheer")
+    var think_style: Dictionary = game._sparky_reaction_values("think")
+    var oops_style: Dictionary = game._sparky_reaction_values("oops")
+    if cheer_style["scale"].x <= 1.0 or cheer_style["tint"] != Color("#FFE16A"):
+        push_error("Sparky's combo reaction must visibly celebrate with a warm highlight.")
+        quit(1)
+        return
+    if think_style["scale"].y <= 1.0 or think_style["tint"] != Color("#A5E8FF"):
+        push_error("Sparky's hint reaction must use a distinct thoughtful pose and cool highlight.")
+        quit(1)
+        return
+    if oops_style["scale"].x >= 1.0 or oops_style["tint"] != Color("#FFB4A2"):
+        push_error("Sparky's invalid-move reaction must be distinct from success and hint feedback.")
+        quit(1)
+        return
+
     # Long help and result screens use a vertical scroll region on short phones.
     var scroll_test_layout := VBoxContainer.new()
     var scroll_test_content: VBoxContainer = game._make_scroll_region(scroll_test_layout)
