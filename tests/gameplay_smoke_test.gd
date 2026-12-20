@@ -1354,6 +1354,23 @@ func _initialize() -> void:
     if FileAccess.file_exists(save_absolute_path):
         DirAccess.remove_absolute(save_absolute_path)
 
+    # Empty cells created during a cascade are never selectable or swappable.
+    game.board = []
+    for y in range(10):
+        var hole_row: Array = []
+        for x in range(10):
+            hole_row.append((x + y) % 6)
+        game.board.append(hole_row)
+    game.board[2][2] = -1
+    game.game_active = true
+    game.selected = Vector2i(-1, -1)
+    game.message_label = Label.new()
+    game._on_cell_pressed(2, 2)
+    if game.selected != Vector2i(-1, -1) or not game.message_label.text.contains("space is empty"):
+        push_error("Empty board spaces must not become selectable Sugar pieces.")
+        quit(1)
+        return
+
     # Pause/resume state must preserve the active level and board data while
     # clearing stale selection, as Android hardware Back uses this path.
     game.level = 654

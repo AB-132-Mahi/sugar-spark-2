@@ -1084,6 +1084,9 @@ func _on_cell_pressed(x: int, y: int) -> void:
     if board[y][x] == -2:
         message_label.text = "Stone blocker! Clear Sugar around it."
         return
+    if not _is_valid_sugar_cell(current):
+        message_label.text = "That space is empty. Choose a glowing Sugar crystal instead."
+        return
     if selected.x == -1:
         selected = current
         _refresh_board()
