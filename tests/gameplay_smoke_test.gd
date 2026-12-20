@@ -281,6 +281,7 @@ func _initialize() -> void:
     game.specials[Vector2i(1, 1)] = "striped"
     game.specials[Vector2i(2, 2)] = "crystal_bomb"
     var saved_special_kinds: Array[String] = ["striped", "crystal_bomb"]
+    game.specials.clear()
     game.board[0][1] = 1
     game._restore_special_pieces(saved_special_kinds)
     if game.specials.size() != 2:
