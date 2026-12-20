@@ -696,8 +696,11 @@ func _map_max_page() -> int:
 func _map_page_bounds(page: int) -> Vector2i:
     var safe_page := clampi(page, 0, _map_max_page())
     var first_level := safe_page * MAP_PAGE_SIZE + 1
-    var last_level := mini(_level_cap(), mini(first_level + MAP_PAGE_SIZE - 1, unlocked_level + 20))
-    return Vector2i(first_level, maxi(first_level - 1, last_level))
+    var preview_frontier := mini(_level_cap(), unlocked_level + 20)
+    var last_level := mini(_level_cap(), first_level + MAP_PAGE_SIZE - 1)
+    if first_level > preview_frontier:
+        return Vector2i(first_level, first_level - 1)
+    return Vector2i(first_level, mini(last_level, preview_frontier))
 
 func _change_map_page(delta: int) -> void:
     map_page = clampi(map_page + delta, 0, _map_max_page())
