@@ -154,8 +154,6 @@ func _initialize() -> void:
         push_error("The current level must have a stronger outline than completed map nodes.")
         quit(1)
         return
-        quit(1)
-        return
     cleared_map_button.free()
     frontier_map_button.free()
     locked_map_button.free()
