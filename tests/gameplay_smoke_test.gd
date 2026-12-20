@@ -215,6 +215,7 @@ func _initialize() -> void:
     game.target_type = 0
     game.target = 19
     game._create_board()
+    game._create_board_cells()
     if game.board.size() != BOARD_SIZE or game.grid.columns != BOARD_SIZE or not game._find_matches().is_empty() or not game._board_has_valid_move():
         push_error("Level 4 board must be 9x9, match-free at start, and have a legal move.")
         quit(1)
