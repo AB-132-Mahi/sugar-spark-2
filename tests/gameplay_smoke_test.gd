@@ -613,6 +613,23 @@ func _initialize() -> void:
         quit(1)
         return
 
+    var expected_specials := {
+        4: "striped",
+        5: "rainbow",
+        6: "fire",
+        7: "lightning",
+        8: "crystal_bomb",
+        9: "magic_star"
+    }
+    for line_length in range(4, 10):
+        var long_line := {}
+        for x in range(line_length):
+            long_line[Vector2i(x, 0)] = true
+        if game._special_kind_for_matches(long_line) != expected_specials[line_length]:
+            push_error("A contiguous %d-piece line must create %s." % [line_length, expected_specials[line_length]])
+            quit(1)
+            return
+
     # Special Sugar can be swapped directly even when no normal match is formed.
     game.board = []
     for y in range(BOARD_SIZE):
