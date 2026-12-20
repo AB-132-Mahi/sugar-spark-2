@@ -10,7 +10,7 @@ The repository is configured to build an Android debug APK through GitHub Action
 2. Select the latest **Sugar Spark Android APK Build** run.
 3. Download the `SugarSpark-Android-debug` artifact.
 
-The workflow installs the Android SDK and Godot export templates, imports and validates the project, runs headless startup and gameplay-logic smoke tests, exports the Android APK, and uploads the artifact.
+The workflow installs the Android SDK and Godot export templates, imports and validates the project, runs headless startup and gameplay-logic smoke tests, verifies portrait display/export settings and the Android package ID, exports the Android APK, and uploads the artifact. See [the release checklist](docs/RELEASE_CHECKLIST.md) before preparing a store submission.
 
 ## Implemented gameplay
 
@@ -23,7 +23,9 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Stone blockers, segmented gravity, blocker breaking and eight rotating authored obstacle formations for regular milestones, plus eight distinct boss-encounter layouts.
 - Colour-specific Sugar collection objectives on every fourth level, with difficulty scaling.
 - Level progression, local save data, coins, stars and gems.
-- Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250); locked boosters are visibly disabled until their level milestone.
+- Booster unlock milestones: Shuffle (20), Hammer (50), Rainbow Burst (100), Crystal Nova (250); locked boosters are visibly disabled until their level milestone, with a live unlock roadmap during gameplay.
+- Dedicated Settings screen for music and sound-effect preferences; Daily Spark displays the exact streak reward before claim.
+- Resume validation rejects malformed boards, invalid special-piece coordinates, exhausted moves and inconsistent objective counters while preserving valid wallet/progression data.
 - Persistent booster inventory and local daily login streak rewards.
 - Villain boss challenges featuring Choco Doom, Jelly Jinx and Lord Licorice.
 - Sparky character artwork on the home screen, gameplay HUD and wardrobe preview; equipped outfit tint/accessory badge, dialogue, help screen, adaptive in-game coaching after 10 failed attempts on the same level, match pop animation, CC0 swap/match sound effects and looping CC0 background music with saved audio toggles and subtle breathing/sway idle animation.
