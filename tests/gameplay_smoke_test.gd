@@ -1558,6 +1558,10 @@ func _initialize() -> void:
         push_error("Sugar Valley chapter banners must scale across the expanding level cap.")
         quit(1)
         return
+    if game._moves_pressure_text(30) != "STEADY" or game._moves_pressure_text(7) != "CAREFUL" or game._moves_pressure_text(3) != "CRITICAL" or game._moves_pressure_text(0) != "CRITICAL":
+        push_error("Move-pressure labels must transition at the HUD warning thresholds.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

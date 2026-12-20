@@ -870,6 +870,13 @@ func _chapter_banner_text(level_number: int) -> String:
     var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
     return "SUGAR VALLEY • CHAPTER %d: %s" % [chapter, chapter_names[(chapter - 1) % chapter_names.size()]]
 
+func _moves_pressure_text(remaining_moves: int) -> String:
+    if remaining_moves <= 3:
+        return "CRITICAL"
+    if remaining_moves <= 7:
+        return "CAREFUL"
+    return "STEADY"
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1163,7 +1170,7 @@ func _refresh_board() -> void:
             cell.modulate = Color("#FFE16A") if selected == Vector2i(x, y) else Color.WHITE
     if score_label:
         score_label.text = "SCORE %d" % score
-        moves_label.text = "MOVES %d" % moves
+        moves_label.text = "MOVES %d • %s" % [moves, _moves_pressure_text(moves)]
         moves_label.add_theme_color_override("font_color", _moves_status_color())
         goal_label.text = _level_objective_text()
     if is_instance_valid(objective_progress):
