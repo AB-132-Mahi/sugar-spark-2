@@ -1670,10 +1670,21 @@ func _initialize() -> void:
         push_error("Level selection must reject locked, out-of-cap and invalid levels.")
         quit(1)
         return
-    if game._next_level_after_victory(1, 1) != 2 or game._next_level_after_victory(1000, 1000) != 1000 or game._next_level_after_victory(2000, 2000) != 2000:
-        push_error("Next-level progression must remain inside the unlocked global cap.")
+    if game._next_level_after_victory(1, 1) != 2:
+        push_error("Next-level progression must advance the current frontier.")
         quit(1)
         return
+    game.unlocked_level = 1000
+    if game._next_level_after_victory(1000, 1000) != 1001:
+        push_error("Level 1,000 progression must advance within the expanded cap.")
+        quit(1)
+        return
+    game.unlocked_level = 2000
+    if game._next_level_after_victory(2000, 2000) != 2001:
+        push_error("Level 2,000 progression must advance within the 5,000 cap.")
+        quit(1)
+        return
+    game.unlocked_level = 1
     if game._level_map_state_text(1, 1) != "CURRENT" or game._level_map_state_text(1, 2) != "CLEARED" or game._level_map_state_text(2, 1) != "LOCKED":
         push_error("Level map state labels must agree with unlock frontier.")
         quit(1)
