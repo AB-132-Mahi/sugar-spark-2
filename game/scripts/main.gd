@@ -58,6 +58,7 @@ var sfx_enabled := true
 var music_player: AudioStreamPlayer
 var game_active := false
 var session_available := false
+var application_pause_pending := false
 var swipe_tracking := false
 var swipe_start_position := Vector2.ZERO
 var swipe_start_cell := Vector2i(-1, -1)
@@ -137,9 +138,27 @@ func _notification(what: int) -> void:
             _pause_game()
         else:
             _show_home()
-    elif what == NOTIFICATION_APPLICATION_PAUSED and game_active:
-        # Android may suspend or reclaim the process without a Back-button press.
-        _pause_game()
+    elif what == NOTIFICATION_APPLICATION_PAUSED:
+        # Save and freeze gameplay while Android backgrounds the app. Avoid
+        # rebuilding controls during the OS pause notification itself.
+        _handle_application_pause()
+    elif what == NOTIFICATION_APPLICATION_RESUMED and _consume_application_pause():
+        # Rebuild the pause screen after Android has resumed rendering.
+        _show_pause()
+
+func _handle_application_pause() -> void:
+    if not game_active:
+        return
+    _pause_game_state()
+    session_available = true
+    _save_progress()
+    application_pause_pending = true
+
+func _consume_application_pause() -> bool:
+    if not application_pause_pending:
+        return false
+    application_pause_pending = false
+    return true
 
 func _ready() -> void:
     get_tree().set_quit_on_go_back(false)
