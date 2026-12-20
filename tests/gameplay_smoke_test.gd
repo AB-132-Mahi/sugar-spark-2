@@ -407,7 +407,7 @@ func _initialize() -> void:
     game.specials[Vector2i(2, 0)] = "striped"
     game.board[7][0] = 4
     game._collapse_columns()
-    if game.board[4][0] != -2 or game.board[9][0] != 4 or game.board[3][0] != 2:
+    if game.board[4][0] != -2 or game.board[BOARD_SIZE - 1][0] != 4 or game.board[3][0] != 2:
         push_error("Segmented gravity must keep blockers fixed and settle Sugar within its segment.")
         quit(1)
         return
