@@ -220,7 +220,7 @@ func _initialize() -> void:
         return
 
     var expected_cell_size := clampf((game.get_viewport_rect().size.x - 96.0) / float(BOARD_SIZE), 44.0, 62.0)
-    if game.cells.size() != 10 or game.cells[0].size() != 10:
+    if game.cells.size() != BOARD_SIZE or game.cells[0].size() != BOARD_SIZE:
         push_error("The responsive board must create exactly 81 interactive cells.")
         quit(1)
         return
@@ -425,7 +425,7 @@ func _initialize() -> void:
     game.specials[combo_a] = "rainbow"
     game.specials[combo_b] = "rainbow"
     var double_rainbow: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if double_rainbow.size() != 100:
+    if double_rainbow.size() != BOARD_SIZE * BOARD_SIZE:
         push_error("Rainbow + Rainbow must clear every playable cell on a full board.")
         quit(1)
         return
