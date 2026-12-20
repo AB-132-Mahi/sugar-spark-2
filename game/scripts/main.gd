@@ -865,6 +865,11 @@ func _sugar_piece_tooltip(piece: int, special_kind: String = "") -> String:
         return base + " • tap a neighbouring piece to swap"
     return base + " • " + special_kind.replace("_", " ").capitalize() + " " + str(power_lines.get(special_kind, "special Sugar power")) + " • swap to activate"
 
+func _chapter_banner_text(level_number: int) -> String:
+    var chapter := maxi(1, int((maxi(1, level_number) - 1) / 100) + 1)
+    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
+    return "SUGAR VALLEY • CHAPTER %d: %s" % [chapter, chapter_names[(chapter - 1) % chapter_names.size()]]
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -874,6 +879,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     top.add_child(_make_button("Ⅱ", _pause_game, 42))
     top.add_child(_make_button("❔", _show_help, 42))
     layout.add_child(top)
+    layout.add_child(_make_label(_chapter_banner_text(level), 14, Color("#BDA9E8")))
     if level % 5 == 0:
         var boss_names := ["CHOCO DOOM", "JELLY JINX", "LORD LICORICE"]
         var boss_lines := [

@@ -1554,6 +1554,10 @@ func _initialize() -> void:
         push_error("Sugar crystal tooltips must describe normal, special and blocked cells clearly.")
         quit(1)
         return
+    if game._chapter_banner_text(1) != "SUGAR VALLEY • CHAPTER 1: Sparkling Meadow" or not game._chapter_banner_text(101).contains("CHAPTER 2: Crystal Caves") or not game._chapter_banner_text(5001).contains("CHAPTER 51: Sparkling Meadow"):
+        push_error("Sugar Valley chapter banners must scale across the expanding level cap.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
