@@ -1652,6 +1652,10 @@ func _initialize() -> void:
         push_error("Objective completion text must show bounded percentage and completed state.")
         quit(1)
         return
+    if game._score_coin_bonus(0) != 0 or game._score_coin_bonus(999) != 9 or game._score_coin_bonus(-500) != 0 or game._score_coin_bonus(3000000000) != 20000000:
+        push_error("Score-based coin bonus must remain nonnegative and safely bounded.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

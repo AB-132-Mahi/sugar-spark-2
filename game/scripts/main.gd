@@ -968,6 +968,9 @@ func _objective_completion_text(current: int, required: int) -> String:
         return "OBJECTIVE COMPLETE • %d / %d" % [safe_current, safe_required]
     return "OBJECTIVE %d%% • %d / %d" % [int(float(safe_current) / float(safe_required) * 100.0), safe_current, safe_required]
 
+func _score_coin_bonus(score_value: int) -> int:
+    return clampi(int(maxi(0, score_value) / 100), 0, 20000000)
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1764,7 +1767,7 @@ func _rating_for_remaining_moves(remaining_moves: int) -> int:
     return _level_star_rating(remaining_moves)
 
 func _level_coin_reward(rating: int, score_value: int) -> int:
-    return 50 + clampi(rating, 1, 3) * 20 + int(maxi(0, score_value) / 100)
+    return 50 + clampi(rating, 1, 3) * 20 + _score_coin_bonus(score_value)
 
 func _apply_level_victory() -> int:
     var rating := _rating_for_remaining_moves(moves)
