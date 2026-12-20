@@ -1,5 +1,7 @@
 # Sugar Spark 2.0
 
+**Project website:** https://ab-132-mahi.github.io/sugar-spark-2/
+
 A portrait-first, magical sugar-themed match-3 adventure built with Godot 4.8 for Android.
 
 ## Current playable build
@@ -31,7 +33,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Sparky character artwork on the home screen, gameplay HUD and wardrobe preview; equipped outfit tint/accessory badge, dialogue, help screen, adaptive in-game coaching after 10 failed attempts on the same level, match pop animation, CC0 swap/match sound effects and looping CC0 background music with saved audio toggles and subtle breathing/sway idle animation.
 - Local Sparky wardrobe with 12 outfit choices and 20 accessories; owned items and equipped selections persist on-device.
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
-- CI gameplay checks cover 9×9 board generation, clean starting boards, legal moves, swipe direction and boundary handling, milestone blockers, exact booster unlock boundaries and level-cap expansion.
+- CI gameplay checks cover 288 deterministic board-generation cases across 12 progression milestones, including 9×9 shape, valid Sugar/special coordinates, clean starting boards, legal moves and blocker limits; they also cover swipe direction and boundary handling, milestone blockers, exact booster unlock boundaries and level-cap expansion.
 
 ## Still required before production release
 
