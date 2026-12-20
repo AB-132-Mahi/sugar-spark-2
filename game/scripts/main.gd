@@ -891,7 +891,15 @@ func _combo_feedback_text(chain: int, points_earned: int) -> String:
         return "🔥 SUGAR RUSH! %d× COMBO • +%d POINTS!" % [safe_chain, safe_points]
     return "🌟 SWEET CASCADE! %d× COMBO • +%d POINTS!" % [safe_chain, safe_points]
 
-func _show_game(rebuild_board: bool = true) -> void:
+func _boss_encounter_info(level_number: int) -> Dictionary:
+    if level_number <= 0 or level_number % 5 != 0:
+        return {"is_boss": false, "name": "", "clue": ""}
+    var names := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+    var clues := ["Watch for stone defenses around the board.", "Save moves: this foe makes the challenge tighter.", "Plan your colour goal and collect carefully."]
+    var index := int(level_number / 5 - 1) % names.size()
+    return {"is_boss": true, "name": names[index], "clue": clues[index]}
+
+func _show_game(rebuild_board: bool = true) void:
     await _clear_screen()
     var layout := _make_layout()
     var top := HBoxContainer.new()
@@ -902,14 +910,8 @@ func _show_game(rebuild_board: bool = true) -> void:
     layout.add_child(top)
     layout.add_child(_make_label(_chapter_banner_text(level), 14, Color("#BDA9E8")))
     if level % 5 == 0:
-        var boss_names := ["CHOCO DOOM", "JELLY JINX", "LORD LICORICE"]
-        var boss_lines := [
-            "Choco Doom raises stone defenses in later encounters!",
-            "Jelly Jinx cuts your move limit. Stay sharp!",
-            "Lord Licorice demands a bigger Sugar collection!"
-        ]
-        var boss_index := int(level / 5 - 1) % boss_names.size()
-        var boss_banner := _make_label(_boss_banner_text(boss_names[boss_index], boss_lines[boss_index]), 17, Color("#FFB1D5"))
+        var boss_info: Dictionary = _boss_encounter_info(level)
+        var boss_banner := _make_label(_boss_banner_text(str(boss_info["name"]).to_upper(), str(boss_info["clue"])), 17, Color("#FFB1D5"))
         layout.add_child(boss_banner)
     var wallet := _make_label("🪙 %d      💎 %d      ⭐ %d" % [coins, gems, stars], 15, Color("#D9C8FF"))
     layout.add_child(wallet)

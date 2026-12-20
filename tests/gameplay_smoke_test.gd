@@ -1570,6 +1570,13 @@ func _initialize() -> void:
         push_error("Combo feedback must escalate by chain size and clamp negative score text.")
         quit(1)
         return
+    var boss_info_5: Dictionary = game._boss_encounter_info(5)
+    var boss_info_10: Dictionary = game._boss_encounter_info(10)
+    var boss_info_15: Dictionary = game._boss_encounter_info(15)
+    if not boss_info_5["is_boss"] or boss_info_5["name"] != "Choco Doom" or boss_info_10["name"] != "Jelly Jinx" or boss_info_15["name"] != "Lord Licorice" or game._boss_encounter_info(4)["is_boss"]:
+        push_error("Boss encounter guidance must cycle the three villains only on milestone levels.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
