@@ -931,6 +931,13 @@ func _combo_score_multiplier(chain: int) -> int:
 func _level_move_budget(level_number: int) -> int:
     return maxi(20, 30 - int(maxi(1, level_number) / 100))
 
+func _level_star_rating(remaining_moves: int) -> int:
+    if remaining_moves >= 12:
+        return 3
+    if remaining_moves >= 5:
+        return 2
+    return 1
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1724,11 +1731,7 @@ func _should_show_adaptive_hint() -> bool:
     return failed_attempts >= 10
 
 func _rating_for_remaining_moves(remaining_moves: int) -> int:
-    if remaining_moves >= 12:
-        return 3
-    if remaining_moves >= 5:
-        return 2
-    return 1
+    return _level_star_rating(remaining_moves)
 
 func _level_coin_reward(rating: int, score_value: int) -> int:
     return 50 + clampi(rating, 1, 3) * 20 + int(maxi(0, score_value) / 100)

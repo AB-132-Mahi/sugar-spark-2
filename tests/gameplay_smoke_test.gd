@@ -1613,6 +1613,10 @@ func _initialize() -> void:
         push_error("Level move budget must scale gradually and respect its minimum.")
         quit(1)
         return
+    if game._level_star_rating(12) != 3 or game._level_star_rating(5) != 2 or game._level_star_rating(4) != 1 or game._level_star_rating(-2) != 1:
+        push_error("Level star rating must follow the 3/2/1-star move thresholds.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
