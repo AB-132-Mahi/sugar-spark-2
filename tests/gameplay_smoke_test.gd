@@ -69,6 +69,20 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Sparky's avatar must contain the character art and its equipped accessory badge.
+    var sparky_avatar := game._make_sparky_avatar(Vector2(86, 129), 26)
+    if sparky_avatar.custom_minimum_size != Vector2(86, 129) or sparky_avatar.get_child_count() != 2:
+        push_error("Sparky's portrait avatar must preserve its compact layout and two visual layers.")
+        quit(1)
+        return
+    var sparky_art := sparky_avatar.get_child(0) as TextureRect
+    var sparky_badge := sparky_avatar.get_child(1) as Label
+    if sparky_art == null or sparky_art.texture != game.SPARKY_TEXTURE or sparky_badge == null or sparky_badge.text.is_empty():
+        push_error("Sparky's character art and equipped accessory badge must both render.")
+        quit(1)
+        return
+    sparky_avatar.free()
+
     # Long help and result screens use a vertical scroll region on short phones.
     var scroll_test_layout := VBoxContainer.new()
     var scroll_test_content: VBoxContainer = game._make_scroll_region(scroll_test_layout)
