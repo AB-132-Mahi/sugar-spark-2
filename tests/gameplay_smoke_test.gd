@@ -1609,6 +1609,25 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Android app lifecycle pause must save and freeze a live session without
+    # trying to rebuild UI while the OS is suspending rendering.
+    game.game_active = true
+    game.session_available = false
+    game.application_pause_pending = false
+    game.selected = Vector2i(4, 4)
+    game._handle_application_pause()
+    if game.game_active or game.selected != Vector2i(-1, -1) or not game.session_available or not game.application_pause_pending:
+        push_error("Android backgrounding must freeze gameplay, preserve the session and defer pause UI restoration.")
+        quit(1)
+        return
+    if not game._consume_application_pause() or game.application_pause_pending or game._consume_application_pause():
+        push_error("Android resume must consume a pending lifecycle pause exactly once.")
+        quit(1)
+        return
+    var lifecycle_save_path := ProjectSettings.globalize_path("user://sugar_spark_progress.cfg")
+    if FileAccess.file_exists(lifecycle_save_path):
+        DirAccess.remove_absolute(lifecycle_save_path)
+
     if not game._sugar_piece_tooltip(0).contains("AZURE Sugar crystal") or not game._sugar_piece_tooltip(4, "rainbow").contains("clears a colour") or not game._sugar_piece_tooltip(-2).contains("Stone blocker"):
         push_error("Sugar crystal tooltips must describe normal, special and blocked cells clearly.")
         quit(1)
