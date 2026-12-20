@@ -1205,7 +1205,11 @@ func _create_board() -> void:
     _create_board_cells()
 
 func _create_board_cells() -> void:
+    # Rebuilding the board must not leave stale buttons behind in the grid.
     cells.clear()
+    for old_cell in grid.get_children():
+        grid.remove_child(old_cell)
+        old_cell.queue_free()
     grid.columns = SIZE
     for y in range(SIZE):
         var button_row: Array = []
