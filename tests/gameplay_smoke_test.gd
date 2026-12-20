@@ -238,7 +238,7 @@ func _initialize() -> void:
         return
 
     var test_viewport_width: float = game.get_viewport_rect().size.x if game.is_inside_tree() else 0.0
-    var expected_cell_size := clampf((test_viewport_width - 96.0) / float(BOARD_SIZE), 44.0, 62.0)
+    var expected_cell_size := clampf((test_viewport_width - 96.0) / float(BOARD_SIZE), 44.0, 72.0)
     if game.cells.size() != BOARD_SIZE or game.cells[0].size() != BOARD_SIZE or game.grid.get_child_count() != BOARD_SIZE * BOARD_SIZE:
         push_error("The responsive board must create exactly 81 interactive cells (rows=%d, first_row=%d, grid_children=%d)." % [game.cells.size(), game.cells[0].size() if not game.cells.is_empty() else 0, game.grid.get_child_count()])
         quit(1)
