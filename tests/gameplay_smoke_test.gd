@@ -1566,6 +1566,10 @@ func _initialize() -> void:
         push_error("Objective type names must remain readable and safely handle invalid indices.")
         quit(1)
         return
+    if not game._combo_feedback_text(1, 120).contains("SWEET CASCADE") or not game._combo_feedback_text(3, 240).contains("SUGAR RUSH") or not game._combo_feedback_text(5, 900).contains("MEGA SUGAR RUSH") or game._combo_feedback_text(2, -5).contains("-5"):
+        push_error("Combo feedback must escalate by chain size and clamp negative score text.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)

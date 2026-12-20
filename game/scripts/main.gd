@@ -882,6 +882,15 @@ func _objective_type_name(type_index: int) -> String:
         return "ANY SUGAR"
     return TYPE_NAMES[type_index] + " SUGAR"
 
+func _combo_feedback_text(chain: int, points_earned: int) -> String:
+    var safe_chain := maxi(1, chain)
+    var safe_points := maxi(0, points_earned)
+    if safe_chain >= 5:
+        return "✨ MEGA SUGAR RUSH! %d× COMBO • +%d POINTS!" % [safe_chain, safe_points]
+    if safe_chain >= 3:
+        return "🔥 SUGAR RUSH! %d× COMBO • +%d POINTS!" % [safe_chain, safe_points]
+    return "🌟 SWEET CASCADE! %d× COMBO • +%d POINTS!" % [safe_chain, safe_points]
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1561,7 +1570,7 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
 
 func _celebrate_combo(chain: int, points_earned: int) -> void:
     _react_sparky("cheer")
-    message_label.text = "🔥 SUGAR RUSH! %d× COMBO  •  +%d POINTS! Sparky cheers!" % [chain, points_earned]
+    message_label.text = _combo_feedback_text(chain, points_earned) + " Sparky cheers!"
     message_label.pivot_offset = message_label.size / 2.0
     var tween := create_tween()
     tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
