@@ -984,6 +984,34 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Sparky's hint copy remains contextual and explicitly names the suggested swap.
+    game.board = []
+    for y in range(10):
+        var hint_row: Array = []
+        for x in range(10):
+            hint_row.append((x + y) % 6)
+        game.board.append(hint_row)
+    game.specials.clear()
+    var simple_hint: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0)]
+    var hint_copy: String = game._hint_message_for_swap(simple_hint)
+    if not hint_copy.contains("swap") or not hint_copy.contains("match"):
+        push_error("Sparky's normal hint should explain the suggested swap and match.")
+        quit(1)
+        return
+    game.specials[Vector2i(0, 0)] = "striped"
+    var special_hint_copy: String = game._hint_message_for_swap(simple_hint)
+    if not special_hint_copy.contains("special Sugar"):
+        push_error("Sparky's special hint should explain special Sugar activation.")
+        quit(1)
+        return
+    game.specials[Vector2i(1, 0)] = "wrapped"
+    var combo_hint_copy: String = game._hint_message_for_swap(simple_hint)
+    if not combo_hint_copy.contains("mega-blast"):
+        push_error("Sparky's combo hint should celebrate combining two special pieces.")
+        quit(1)
+        return
+    game.specials.clear()
+
     # Help guide should teach the mobile gesture, level objective, special pieces,
     # limited boosters, and how to reopen hints during a level.
     var help_rules: String = game._help_rules_text()

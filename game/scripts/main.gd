@@ -1611,19 +1611,35 @@ func _best_hint_swap() -> Array[Vector2i]:
                     best = [here, there]
     return best
 
+func _hint_message_for_swap(hint: Array[Vector2i]) -> String:
+    if hint.size() != 2:
+        return "No easy match found. Try a shuffle!"
+    if specials.has(hint[0]) and specials.has(hint[1]):
+        return "✨ Sparky's tip: combine both special Sugar powers for a mega-blast!"
+    if specials.has(hint[0]) or specials.has(hint[1]):
+        return "💡 Sparky's hint: activate the highlighted special Sugar piece!"
+    var a: Vector2i = hint[0]
+    var b: Vector2i = hint[1]
+    var match_count := 0
+    for position in [a, b]:
+        var sugar_type: int = board[position.y][position.x]
+        for direction in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+            var neighbour: Vector2i = position + direction
+            if _is_valid_sugar_cell(neighbour) and board[neighbour.y][neighbour.x] == sugar_type:
+                match_count += 1
+    if match_count >= 3:
+        return "🌟 Sparky says: this swap can set up a bigger match—watch for a cascade!"
+    return "💡 Sparky's hint: swap the two glowing Sugar pieces to make a match!"
+
 func _give_hint() -> void:
     if not game_active: return
     var hint := _best_hint_swap()
     if hint.size() == 2:
         selected = hint[0]
-        if specials.has(hint[0]) and specials.has(hint[1]):
-            message_label.text = "✨ Sparky's tip: combine both special Sugar powers!"
-        elif specials.has(hint[0]) or specials.has(hint[1]):
-            message_label.text = "💡 Sparky's hint: activate that special Sugar piece!"
-        else:
-            message_label.text = "💡 Sparky's hint: try the glowing Sugar piece!"
+        message_label.text = _hint_message_for_swap(hint)
         _refresh_board()
         _animate_selected_cell(hint[0])
+        _animate_selected_cell(hint[1])
         return
     message_label.text = "No easy match found. Try a shuffle!"
 
