@@ -131,6 +131,48 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Extend coverage beyond the launch window without pretending that a
+    # handful of seeds replaces human balance testing. These checkpoints cover
+    # chapter transitions, boss milestones, and both progression-cap expansions.
+    game.unlocked_level = 5000
+    var milestone_levels: Array[int] = [201, 250, 500, 750, 799, 800, 801, 999, 1000, 1499, 1500, 1501, 1999, 2000, 4999, 5000]
+    for level_number in milestone_levels:
+        game.level = level_number
+        game._reset_level_state(level_number)
+        var milestone_moves: int = int(game.moves)
+        var milestone_target: int = int(game.target)
+        if milestone_moves < 15 or milestone_moves > 30:
+            push_error("Milestone level %d has an unsafe move budget: %d." % [level_number, milestone_moves])
+            quit(1)
+            return
+        if milestone_target < 1 or milestone_target > 81:
+            push_error("Milestone level %d has an out-of-range collection target: %d." % [level_number, milestone_target])
+            quit(1)
+            return
+        for seed_index in range(3):
+            seed(920000 + level_number * 10 + seed_index)
+            game._create_board()
+            boards_checked += 1
+            if not game._board_has_no_start_matches() or not game._board_has_valid_move():
+                push_error("Milestone level %d seed %d generated an unfair opening board." % [level_number, seed_index])
+                quit(1)
+                return
+            var milestone_blockers := 0
+            for row in game.board:
+                for piece in row:
+                    if piece == -2:
+                        milestone_blockers += 1
+                    elif piece < 0 or piece >= game.TYPES.size():
+                        push_error("Milestone level %d seed %d generated an unsupported cell." % [level_number, seed_index])
+                        quit(1)
+                        return
+            if milestone_blockers > 15:
+                push_error("Milestone level %d seed %d exceeds the blocker readability limit." % [level_number, seed_index])
+                quit(1)
+                return
+
+    print("Sugar Spark milestone audit passed: %d deterministic boards across levels 201–5000 checkpoints." % (milestone_levels.size() * 3))
+
     game.free()
     print("Sugar Spark early-level audit passed: %d boards across levels 1–200, with distinct regular and boss layouts." % boards_checked)
     quit(0)
