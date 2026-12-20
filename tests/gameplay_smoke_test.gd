@@ -5,17 +5,17 @@ func _initialize() -> void:
     var viewport_width := int(ProjectSettings.get_setting("display/window/size/viewport_width", 0))
     var viewport_height := int(ProjectSettings.get_setting("display/window/size/viewport_height", 0))
     var project_orientation := int(ProjectSettings.get_setting("display/window/handheld/orientation", -1))
-    var export_config := ConfigFile.new()
+    var android_export_config := ConfigFile.new()
     if viewport_width != 720 or viewport_height != 1280 or project_orientation != 1:
         push_error("Project display settings must retain the 720x1280 portrait Android layout.")
         quit(1)
         return
-    if export_config.load("res://export_presets.cfg") != OK:
+    if android_export_config.load("res://export_presets.cfg") != OK:
         push_error("Android export preset must be present and readable by the release checks.")
         quit(1)
         return
-    var android_package_id: String = str(export_config.get_value("preset.0.options", "package/unique_name", ""))
-    var android_orientation := int(export_config.get_value("preset.0.options", "screen/orientation", -1))
+    var android_package_id: String = str(android_export_config.get_value("preset.0.options", "package/unique_name", ""))
+    var android_orientation := int(android_export_config.get_value("preset.0.options", "screen/orientation", -1))
     if android_package_id != "com.sugarspark.game" or android_orientation != 1:
         push_error("Android export must retain the production package ID and portrait orientation.")
         quit(1)
