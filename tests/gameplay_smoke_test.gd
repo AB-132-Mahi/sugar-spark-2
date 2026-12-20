@@ -986,7 +986,7 @@ func _initialize() -> void:
 
     # Help guide should teach the mobile gesture, level objective, special pieces,
     # limited boosters, and how to reopen hints during a level.
-    var help_rules := game._help_rules_text()
+    var help_rules: String = game._help_rules_text()
     for required_help in ["swipe", "objective", "STRIPED", "RAINBOW", "WRAPPED", "Crystal Nova", "Tap the ? button"]:
         if not help_rules.contains(required_help):
             push_error("How-to-play guide is missing a key instruction: %s" % required_help)
