@@ -1589,6 +1589,22 @@ func _initialize() -> void:
         push_error("Wardrobe status labels must be consistent and clamp invalid prices.")
         quit(1)
         return
+    game.board = []
+    for y in range(10):
+        var clean_board_row: Array = []
+        for x in range(10):
+            clean_board_row.append((x + y) % 6)
+        game.board.append(clean_board_row)
+    if not game._board_has_no_start_matches():
+        push_error("A clean alternating board must pass the no-start-match quality check.")
+        quit(1)
+        return
+    game.board[0][0] = game.board[0][1]
+    game.board[0][2] = game.board[0][1]
+    if game._board_has_no_start_matches():
+        push_error("A board with an immediate horizontal match must fail the quality check.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
