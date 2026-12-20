@@ -101,6 +101,7 @@ jobs:
           set -o pipefail
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/early_level_audit.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-early-level-audit.log
           grep -q "Sugar Spark early-level audit passed: 1200 boards across levels 1–200, with distinct regular and boss layouts." /tmp/sugar-spark-early-level-audit.log
+          grep -q "Sugar Spark milestone audit passed: 48 deterministic boards across levels 201–5000 checkpoints." /tmp/sugar-spark-early-level-audit.log
 
       - name: Export Android debug APK
         run: |
