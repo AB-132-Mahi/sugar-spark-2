@@ -11,7 +11,7 @@ This checklist separates automated repository checks from work that requires a r
 - [x] Android package ID remains `com.sugarspark.game`.
 - [x] Android debug APK exports and uploads as `SugarSpark-Android-debug`.
 
-Latest verified run: [Build #303](https://github.com/AB-132-Mahi/sugar-spark-2/actions/runs/50620007171) — commit `155ffade0b8fb105b6445d461d10013717f9c5cc`. The uploaded debug APK is approximately 28.7 MB and is retained by GitHub Actions for 14 days.
+Latest verified run: [Build #338](https://github.com/AB-132-Mahi/sugar-spark-2/actions/runs/50623168161) — commit `f31ba6b38656333933a030c938c3a31ccff0c30b`. The uploaded debug APK artifact is 28,756,024 bytes (about 27.4 MiB) and is retained by GitHub Actions until 3 January 2027.
 
 ## Required before friends-and-family device testing
 
