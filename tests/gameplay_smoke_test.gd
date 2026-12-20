@@ -70,13 +70,13 @@ func _initialize() -> void:
         return
 
     # Sparky's avatar must contain the character art and its equipped accessory badge.
-    var sparky_avatar := game._make_sparky_avatar(Vector2(86, 129), 26)
+    var sparky_avatar: Control = game._make_sparky_avatar(Vector2(86, 129), 26)
     if sparky_avatar.custom_minimum_size != Vector2(86, 129) or sparky_avatar.get_child_count() != 2:
         push_error("Sparky's portrait avatar must preserve its compact layout and two visual layers.")
         quit(1)
         return
-    var sparky_art := sparky_avatar.get_child(0) as TextureRect
-    var sparky_badge := sparky_avatar.get_child(1) as Label
+    var sparky_art: TextureRect = sparky_avatar.get_child(0) as TextureRect
+    var sparky_badge: Label = sparky_avatar.get_child(1) as Label
     if sparky_art == null or sparky_art.texture != game.SPARKY_TEXTURE or sparky_badge == null or sparky_badge.text.is_empty():
         push_error("Sparky's character art and equipped accessory badge must both render.")
         quit(1)
