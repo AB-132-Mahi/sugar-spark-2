@@ -235,7 +235,7 @@ func _load_saved_session(cfg: ConfigFile) -> void:
     var saved_collected := int(cfg.get_value("session", "collected", -1))
     var saved_score := int(cfg.get_value("session", "score", 0))
     var saved_target_type := int(cfg.get_value("session", "target_type", -1))
-    if saved_level < 1 or saved_level > unlocked_level or saved_moves < 0 or saved_moves > 100 or saved_target < 1 or saved_target > 1000 or saved_collected < 0 or saved_collected > saved_target or saved_score < 0 or saved_target_type < -1 or saved_target_type >= TYPES.size():
+    if saved_level < 1 or saved_level > unlocked_level or saved_moves < 1 or saved_moves > 100 or saved_target < 1 or saved_target > 1000 or saved_collected < 0 or saved_collected > saved_target or saved_score < 0 or saved_target_type < -1 or saved_target_type >= TYPES.size():
         return
     board = restored_board
     specials = restored_specials

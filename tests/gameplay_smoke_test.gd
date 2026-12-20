@@ -1122,6 +1122,37 @@ func _initialize() -> void:
     if FileAccess.file_exists(save_absolute_path):
         DirAccess.remove_absolute(save_absolute_path)
 
+    # Reject an exhausted saved session (zero moves) from the Resume action.
+    var exhausted_save := ConfigFile.new()
+    exhausted_save.set_value("progress", "unlocked_level", 777)
+    exhausted_save.set_value("wallet", "coins", 4321)
+    exhausted_save.set_value("session", "available", true)
+    var exhausted_board: Array = []
+    for y in range(10):
+        var exhausted_row: Array = []
+        for x in range(10):
+            exhausted_row.append((x + y) % 6)
+        exhausted_board.append(exhausted_row)
+    exhausted_save.set_value("session", "board", exhausted_board)
+    exhausted_save.set_value("session", "level", 654)
+    exhausted_save.set_value("session", "moves", 0)
+    exhausted_save.set_value("session", "target", 30)
+    exhausted_save.set_value("session", "collected", 9)
+    exhausted_save.set_value("session", "score", 9876)
+    exhausted_save.set_value("session", "target_type", 2)
+    exhausted_save.set_value("session", "specials", [])
+    if exhausted_save.save("user://sugar_spark_progress.cfg") != OK:
+        push_error("Exhausted-session fixture could not be saved.")
+        quit(1)
+        return
+    game._load_progress()
+    if game.session_available or game.unlocked_level != 777 or game.coins != 4321:
+        push_error("Zero-move session must disable Resume without losing saved wallet or progression.")
+        quit(1)
+        return
+    if FileAccess.file_exists(save_absolute_path):
+        DirAccess.remove_absolute(save_absolute_path)
+
     # Pause/resume state must preserve the active level and board data while
     # clearing stale selection, as Android hardware Back uses this path.
     game.level = 654
