@@ -1774,6 +1774,51 @@ func _initialize() -> void:
             quit(1)
             return
 
+    # Daily reward policy: one claim per day, streak continuation only on
+    # consecutive dates, streak reset after a missed day, and no clock rollback.
+    game.daily_streak = 6
+    game.last_daily_day = 200
+    var same_day_status: Dictionary = game._daily_reward_status(200)
+    var next_day_status: Dictionary = game._daily_reward_status(201)
+    var missed_day_status: Dictionary = game._daily_reward_status(202)
+    var rollback_status: Dictionary = game._daily_reward_status(199)
+    if same_day_status["claimable"] or same_day_status["reason"] != "claimed":
+        push_error("Daily reward must not be claimable twice on the same day.")
+        quit(1)
+        return
+    if not next_day_status["claimable"] or next_day_status["streak"] != 7 or next_day_status["rewards"]["gems"] != 1:
+        push_error("A consecutive seventh-day login must preview the bonus Gem.")
+        quit(1)
+        return
+    if not missed_day_status["claimable"] or missed_day_status["streak"] != 1 or missed_day_status["rewards"]["gems"] != 0:
+        push_error("Missing a calendar day must reset the next daily streak to day one.")
+        quit(1)
+        return
+    if rollback_status["claimable"] or rollback_status["reason"] != "claimed":
+        push_error("Moving the device clock backwards must not reopen a daily reward.")
+        quit(1)
+        return
+    if game._daily_reward_coins_for_streak(1) != 125 or game._daily_reward_coins_for_streak(36500) != 912600:
+        push_error("Daily coin rewards must scale predictably and clamp the streak.")
+        quit(1)
+        return
+
+    # Wallet credits report only the amount actually added and never overflow
+    # the bounded local currency balances.
+    game.coins = 1999999990
+    game.stars = 1999999999
+    game.gems = 2000000000
+    var capped_wallet: Dictionary = game._add_wallet_rewards(100, 50, 10)
+    if capped_wallet["coins"] != 10 or capped_wallet["stars"] != 1 or capped_wallet["gems"] != 0:
+        push_error("Wallet reward credit must report the exact amount accepted at the currency cap.")
+        quit(1)
+        return
+    var negative_wallet: Dictionary = game._add_wallet_rewards(-500, -10, -1)
+    if negative_wallet["coins"] != 0 or negative_wallet["stars"] != 0 or negative_wallet["gems"] != 0:
+        push_error("Negative reward inputs must never remove or add wallet currency.")
+        quit(1)
+        return
+
     game.unlocked_level = 1
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
