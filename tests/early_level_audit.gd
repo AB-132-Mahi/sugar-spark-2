@@ -3,6 +3,13 @@ extends SceneTree
 const BOARD_SIZE := 9
 const SEEDS_PER_LEVEL := 6
 
+func _layout_signature(positions: Array) -> String:
+    var parts: Array[String] = []
+    for position in positions:
+        parts.append("%d,%d" % [position.x, position.y])
+    parts.sort()
+    return ";".join(parts)
+
 func _initialize() -> void:
     var game_script = load("res://game/scripts/main.gd")
     if game_script == null:
@@ -18,6 +25,8 @@ func _initialize() -> void:
     # Audit every launch-window level, not only a handful of milestones.
     # Multiple fixed seeds expose random layouts that happen to be unfair.
     var boards_checked := 0
+    var standard_layouts: Dictionary = {}
+    var boss_layouts: Dictionary = {}
     for level_number in range(1, 51):
         game.level = level_number
         var base_moves: int = int(game._level_move_budget(level_number))
@@ -34,6 +43,9 @@ func _initialize() -> void:
             return
 
         game._reset_level_state(level_number)
+        if level_number >= 10 and level_number % 5 != 0:
+            var regular_layout: Array = game._standard_obstacle_formation(level_number)
+            standard_layouts[_layout_signature(regular_layout)] = true
         var expected_moves: int = maxi(15, base_moves - int(game._boss_move_penalty(level_number)))
         var boss_target_bonus: int = int(game._boss_target_bonus(level_number))
         if game.moves != expected_moves:
@@ -80,6 +92,14 @@ func _initialize() -> void:
                 return
 
             var blocker_count := 0
+            var blocker_positions: Array[Vector2i] = []
+            for y in range(BOARD_SIZE):
+                for x in range(BOARD_SIZE):
+                    if game.board[y][x] == -2:
+                        blocker_positions.append(Vector2i(x, y))
+            if level_number >= 10 and level_number % 5 == 0 and seed_index == 0:
+                boss_layouts[_layout_signature(blocker_positions)] = true
+
             for row in game.board:
                 for piece in row:
                     if piece == -2:
@@ -102,6 +122,15 @@ func _initialize() -> void:
                 quit(1)
                 return
 
+    if standard_layouts.size() != 8:
+        push_error("Expected 8 distinct regular obstacle layouts; found %d." % standard_layouts.size())
+        quit(1)
+        return
+    if boss_layouts.size() != 8:
+        push_error("Expected 8 distinct boss obstacle layouts; found %d." % boss_layouts.size())
+        quit(1)
+        return
+
     game.free()
-    print("Sugar Spark early-level audit passed: %d boards across levels 1–50." % boards_checked)
+    print("Sugar Spark early-level audit passed: %d boards across levels 1–50, with 8 regular and 8 boss layouts." % boards_checked)
     quit(0)
