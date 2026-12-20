@@ -611,12 +611,15 @@ func _change_map_page(delta: int) -> void:
     map_page = clampi(map_page + delta, 0, _map_max_page())
     _show_map(false)
 
+func _help_rules_text() -> String:
+    return "MOVE & MATCH\n• Tap a Sugar piece, then tap a neighbour to swap—or swipe across the board.\n• Match 3+ identical shapes. Matches clear pieces, gravity drops new Sugar, and cascades can trigger extra matches.\n\nLEVEL GOAL\n• Read the objective at the top: collect any Sugar or the named colour. Finish it before moves reach zero.\n• Stone blockers cannot be swapped or collected directly; clear nearby Sugar to crack them.\n\nSPECIAL SUGAR\n• 4 in a line → STRIPED (row/column blast).\n• 5 in a line → RAINBOW (clears a chosen colour).\n• T/L shape → WRAPPED (area blast).\n• Bigger patterns may create FIRE, LIGHTNING, CRYSTAL BOMB or rare MAGIC STAR.\n• Swap a special piece to activate it; swap two specials together for a combo blast.\n\nBOOSTERS & PROGRESS\n• Shuffle opens at Level 20, Hammer at 50, Rainbow Burst at 100, Crystal Nova at 250.\n• Boosters are limited-use—check your inventory before spending one.\n• Stars and Gold Coins are level rewards; Gems are rarer. Every fifth level features a villain challenge.\n\nNEED A TIP?\n• Tap the ? button during a level for this guide. Sparky's hint highlights a useful swap when you're stuck."
+
 func _show_help() -> void:
     var was_in_game := game_active
     await _clear_screen()
     var layout := _make_layout()
     layout.add_child(_make_label("HOW TO PLAY", 30, Color("#FFD86B")))
-    layout.add_child(_make_label("1. Tap one Sugar piece, then an adjacent piece to swap.\n\n2. Match 3 or more identical magical Sugar shapes.\n\n3. Complete the level goal before your moves run out.\n\n4. Four-piece matches create STRIPED Sugar; five-piece matches create RAINBOW Sugar; T/L matches create WRAPPED Sugar.\n\n5. Special Sugar clears rows, columns or matching colours. Larger matches create FIRE, LIGHTNING, CRYSTAL BOMB and rare MAGIC STAR Sugar. Swap special pieces to activate them; special-to-special swaps combine their effects. Stone blockers stop falling Sugar. Some levels require a specific Sugar colour, shown in the objective at the top.\n\n6. Unlock boosters at levels 20, 50, 100 and 250. Every fifth level has a villain challenge. Earn stars and coins to keep progressing!", 19))
+    layout.add_child(_make_label(_help_rules_text(), 18, Color("#E9E0FF")))
     layout.add_child(_make_button("GOT IT — LET'S PLAY", func(): _return_from_help(was_in_game)))
     layout.add_child(_make_button("⌂ HOME", _show_home, 46))
 

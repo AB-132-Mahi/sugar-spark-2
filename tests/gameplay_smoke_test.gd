@@ -984,6 +984,15 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Help guide should teach the mobile gesture, level objective, special pieces,
+    # limited boosters, and how to reopen hints during a level.
+    var help_rules := game._help_rules_text()
+    for required_help in ["swipe", "objective", "STRIPED", "RAINBOW", "WRAPPED", "Crystal Nova", "Tap the ? button"]:
+        if not help_rules.contains(required_help):
+            push_error("How-to-play guide is missing a key instruction: %s" % required_help)
+            quit(1)
+            return
+
     # Daily Spark reward streak must be deterministic, reject same-day repeats,
     # reset after a missed day, and grant the milestone Gem only on multiples of 7.
     game.last_daily_day = 500
