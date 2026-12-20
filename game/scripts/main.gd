@@ -1,6 +1,6 @@
 extends Control
 
-const SIZE := 10
+const SIZE := 9
 const MAP_PAGE_SIZE := 100
 const TYPES := ["◆", "●", "✦", "♦", "★", "⬟"]
 const TYPE_NAMES := ["AZURE", "ROSE", "AMBER", "VIOLET", "MINT", "CORAL"]
@@ -416,7 +416,7 @@ func _play_sfx(stream: AudioStream) -> void:
 
 func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
     # A soft breathing pulse with a tiny side-to-side sway keeps Sparky lively
-    # without pulling attention away from the 10x10 board.
+    # without pulling attention away from the 9x9 board.
     character.pivot_offset = character.custom_minimum_size / 2.0
     var idle_tween := character.create_tween()
     idle_tween.set_loops()
@@ -840,7 +840,7 @@ func _reset_level_state(value: int) -> void:
         failed_attempts = 0
     level = requested_level
     score = 0
-    # Keep late-game goals demanding but achievable on the 10×10 board.
+    # Keep late-game goals demanding but achievable on the 9×9 board.
     moves = _level_move_budget(level)
     collected = 0
     target_type = -1
@@ -1210,7 +1210,7 @@ func _create_board_cells() -> void:
         var button_row: Array = []
         for x in range(SIZE):
             var cell := Button.new()
-            # Scale the 10x10 board cells to the available portrait width.
+            # Scale the 9x9 board cells to the available portrait width.
             # Keep a 44px minimum tap target while allowing larger tiles on wider phones.
             # Tests may construct board cells before this node enters the scene tree.
             # Use the minimum touch-friendly size off-tree; scale responsively in-game.
