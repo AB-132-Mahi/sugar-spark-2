@@ -57,7 +57,7 @@ func _initialize() -> void:
             quit(1)
             return
 
-        var expected_type := int(level_number / 4 - 1) % game.TYPES.size() if is_colour_goal else -1
+        var expected_type: int = (int(level_number / 4 - 1) % game.TYPES.size()) if is_colour_goal else -1
         if game.target_type != expected_type:
             push_error("Level %d selected the wrong objective type." % level_number)
             quit(1)
