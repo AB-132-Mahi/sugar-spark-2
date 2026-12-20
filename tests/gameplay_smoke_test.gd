@@ -1413,6 +1413,32 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Resume is offered only for a complete, internally consistent saved board.
+    game.board = []
+    for y in range(10):
+        var resumable_row: Array = []
+        for x in range(10):
+            resumable_row.append((x + y) % 6)
+        game.board.append(resumable_row)
+    game.level = 654
+    game.unlocked_level = 777
+    game.moves = 14
+    game.target = 30
+    game.collected = 9
+    game.score = 9876
+    game.target_type = 2
+    game.session_available = true
+    if not game._can_resume_saved_game():
+        push_error("A complete saved level must remain eligible for Resume.")
+        quit(1)
+        return
+    game.board[0].pop_back()
+    if game._can_resume_saved_game():
+        push_error("Resume must reject a saved board with a malformed row.")
+        quit(1)
+        return
+    game.session_available = false
+
     # Pause/resume state must preserve the active level and board data while
     # clearing stale selection, as Android hardware Back uses this path.
     game.level = 654

@@ -296,6 +296,12 @@ func _session_save_status() -> Dictionary:
     var valid_state := valid_board and level >= 1 and level <= unlocked_level and moves >= 1 and moves <= 100 and target >= 1 and target <= 1000 and collected >= 0 and collected <= target and score >= 0 and target_type >= -1 and target_type < TYPES.size()
     return {"available": valid_state and (game_active or session_available), "valid": valid_state}
 
+func _can_resume_saved_game() -> bool:
+    if not session_available:
+        return false
+    var status: Dictionary = _session_save_status()
+    return bool(status.get("available", false)) and bool(status.get("valid", false))
+
 func _save_progress() -> bool:
     var cfg := ConfigFile.new()
     cfg.set_value("progress", "unlocked_level", unlocked_level)
@@ -537,7 +543,7 @@ func _show_home() -> void:
     content.add_child(_make_label("Match • Discover • Shine", 14, Color("#BDA9E8")))
 
 func _resume_saved_game() -> void:
-    if not session_available or board.size() != SIZE:
+    if not _can_resume_saved_game():
         session_available = false
         _show_home()
         return
