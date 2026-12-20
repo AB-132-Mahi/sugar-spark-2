@@ -35,6 +35,10 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
 - CI gameplay checks cover 288 deterministic board-generation cases across 12 progression milestones, including 9×9 shape, valid Sugar/special coordinates, clean starting boards, legal moves and blocker limits; they also cover swipe direction and boundary handling, milestone blockers, exact booster unlock boundaries and level-cap expansion.
 
+## Deep gameplay and player-retention polish
+
+See [`docs/PLAYER_RETENTION_POLISH.md`](docs/PLAYER_RETENTION_POLISH.md) for the detailed acceptance checklist covering level variety, difficulty fairness, Sparky/art upgrades, feedback animations, return-play rewards, reliability, online-service dependencies, and the owner-approved release sequence.
+
 ## Still required before production release
 
 - Device-level gameplay, usability, performance and compatibility testing.
