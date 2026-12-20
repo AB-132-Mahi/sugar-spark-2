@@ -14,7 +14,7 @@ This checklist separates automated repository checks from work that requires a r
 ## Required before friends-and-family device testing
 
 - [ ] Install the latest debug APK on multiple Android screen sizes and OS versions.
-- [ ] Verify portrait orientation, touch/swipe accuracy, 10×10 board legibility, safe-area spacing and every screen's scrolling.
+- [ ] Verify portrait orientation, touch/swipe accuracy, 9×9 board legibility, safe-area spacing and every screen's scrolling.
 - [ ] Play early, milestone and boss levels; verify no dead boards, stuck animations, invalid moves or impossible objectives.
 - [ ] Test pause, resume, app background/foreground, force-close recovery and corrupted-save recovery.
 - [ ] Verify audio toggles, daily reward day boundaries, wallet caps, booster inventory and wardrobe persistence.
