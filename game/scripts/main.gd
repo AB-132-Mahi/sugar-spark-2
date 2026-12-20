@@ -941,6 +941,9 @@ func _level_star_rating(remaining_moves: int) -> int:
 func _boss_victory_gem_reward(level_number: int, rating: int) -> int:
     return 1 if level_number > 0 and level_number % 5 == 0 and rating >= 2 else 0
 
+func _booster_inventory_text(count: int) -> String:
+    return "%d AVAILABLE" % clampi(count, 0, 9999)
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()

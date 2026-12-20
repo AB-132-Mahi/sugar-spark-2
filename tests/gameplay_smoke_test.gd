@@ -1621,6 +1621,10 @@ func _initialize() -> void:
         push_error("Boss milestone Gem rewards must require a boss level and at least two stars.")
         quit(1)
         return
+    if game._booster_inventory_text(3) != "3 AVAILABLE" or game._booster_inventory_text(-1) != "0 AVAILABLE" or game._booster_inventory_text(10000) != "9999 AVAILABLE":
+        push_error("Booster inventory display must clamp invalid counts.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
