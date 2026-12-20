@@ -277,9 +277,12 @@ func _add_wallet_rewards(coin_reward: int, star_reward: int, gem_reward: int) ->
     var old_coins := coins
     var old_stars := stars
     var old_gems := gems
-    coins = clampi(coins + maxi(0, coin_reward), 0, 2000000000)
-    stars = clampi(stars + maxi(0, star_reward), 0, 2000000000)
-    gems = clampi(gems + maxi(0, gem_reward), 0, 2000000000)
+    var safe_coin_reward := clampi(coin_reward, 0, 2000000000)
+    var safe_star_reward := clampi(star_reward, 0, 2000000000)
+    var safe_gem_reward := clampi(gem_reward, 0, 2000000000)
+    coins = mini(2000000000, coins + safe_coin_reward)
+    stars = mini(2000000000, stars + safe_star_reward)
+    gems = mini(2000000000, gems + safe_gem_reward)
     return {"coins": coins - old_coins, "stars": stars - old_stars, "gems": gems - old_gems}
 
 
@@ -600,7 +603,7 @@ func _level_map_tooltip(number: int) -> String:
         return "Level %d • Completed. Tap to replay this challenge." % number
     if number % 5 == 0:
         var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
-        return "Level %d • Boss encounter: %s. Tap to challenge!" % [number, villains[int(number / 5 - 1) % villains.size()]]
+        return "Level %d • Boss encounter: %s • Current frontier. Tap to challenge!" % [number, villains[int(number / 5 - 1) % villains.size()]]
     return "Level %d • Your current frontier. Tap to play!" % number
 
 func _style_level_map_button(button: Button, number: int) -> void:

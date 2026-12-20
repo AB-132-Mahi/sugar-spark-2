@@ -1108,6 +1108,20 @@ func _initialize() -> void:
             return
 
 
+    # Wallet reward inputs must be non-negative and saturate safely at the display cap.
+    game.coins = 1999999990
+    game.stars = 10
+    game.gems = 20
+    var capped_rewards: Dictionary = game._add_wallet_rewards(500, -5, 2000000000)
+    if game.coins != 2000000000 or game.stars != 10 or game.gems != 2000000000:
+        push_error("Wallet balances must saturate at their safe cap and reject negative rewards.")
+        quit(1)
+        return
+    if capped_rewards["coins"] != 10 or capped_rewards["stars"] != 0 or capped_rewards["gems"] != 1999999980:
+        push_error("Wallet reward receipts must report the exact amount actually credited.")
+        quit(1)
+        return
+
     # Session-save readiness must require a complete board and playable counters.
     game.board = []
     game.game_active = true
