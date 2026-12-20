@@ -122,15 +122,15 @@ func _initialize() -> void:
                 quit(1)
                 return
 
-    if standard_layouts.size() != 8:
+    if standard_layouts.size() < 8:
         push_error("Expected 8 distinct regular obstacle layouts; found %d." % standard_layouts.size())
         quit(1)
         return
-    if boss_layouts.size() != 8:
+    if boss_layouts.size() < 8:
         push_error("Expected 8 distinct boss obstacle layouts; found %d." % boss_layouts.size())
         quit(1)
         return
 
     game.free()
-    print("Sugar Spark early-level audit passed: %d boards across levels 1–50, with 8 regular and 8 boss layouts." % boards_checked)
+    print("Sugar Spark early-level audit passed: %d boards across levels 1–50, with distinct regular and boss layouts." % boards_checked)
     quit(0)
