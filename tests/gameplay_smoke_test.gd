@@ -572,6 +572,47 @@ func _initialize() -> void:
         quit(1)
         return
 
+    # Independent simultaneous matches must not be combined into a fake
+    # long line or a stronger special.
+    var disjoint_three_matches := {
+        Vector2i(0, 0): true,
+        Vector2i(1, 0): true,
+        Vector2i(2, 0): true,
+        Vector2i(6, 4): true,
+        Vector2i(7, 4): true,
+        Vector2i(8, 4): true
+    }
+    if game._special_kind_for_matches(disjoint_three_matches) != "":
+        push_error("Two separate three-matches must not create a Fire Sugar.")
+        quit(1)
+        return
+    var disjoint_four_matches := {
+        Vector2i(0, 1): true,
+        Vector2i(1, 1): true,
+        Vector2i(2, 1): true,
+        Vector2i(3, 1): true,
+        Vector2i(5, 5): true,
+        Vector2i(6, 5): true,
+        Vector2i(7, 5): true,
+        Vector2i(8, 5): true
+    }
+    if game._special_kind_for_matches(disjoint_four_matches) != "striped":
+        push_error("Separate four-matches must create at most a Striped Sugar, not a larger special.")
+        quit(1)
+        return
+    var separated_same_row := {
+        Vector2i(0, 2): true,
+        Vector2i(1, 2): true,
+        Vector2i(2, 2): true,
+        Vector2i(4, 2): true,
+        Vector2i(5, 2): true,
+        Vector2i(6, 2): true
+    }
+    if game._special_kind_for_matches(separated_same_row) != "":
+        push_error("A gap between matched pieces must break a special-creation line.")
+        quit(1)
+        return
+
     # Special Sugar can be swapped directly even when no normal match is formed.
     game.board = []
     for y in range(BOARD_SIZE):
