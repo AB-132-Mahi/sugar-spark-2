@@ -1206,6 +1206,7 @@ func _create_board() -> void:
 
 func _create_board_cells() -> void:
     cells.clear()
+    grid.columns = SIZE
     for y in range(SIZE):
         var button_row: Array = []
         for x in range(SIZE):
