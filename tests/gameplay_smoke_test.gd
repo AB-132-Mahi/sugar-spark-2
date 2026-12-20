@@ -1021,6 +1021,41 @@ func _initialize() -> void:
             quit(1)
             return
 
+
+    # Session-save readiness must require a complete board and playable counters.
+    game.board = []
+    game.game_active = true
+    game.session_available = false
+    var empty_session_status: Dictionary = game._session_save_status()
+    if empty_session_status["available"] or empty_session_status["valid"]:
+        push_error("Resume session status must reject an empty board even while gameplay is flagged active.")
+        quit(1)
+        return
+    game.board = []
+    for y in range(10):
+        var ready_row: Array = []
+        for x in range(10):
+            ready_row.append((x + y) % 6)
+        game.board.append(ready_row)
+    game.level = 4
+    game.unlocked_level = 10
+    game.moves = 20
+    game.target = 30
+    game.collected = 8
+    game.score = 1000
+    game.target_type = 2
+    var ready_session_status: Dictionary = game._session_save_status()
+    if not ready_session_status["available"] or not ready_session_status["valid"]:
+        push_error("A complete, playable interrupted board must remain resumable.")
+        quit(1)
+        return
+    game.moves = 0
+    var exhausted_session_status: Dictionary = game._session_save_status()
+    if exhausted_session_status["available"] or exhausted_session_status["valid"]:
+        push_error("A session with no moves remaining must never be saved as resumable.")
+        quit(1)
+        return
+
     # Daily Spark reward streak must be deterministic, reject same-day repeats,
     # reset after a missed day, and grant the milestone Gem only on multiples of 7.
     game.last_daily_day = 500

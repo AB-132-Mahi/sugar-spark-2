@@ -282,6 +282,17 @@ func _add_wallet_rewards(coin_reward: int, star_reward: int, gem_reward: int) ->
     gems = clampi(gems + maxi(0, gem_reward), 0, 2000000000)
     return {"coins": coins - old_coins, "stars": stars - old_stars, "gems": gems - old_gems}
 
+
+func _session_save_status() -> Dictionary:
+    var valid_board := board.size() == SIZE
+    if valid_board:
+        for row_value in board:
+            if not (row_value is Array) or row_value.size() != SIZE:
+                valid_board = false
+                break
+    var valid_state := valid_board and level >= 1 and level <= unlocked_level and moves >= 1 and moves <= 100 and target >= 1 and target <= 1000 and collected >= 0 and collected <= target and score >= 0 and target_type >= -1 and target_type < TYPES.size()
+    return {"available": valid_state and (game_active or session_available), "valid": valid_state}
+
 func _save_progress() -> bool:
     var cfg := ConfigFile.new()
     cfg.set_value("progress", "unlocked_level", unlocked_level)
@@ -302,7 +313,8 @@ func _save_progress() -> bool:
     cfg.set_value("wardrobe", "equipped_accessory", equipped_accessory)
     cfg.set_value("audio", "music_enabled", music_enabled)
     cfg.set_value("audio", "sfx_enabled", sfx_enabled)
-    var keep_session := (game_active or session_available) and board.size() == SIZE
+    var session_status: Dictionary = _session_save_status()
+    var keep_session := bool(session_status.get("available", false))
     cfg.set_value("session", "available", keep_session)
     if keep_session:
         cfg.set_value("session", "board", board.duplicate(true))
