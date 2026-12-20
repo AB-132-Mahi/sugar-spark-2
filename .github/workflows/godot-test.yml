@@ -96,11 +96,11 @@ jobs:
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
           grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
 
-      - name: Audit every level in the first 50
+      - name: Audit every level in the first 100
         run: |
           set -o pipefail
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/early_level_audit.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-early-level-audit.log
-          grep -q "Sugar Spark early-level audit passed: 300 boards across levels 1–50, with distinct regular and boss layouts." /tmp/sugar-spark-early-level-audit.log
+          grep -q "Sugar Spark early-level audit passed: 600 boards across levels 1–100, with distinct regular and boss layouts." /tmp/sugar-spark-early-level-audit.log
 
       - name: Export Android debug APK
         run: |
