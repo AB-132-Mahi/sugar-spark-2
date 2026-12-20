@@ -938,6 +938,9 @@ func _level_star_rating(remaining_moves: int) -> int:
         return 2
     return 1
 
+func _boss_victory_gem_reward(level_number: int, rating: int) -> int:
+    return 1 if level_number > 0 and level_number % 5 == 0 and rating >= 2 else 0
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
@@ -1738,7 +1741,7 @@ func _level_coin_reward(rating: int, score_value: int) -> int:
 
 func _apply_level_victory() -> int:
     var rating := _rating_for_remaining_moves(moves)
-    last_level_rewards = _add_wallet_rewards(_level_coin_reward(rating, score), rating, 1 if rating == 3 else 0)
+    last_level_rewards = _add_wallet_rewards(_level_coin_reward(rating, score), rating, maxi(1 if rating == 3 else 0, _boss_victory_gem_reward(level, rating)))
     # The global cap expands at 800 and 1,500, but never unlocks beyond 5,000.
     unlocked_level = mini(_level_cap(), maxi(unlocked_level, level + 1))
     if unlocked_level >= 100 and not rainbow_unlocked:

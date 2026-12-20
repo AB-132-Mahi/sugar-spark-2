@@ -1617,6 +1617,10 @@ func _initialize() -> void:
         push_error("Level star rating must follow the 3/2/1-star move thresholds.")
         quit(1)
         return
+    if game._boss_victory_gem_reward(5, 2) != 1 or game._boss_victory_gem_reward(10, 1) != 0 or game._boss_victory_gem_reward(4, 3) != 0:
+        push_error("Boss milestone Gem rewards must require a boss level and at least two stars.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
