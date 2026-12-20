@@ -6,6 +6,24 @@ func _initialize() -> void:
     game.grid = GridContainer.new()
     game.add_child(game.grid)
 
+    # Shared menu buttons must have a clear keyboard/controller focus state
+    # and tactile pressed styling, in addition to their normal/hover appearance.
+    var menu_button: Button = game._make_button("TEST MENU", Callable(game, "_toggle_sfx"), 48)
+    if menu_button.custom_minimum_size.y != 48 or menu_button.size_flags_horizontal != Control.SIZE_EXPAND_FILL:
+        push_error("Menu buttons must retain their requested touch height and expand to the available width.")
+        quit(1)
+        return
+    for style_name in ["normal", "hover", "pressed", "focus"]:
+        if menu_button.get_theme_stylebox(style_name) == null:
+            push_error("Menu buttons must define a visible %s interaction style." % style_name)
+            quit(1)
+            return
+    if menu_button.get_theme_color("font_color") != Color("#FFF8FF") or menu_button.get_theme_color("font_hover_color") != Color("#FFE16A"):
+        push_error("Menu button text must remain high contrast and visibly respond to hover.")
+        quit(1)
+        return
+    menu_button.free()
+
     # Boss UI labels must use real line breaks, not display literal \\n text.
     var boss_button_text: String = game._boss_level_button_text(25)
     if boss_button_text != "👑\n25" or boss_button_text.count("\n") != 1:
