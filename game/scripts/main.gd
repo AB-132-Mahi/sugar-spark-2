@@ -1463,9 +1463,24 @@ func _spawn_score_popup(points: int, point: Vector2i) -> void:
     tween.tween_property(popup, "modulate:a", 0.0, 0.42)
     tween.chain().tween_callback(popup.queue_free)
 
+func _restore_special_pieces(preserved_kinds: Array[String]) -> void:
+    if preserved_kinds.is_empty():
+        return
+    var available_cells: Array[Vector2i] = []
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if board[y][x] >= 0:
+                available_cells.append(Vector2i(x, y))
+    available_cells.shuffle()
+    for index in range(mini(preserved_kinds.size(), available_cells.size())):
+        specials[available_cells[index]] = preserved_kinds[index]
+
 func _ensure_board_playable() -> void:
     if _board_has_valid_move():
         return
+    var preserved_specials: Array[String] = []
+    for position in specials:
+        preserved_specials.append(str(specials[position]))
     for attempt in range(200):
         for y in range(SIZE):
             for x in range(SIZE):
@@ -1473,9 +1488,11 @@ func _ensure_board_playable() -> void:
                     board[y][x] = randi_range(0, TYPES.size() - 1)
         specials.clear()
         if _find_matches().is_empty() and _board_has_valid_move():
+            _restore_special_pieces(preserved_specials)
             message_label.text = "✨ Sparky refreshed the board — a new move is ready!"
             return
     if _force_playable_board():
+        _restore_special_pieces(preserved_specials)
         message_label.text = "✨ Sparky arranged a fresh move for you!"
         return
     message_label.text = "✨ Keep exploring — try a different match!"

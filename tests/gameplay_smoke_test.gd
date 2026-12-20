@@ -265,6 +265,30 @@ func _initialize() -> void:
             quit(1)
             return
 
+    # Automatic dead-board recovery must preserve earned special Sugar pieces.
+    game.board = []
+    for y in range(10):
+        var dead_row: Array = []
+        for x in range(10):
+            dead_row.append(0)
+        game.board.append(dead_row)
+    game.board[0][0] = -2
+    game.specials.clear()
+    game.specials[Vector2i(1, 1)] = "striped"
+    game.specials[Vector2i(2, 2)] = "crystal_bomb"
+    var saved_special_kinds: Array[String] = ["striped", "crystal_bomb"]
+    game.board[0][1] = 1
+    game._restore_special_pieces(saved_special_kinds)
+    if game.specials.size() != 2:
+        push_error("Board recovery must preserve all earned special Sugar pieces.")
+        quit(1)
+        return
+    for restored_position in game.specials:
+        if game.board[restored_position.y][restored_position.x] < 0:
+            push_error("Restored special Sugar must never be placed on a blocker or empty cell.")
+            quit(1)
+            return
+
     # Recovery fallback must produce a clean board with at least one legal move.
     game.board = []
     for y in range(10):
