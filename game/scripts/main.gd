@@ -1798,7 +1798,7 @@ func _apply_level_victory() -> int:
     var preview := _level_reward_preview(level, rating, score)
     last_level_rewards = _add_wallet_rewards(preview["coins"], preview["stars"], preview["gems"])
     # The global cap expands at 800 and 1,500, but never unlocks beyond 5,000.
-    unlocked_level = mini(_level_cap(), maxi(unlocked_level, level + 1))
+    unlocked_level = maxi(unlocked_level, _next_level_after_victory(level, unlocked_level))
     if unlocked_level >= 100 and not rainbow_unlocked:
         rainbow_unlocked = true
         booster_counts["rainbow"] += 1
