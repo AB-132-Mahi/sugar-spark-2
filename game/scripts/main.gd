@@ -961,6 +961,13 @@ func _retry_hint_tier(attempts: int) -> int:
 func _safe_progress_frontier(requested_level: int) -> int:
     return clampi(requested_level, 1, _level_cap())
 
+func _objective_completion_text(current: int, required: int) -> String:
+    var safe_required := maxi(1, required)
+    var safe_current := clampi(current, 0, safe_required)
+    if safe_current >= safe_required:
+        return "OBJECTIVE COMPLETE • %d / %d" % [safe_current, safe_required]
+    return "OBJECTIVE %d%% • %d / %d" % [int(float(safe_current) / float(safe_required) * 100.0), safe_current, safe_required]
+
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()

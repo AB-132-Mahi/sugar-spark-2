@@ -1648,6 +1648,10 @@ func _initialize() -> void:
         push_error("Progress frontier must follow the 5,000-level expansion.")
         quit(1)
         return
+    if game._objective_completion_text(0, 20) != "OBJECTIVE 0% • 0 / 20" or game._objective_completion_text(10, 20) != "OBJECTIVE 50% • 10 / 20" or not game._objective_completion_text(25, 20).contains("OBJECTIVE COMPLETE"):
+        push_error("Objective completion text must show bounded percentage and completed state.")
+        quit(1)
+        return
     game.free()
     print("Sugar Spark gameplay logic smoke tests passed.")
     quit(0)
