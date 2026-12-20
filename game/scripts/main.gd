@@ -1769,9 +1769,16 @@ func _rating_for_remaining_moves(remaining_moves: int) -> int:
 func _level_coin_reward(rating: int, score_value: int) -> int:
     return 50 + clampi(rating, 1, 3) * 20 + _score_coin_bonus(score_value)
 
+func _level_reward_preview(level_number: int, rating: int, score_value: int) -> Dictionary:
+    var safe_rating := clampi(rating, 1, 3)
+    var coin_reward := _level_coin_reward(safe_rating, score_value)
+    var gem_reward := maxi(1 if safe_rating == 3 else 0, _boss_victory_gem_reward(level_number, safe_rating))
+    return {"coins": coin_reward, "stars": safe_rating, "gems": gem_reward}
+
 func _apply_level_victory() -> int:
     var rating := _rating_for_remaining_moves(moves)
-    last_level_rewards = _add_wallet_rewards(_level_coin_reward(rating, score), rating, maxi(1 if rating == 3 else 0, _boss_victory_gem_reward(level, rating)))
+    var preview := _level_reward_preview(level, rating, score)
+    last_level_rewards = _add_wallet_rewards(preview["coins"], preview["stars"], preview["gems"])
     # The global cap expands at 800 and 1,500, but never unlocks beyond 5,000.
     unlocked_level = mini(_level_cap(), maxi(unlocked_level, level + 1))
     if unlocked_level >= 100 and not rainbow_unlocked:
