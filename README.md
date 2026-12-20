@@ -35,6 +35,7 @@ The workflow installs the Android SDK and Godot export templates, imports and va
 - Expanding level cap: 1,000 initially, 2,000 after level 800, 5,000 after level 1,500.
 - CI gameplay checks cover 288 deterministic board-generation cases across 12 progression milestones, including 9×9 shape, valid Sugar/special coordinates, clean starting boards, legal moves and blocker limits; they also cover swipe direction and boundary handling, milestone blockers, exact booster unlock boundaries and level-cap expansion.
 - Early-game audit checks all 200 launch-window levels across 1,200 deterministic boards, validating objective types/targets, boss move/target tuning, match-free starts, legal opening moves, blocker limits, and eight regular plus eight boss obstacle layouts.
+- Progression checkpoint audit adds 48 deterministic boards across Levels 201–5000, including the 800/1500 cap expansions and late-game milestones, checking valid objectives, move budgets, clean starts, legal opening swaps, and blocker limits.
 
 ## Deep gameplay and player-retention polish
 
