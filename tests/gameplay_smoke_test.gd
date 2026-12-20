@@ -1829,12 +1829,23 @@ func _initialize() -> void:
             game.level = stress_level
             game._create_board()
             var blocker_total := 0
+            var board_shape_valid := game.board.size() == BOARD_SIZE
             for stress_row in game.board:
+                if stress_row.size() != BOARD_SIZE:
+                    board_shape_valid = false
                 for stress_piece in stress_row:
                     if stress_piece == -2:
                         blocker_total += 1
-            if game.board.size() != BOARD_SIZE or not game._board_has_no_start_matches() or not game._board_has_valid_move() or blocker_total > 12:
-                push_error("Seed %d generated an invalid or dead 9x9 board at level %d." % [stress_seed, stress_level])
+                    elif stress_piece < 0 or stress_piece > 5:
+                        board_shape_valid = false
+            var specials_valid := true
+            for special_position in game.specials:
+                if special_position.x < 0 or special_position.x >= BOARD_SIZE or special_position.y < 0 or special_position.y >= BOARD_SIZE:
+                    specials_valid = false
+                elif game.board[special_position.y][special_position.x] < 0:
+                    specials_valid = false
+            if not board_shape_valid or not specials_valid or not game._board_has_no_start_matches() or not game._board_has_valid_move() or blocker_total > 12:
+                push_error("Seed %d generated an invalid, malformed or dead 9x9 board at level %d." % [stress_seed, stress_level])
                 quit(1)
                 return
 
