@@ -131,6 +131,8 @@ func _initialize() -> void:
         quit(1)
         return
 
+    var launch_window_boards_checked := boards_checked
+
     # Extend coverage beyond the launch window without pretending that a
     # handful of seeds replaces human balance testing. These checkpoints cover
     # chapter transitions, boss milestones, and both progression-cap expansions.
@@ -174,5 +176,5 @@ func _initialize() -> void:
     print("Sugar Spark milestone audit passed: %d deterministic boards across levels 201–5000 checkpoints." % (milestone_levels.size() * 3))
 
     game.free()
-    print("Sugar Spark early-level audit passed: %d boards across levels 1–200, with distinct regular and boss layouts." % boards_checked)
+    print("Sugar Spark early-level audit passed: %d boards across levels 1–200, with distinct regular and boss layouts." % launch_window_boards_checked)
     quit(0)
