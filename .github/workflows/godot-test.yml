@@ -68,10 +68,227 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
+      - name: Verify Android portrait and package configuration
+        run: |
+          grep -q '^window/size/viewport_width=720      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ project.godot
+          grep -q '^window/size/viewport_height=1280      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ project.godot
+          grep -q '^window/handheld/orientation=1      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ project.godot
+          grep -q '^screen/orientation=1      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ export_presets.cfg
+          grep -q '^package/unique_name="com.sugarspark.game"      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ export_presets.cfg
+          grep -q '^package/name="Sugar Spark 2.0"      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ export_presets.cfg
+
       - name: Verify 9x9 Sugar board configuration
         run: |
-          grep -q '^const SIZE := 9$' game/scripts/main.gd
-          grep -q '^const BOARD_SIZE := 9$' tests/gameplay_smoke_test.gd
+          grep -q '^const SIZE := 9      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ game/scripts/main.gd
+          grep -q '^const BOARD_SIZE := 9      - name: Import and validate project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Headless gameplay startup smoke test
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --quit-after 30
+
+      - name: Gameplay logic smoke tests
+        run: |
+          set -o pipefail
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --script res://tests/gameplay_smoke_test.gd --quit-after 120 2>&1 | tee /tmp/sugar-spark-gameplay-tests.log
+          grep -q "Sugar Spark gameplay logic smoke tests passed." /tmp/sugar-spark-gameplay-tests.log
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SugarSpark-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarSpark-Android-debug
+          path: build/SugarSpark-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ tests/gameplay_smoke_test.gd
 
       - name: Import and validate project
         run: |
