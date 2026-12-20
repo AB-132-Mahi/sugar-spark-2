@@ -1077,28 +1077,41 @@ func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
     layout.add_theme_constant_override("separation", 6)
+    # Keep the level header fixed while allowing the board, Sparky and booster
+    # controls to scroll on shorter Android displays instead of clipping.
+    var game_scroll := ScrollContainer.new()
+    game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    game_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    game_scroll.follow_focus = true
+    game_content.add_child(game_scroll)
+    var game_content := VBoxContainer.new()
+    game_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    game_content.add_theme_constant_override("separation", 6)
+    game_scroll.add_child(game_content)
     var top := HBoxContainer.new()
     top.add_child(_make_button("‹ VALLEY", _show_map, 38))
     top.add_child(_make_label("LEVEL %d" % level, 24, Color("#FFD86B")))
     top.add_child(_make_button("Ⅱ", _pause_game, 42))
     top.add_child(_make_button("❔", _show_help, 42))
     layout.add_child(top)
-    layout.add_child(_make_label(_chapter_banner_text(level), 14, Color("#BDA9E8")))
+    game_content.add_child(_make_label(_chapter_banner_text(level), 14, Color("#BDA9E8")))
     if level % 5 == 0:
         var boss_info: Dictionary = _boss_encounter_info(level)
         var boss_banner := _make_label(_boss_banner_text(str(boss_info["name"]).to_upper(), str(boss_info["clue"])), 17, Color("#FFB1D5"))
-        layout.add_child(boss_banner)
+        game_content.add_child(boss_banner)
     var wallet := _make_label("🪙 %d      💎 %d      ⭐ %d" % [coins, gems, stars], 15, Color("#D9C8FF"))
-    layout.add_child(wallet)
+    game_content.add_child(wallet)
     var hud := HBoxContainer.new()
     score_label = _make_label("SCORE 0", 16)
     moves_label = _make_label("MOVES %d" % moves, 16)
     moves_label.add_theme_color_override("font_color", _moves_status_color())
     hud.add_child(score_label)
     hud.add_child(moves_label)
-    layout.add_child(hud)
+    game_content.add_child(hud)
     goal_label = _make_label(_level_objective_text(), 18, Color("#FFE16A"))
-    layout.add_child(goal_label)
+    game_content.add_child(goal_label)
     objective_progress = ProgressBar.new()
     objective_progress.custom_minimum_size = Vector2(0, 12)
     objective_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1114,7 +1127,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     progress_fill.set_corner_radius_all(8)
     objective_progress.add_theme_stylebox_override("background", progress_background)
     objective_progress.add_theme_stylebox_override("fill", progress_fill)
-    layout.add_child(objective_progress)
+    game_content.add_child(objective_progress)
     board_panel = PanelContainer.new()
     board_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     var panel_style := StyleBoxFlat.new()
@@ -1123,7 +1136,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     panel_style.set_border_width_all(2)
     panel_style.border_color = Color("#765CA8")
     board_panel.add_theme_stylebox_override("panel", panel_style)
-    layout.add_child(board_panel)
+    game_content.add_child(board_panel)
     grid = GridContainer.new()
     grid.columns = SIZE
     grid.add_theme_constant_override("h_separation", 2)
@@ -1141,10 +1154,10 @@ func _show_game(rebuild_board: bool = true) -> void:
     message_label = _make_label("Sparky • %s • %s: Let's make some magic, Champion!" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 16, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     sparky_row.add_child(message_label)
-    layout.add_child(sparky_row)
+    game_content.add_child(sparky_row)
     if _should_show_adaptive_hint():
-        layout.add_child(_make_label("💡 SPARKY'S EXTRA HELP: " + _adaptive_hint_text(failed_attempts), 15, Color("#FFE16A")))
-    layout.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
+        game_content.add_child(_make_label("💡 SPARKY'S EXTRA HELP: " + _adaptive_hint_text(failed_attempts), 15, Color("#FFE16A")))
+    game_content.add_child(_make_label("TAP TWO NEIGHBOURING SUGAR PIECES TO SWAP", 13, Color("#D9C8FF")))
     var tools := HBoxContainer.new()
     tools.add_child(_make_button("💡 HINT", _give_hint, 42))
     var shuffle_unlocked := _is_booster_unlocked("shuffle")
@@ -1155,7 +1168,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     var hammer_button := _make_button("🔨 HAMMER ×%d" % booster_counts["hammer"] if hammer_unlocked else "🔒 HAMMER • LV50", _use_hammer, 42)
     hammer_button.disabled = not hammer_unlocked
     tools.add_child(hammer_button)
-    layout.add_child(tools)
+    game_content.add_child(tools)
     var power_tools := HBoxContainer.new()
     var rainbow_available := _is_booster_unlocked("rainbow") and rainbow_unlocked
     var nova_available := _is_booster_unlocked("nova") and nova_unlocked
@@ -1167,9 +1180,9 @@ func _show_game(rebuild_board: bool = true) -> void:
     var nova_button := _make_button(nova_text, _use_crystal_nova, 42)
     nova_button.disabled = not nova_available
     power_tools.add_child(nova_button)
-    layout.add_child(power_tools)
-    layout.add_child(_make_label(_booster_progress_text(), 14, Color("#D9C8FF")))
-    layout.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
+    game_content.add_child(power_tools)
+    game_content.add_child(_make_label(_booster_progress_text(), 14, Color("#D9C8FF")))
+    game_content.add_child(_make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 44))
 
 func _pause_game_state() -> void:
     game_active = false
