@@ -1829,7 +1829,7 @@ func _initialize() -> void:
             game.level = stress_level
             game._create_board()
             var blocker_total := 0
-            var board_shape_valid := game.board.size() == BOARD_SIZE
+            var board_shape_valid: bool = game.board.size() == BOARD_SIZE
             for stress_row in game.board:
                 if stress_row.size() != BOARD_SIZE:
                     board_shape_valid = false
@@ -1838,7 +1838,7 @@ func _initialize() -> void:
                         blocker_total += 1
                     elif stress_piece < 0 or stress_piece > 5:
                         board_shape_valid = false
-            var specials_valid := true
+            var specials_valid: bool = true
             for special_position in game.specials:
                 if special_position.x < 0 or special_position.x >= BOARD_SIZE or special_position.y < 0 or special_position.y >= BOARD_SIZE:
                     specials_valid = false
