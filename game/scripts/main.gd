@@ -644,6 +644,8 @@ func _style_level_map_button(button: Button, number: int) -> void:
         base.bg_color = Color("#6B4A19")
         base.border_color = Color("#FFE16A")
         button.add_theme_color_override("font_color", Color("#FFF5C2"))
+    if number == unlocked_level:
+        base.set_border_width_all(4)
     var hover := base.duplicate()
     hover.bg_color = base.bg_color.lightened(0.16)
     var pressed := base.duplicate()

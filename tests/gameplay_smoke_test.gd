@@ -119,6 +119,12 @@ func _initialize() -> void:
         push_error("Level map must visually distinguish completed, current frontier, and locked nodes.")
         quit(1)
         return
+    if frontier_map_button.get_theme_stylebox("normal").border_width_left != 4 or cleared_map_button.get_theme_stylebox("normal").border_width_left != 2:
+        push_error("The current level must have a stronger outline than completed map nodes.")
+        quit(1)
+        return
+        quit(1)
+        return
     cleared_map_button.free()
     frontier_map_button.free()
     locked_map_button.free()
