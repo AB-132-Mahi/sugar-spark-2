@@ -1,6 +1,6 @@
 extends SceneTree
 
-const BOARD_SIZE := 10
+const BOARD_SIZE := 9
 
 func _initialize() -> void:
     # Android release configuration must remain portrait-first and use the stable package ID.
@@ -254,7 +254,7 @@ func _initialize() -> void:
     game._create_board()
     game._create_board_cells()
     if game.board.size() != BOARD_SIZE or game.grid.columns != BOARD_SIZE or not game._find_matches().is_empty() or not game._board_has_valid_move():
-        push_error("Level 4 board must be 10x10, match-free at start, and have a legal move.")
+        push_error("Level 4 board must be 9x9, match-free at start, and have a legal move.")
         quit(1)
         return
 
@@ -1853,13 +1853,13 @@ func _initialize() -> void:
         quit(1)
         return
     # Representative level-generation sweep across every progression band.
-    # Every sampled board must be 10x10, start without a free match, and retain
+    # Every sampled board must be 9x9, start without a free match, and retain
     # at least one legal swap, including boss and cap-expansion milestones.
     for sampled_level in [1, 2, 9, 10, 11, 20, 50, 100, 101, 250, 500, 799, 800, 801, 999, 1000, 1001, 1499, 1500, 1501, 1999, 2000, 2001, 2500, 3000, 4000, 4999, 5000]:
         game.level = sampled_level
         game._create_board()
         if game.board.size() != BOARD_SIZE or not game._board_has_no_start_matches() or not game._board_has_valid_move():
-            push_error("Generated level %d must be a clean, playable 10x10 board." % sampled_level)
+            push_error("Generated level %d must be a clean, playable 9x9 board." % sampled_level)
             quit(1)
             return
 
@@ -1934,7 +1934,7 @@ func _initialize() -> void:
                 elif game.board[special_position.y][special_position.x] < 0:
                     specials_valid = false
             if not board_shape_valid or not specials_valid or not game._board_has_no_start_matches() or not game._board_has_valid_move() or blocker_total > 12:
-                push_error("Seed %d generated an invalid, malformed or dead 10x10 board at level %d." % [stress_seed, stress_level])
+                push_error("Seed %d generated an invalid, malformed or dead 9x9 board at level %d." % [stress_seed, stress_level])
                 quit(1)
                 return
 
