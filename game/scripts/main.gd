@@ -1,6 +1,6 @@
 extends Control
 
-const SIZE := 10
+const SIZE := 9
 const MAP_PAGE_SIZE := 100
 const TYPES := ["◆", "●", "✦", "♦", "★", "⬟"]
 const TYPE_NAMES := ["AZURE", "ROSE", "AMBER", "VIOLET", "MINT", "CORAL"]
@@ -453,7 +453,7 @@ func _play_sfx(stream: AudioStream) -> void:
 
 func _animate_sparky_idle(character: Control, strength: float = 0.025) -> void:
     # A soft breathing pulse with a tiny side-to-side sway keeps Sparky lively
-    # without pulling attention away from the 10x10 board.
+    # without pulling attention away from the 9x9 board.
     character.pivot_offset = character.custom_minimum_size / 2.0
     var idle_tween := character.create_tween()
     idle_tween.set_loops()
@@ -1311,7 +1311,7 @@ func _create_board_cells() -> void:
         for x in range(SIZE):
             var cell := Button.new()
             # Fit all ten columns inside portrait safe width, including narrow 360px phones.
-            # A 30px minimum keeps the 10x10 board compact on narrow portrait devices;
+            # A 30px minimum keeps the 9x9 board compact on narrow portrait devices;
             # keep tiles comfortably tappable while reserving room for panel padding and margins.
             # Tests may construct cells off-tree, so use a conservative compact fallback there.
             var viewport_width := get_viewport_rect().size.x if is_inside_tree() else 360.0
@@ -1553,8 +1553,8 @@ func _is_booster_unlocked(booster_name: String, at_level: int = -1) -> bool:
     return checked_level >= _booster_unlock_level(booster_name)
 
 func _level_target_for_level(level_number: int, colour_goal: bool = false) -> int:
-    # Scale collection goals to the playable board area so 10x10 levels keep
-    # the same challenge density as the original 10x10 tuning.
+    # Scale collection goals to the playable board area so 9x9 levels keep
+    # the same challenge density as the original 9x9 tuning.
     var safe_level := maxi(1, level_number)
     var base_target := 0
     if colour_goal:
