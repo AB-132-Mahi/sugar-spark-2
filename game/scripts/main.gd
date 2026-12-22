@@ -74,6 +74,7 @@ var sparky_reaction_tween: Tween
 var grid: GridContainer
 var board_panel: PanelContainer
 var root_layout: VBoxContainer
+var shared_cell_style: StyleBoxFlat
 
 func _input(event: InputEvent) -> void:
     if not game_active or resolving_turn:
@@ -163,6 +164,7 @@ func _consume_application_pause() -> bool:
     return true
 
 func _ready() -> void:
+    shared_cell_style = _cell_style()
     get_tree().set_quit_on_go_back(false)
     randomize()
     _load_progress()
@@ -1351,7 +1353,8 @@ func _refresh_board() -> void:
         return
     # Reuse one immutable visual style for every tile and state. Creating
     # three StyleBox resources per tile on every tap caused avoidable churn.
-    var shared_cell_style := _cell_style()
+    if shared_cell_style == null:
+        shared_cell_style = _cell_style()
     for y in range(SIZE):
         for x in range(SIZE):
             var piece: int = board[y][x]
@@ -1692,6 +1695,7 @@ func _special_kind_for_matches(matches: Dictionary) -> String:
 
 func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
+    var settle_positions := {}
     var score_before := score
     # Only the player's direct swap may create a new special; cascades must not reuse its old cell.
     var special_creation_point := last_swap_to
@@ -1780,6 +1784,8 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             await get_tree().create_timer(0.07).timeout
         var broken_blockers := {}
         for point in clear_set:
+            if board[point.y][point.x] >= 0:
+                settle_positions[point] = true
             if board[point.y][point.x] == -2:
                 broken_blockers[point] = true
                 continue
@@ -1816,6 +1822,34 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
     if collected < target and moves > 0:
         _ensure_board_playable()
     _refresh_board()
+    # Newly dropped sugar gets a short settle bounce; cap concurrent tweens
+    # so cascades remain light on mobile devices.
+    if settle_positions.size() <= 18:
+        var settle_tween := create_tween()
+        settle_tween.set_parallel(true)
+        for point in settle_positions:
+            if point.y >= 0 and point.y < cells.size() and point.x >= 0 and point.x < cells[point.y].size():
+                var dropped_cell: Button = cells[point.y][point.x]
+                dropped_cell.pivot_offset = dropped_cell.size / 2.0
+                dropped_cell.scale = Vector2(0.78, 0.78)
+                settle_tween.tween_property(dropped_cell, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    _animate_special_cells()
+
+func _animate_special_cells() -> void:
+    var animated := 0
+    var pulse := create_tween()
+    pulse.set_parallel(true)
+    for point in specials:
+        if animated >= 6:
+            break
+        if point.y < 0 or point.y >= cells.size() or point.x < 0 or point.x >= cells[point.y].size():
+            continue
+        var special_cell: Button = cells[point.y][point.x]
+        special_cell.pivot_offset = special_cell.size / 2.0
+        special_cell.scale = Vector2(0.92, 0.92)
+        pulse.tween_property(special_cell, "scale", Vector2(1.08, 1.08), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        pulse.tween_property(special_cell, "scale", Vector2.ONE, 0.16).set_delay(0.16)
+        animated += 1
 
 func _celebrate_combo(chain: int, points_earned: int) -> void:
     _react_sparky("mega" if chain >= 5 else "cheer")
