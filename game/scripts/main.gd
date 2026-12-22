@@ -56,6 +56,9 @@ var equipped_accessory := 0
 var music_enabled := true
 var sfx_enabled := true
 var music_player: AudioStreamPlayer
+var music_theme_tween: Tween
+var music_mode := "ambient"
+var active_event_music := "meadow"
 var game_active := false
 var resolving_turn := false
 var session_available := false
@@ -176,6 +179,7 @@ func _ready() -> void:
     add_child(music_player)
     if music_enabled:
         music_player.play()
+    _apply_event_music_theme()
     _show_home()
 
 func _load_progress() -> void:
@@ -450,6 +454,62 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.add_theme_color_override("font_pressed_color", Color("#FFFFFF"))
     button.pressed.connect(callback)
     return button
+
+func _event_music_theme_for_date(month: int, day: int) -> String:
+    # Seasonal arrangements are selected automatically; dates use broad
+    # festival windows so the soundtrack changes during the celebration.
+    if month == 12 and day >= 15:
+        return "christmas"
+    if month == 10 and day >= 20 and day <= 31:
+        return "halloween"
+    if month == 3 and day >= 1 and day <= 20:
+        return "holi"
+    if (month == 10 and day >= 1 and day <= 15) or (month == 11 and day <= 5):
+        return "diwali"
+    if (month == 10 and day >= 15) or (month == 11 and day >= 5 and day <= 20):
+        return "chhath"
+    if (month == 1 and day >= 20) or (month == 2 and day <= 20):
+        return "lunar_new_year"
+    return "meadow"
+
+func _music_profile_for_theme(theme: String) -> Dictionary:
+    # Pitch and level variations create a gentle seasonal colour while keeping
+    # the soundtrack soft enough for long mobile play sessions.
+    match theme:
+        "christmas": return {"pitch": 0.94, "volume": -21.0}
+        "halloween": return {"pitch": 0.88, "volume": -22.0}
+        "holi": return {"pitch": 1.08, "volume": -19.0}
+        "diwali": return {"pitch": 1.04, "volume": -19.5}
+        "chhath": return {"pitch": 0.97, "volume": -21.0}
+        "lunar_new_year": return {"pitch": 1.12, "volume": -19.0}
+        _: return {"pitch": 1.0, "volume": -20.0}
+
+func _apply_event_music_theme() -> void:
+    var date := Time.get_date_dict_from_system()
+    active_event_music = _event_music_theme_for_date(int(date.get("month", 1)), int(date.get("day", 1)))
+    _set_music_theme(active_event_music)
+
+func _set_music_theme(theme: String) -> void:
+    if not is_instance_valid(music_player):
+        return
+    var profile := _music_profile_for_theme(theme)
+    music_mode = theme
+    music_player.pitch_scale = float(profile["pitch"])
+    music_player.volume_db = float(profile["volume"])
+
+func _play_booster_music() -> void:
+    if not music_enabled or not is_instance_valid(music_player):
+        return
+    if music_theme_tween != null and music_theme_tween.is_running():
+        music_theme_tween.kill()
+    music_mode = "booster"
+    music_player.pitch_scale = 1.22
+    music_player.volume_db = -16.5
+    music_theme_tween = create_tween()
+    music_theme_tween.tween_interval(2.8)
+    music_theme_tween.tween_callback(func() -> void:
+        _set_music_theme(active_event_music)
+    )
 
 func _play_sfx(stream: AudioStream) -> void:
     if not sfx_enabled:
@@ -2253,6 +2313,7 @@ func _use_shuffle() -> void:
         _refresh_board()
         return
     booster_counts["shuffle"] -= 1
+    _play_booster_music()
     _save_progress()
     _refresh_board()
     message_label.text = "✨ Fresh Sugar board! No auto-matches—your next move is ready!"
@@ -2289,6 +2350,7 @@ func _use_hammer() -> void:
         return
     var target_cell := selected
     booster_counts["hammer"] -= 1
+    _play_booster_music()
     _save_progress()
     selected = Vector2i(-1, -1)
     moves -= 1
@@ -2327,6 +2389,7 @@ func _use_rainbow_burst() -> void:
     if not _booster_can_be_used("rainbow", level, int(booster_counts["rainbow"]), _is_valid_sugar_cell(selected), rainbow_unlocked, game_active):
         return
     booster_counts["rainbow"] -= 1
+    _play_booster_music()
     _save_progress()
     var colour: int = board[selected.y][selected.x]
     var burst_cells := {}
@@ -2355,6 +2418,7 @@ func _use_crystal_nova() -> void:
     if not _booster_can_be_used("nova", level, int(booster_counts["nova"]), _is_valid_sugar_cell(selected), nova_unlocked, game_active):
         return
     booster_counts["nova"] -= 1
+    _play_booster_music()
     _save_progress()
     var nova_cells := {}
     for y in range(maxi(0, selected.y - 1), mini(SIZE, selected.y + 2)):
