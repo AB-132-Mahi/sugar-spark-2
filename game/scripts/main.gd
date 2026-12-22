@@ -1790,6 +1790,12 @@ func _special_kind_for_matches(matches: Dictionary) -> String:
         return "striped"
     return ""
 
+func _match_clear_delay(point: Vector2i, origin: Vector2i) -> float:
+    # A tiny distance-based ripple makes clears read as one magical burst,
+    # without creating separate tweens or expensive per-tile particles.
+    var distance := absi(point.x - origin.x) + absi(point.y - origin.y)
+    return minf(float(distance) * 0.012, 0.072)
+
 func _resolve_matches(forced: Dictionary = {}) -> void:
     var chain := 0
     var settle_positions := {}
@@ -1870,12 +1876,17 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
         if clear_set.size() <= 18 and cells.size() == SIZE:
             var clear_tween := create_tween()
             clear_tween.set_parallel(true)
+            var ripple_origin: Vector2i = special_creation_point if special_creation_point.x >= 0 else clear_set.keys()[0]
             for point in clear_set:
                 if point.y >= 0 and point.y < cells.size() and point.x >= 0 and point.x < cells[point.y].size():
                     var matched_cell: Button = cells[point.y][point.x]
+                    var ripple_delay := _match_clear_delay(point, ripple_origin)
                     matched_cell.pivot_offset = matched_cell.size / 2.0
-                    clear_tween.tween_property(matched_cell, "scale", Vector2(0.18, 0.18), 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-                    clear_tween.tween_property(matched_cell, "modulate:a", 0.12, 0.13)
+                    matched_cell.rotation = 0.0
+                    clear_tween.tween_property(matched_cell, "scale", Vector2(0.18, 0.18), 0.13).set_delay(ripple_delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+                    clear_tween.tween_property(matched_cell, "modulate:a", 0.12, 0.13).set_delay(ripple_delay)
+                    clear_tween.tween_property(matched_cell, "rotation", 0.10, 0.07).set_delay(ripple_delay)
+                    clear_tween.tween_property(matched_cell, "rotation", 0.0, 0.06).set_delay(ripple_delay + 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
             await clear_tween.finished
         else:
             await get_tree().create_timer(0.07).timeout
