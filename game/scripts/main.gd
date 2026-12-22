@@ -752,7 +752,7 @@ func _style_level_map_button(button: Button, number: int) -> void:
     var base := StyleBoxFlat.new()
     # Round, luminous level markers read as trail nodes on portrait mobile screens.
     base.set_corner_radius_all(25)
-    base.set_border_width_all(3)
+    base.set_border_width_all(2)
     base.shadow_color = Color("#160A2A99")
     base.shadow_size = 5
     base.shadow_offset = Vector2(0, 3)
@@ -762,12 +762,12 @@ func _style_level_map_button(button: Button, number: int) -> void:
         base.border_color = Color("#65547D")
         button.add_theme_color_override("font_color", Color("#B9A8D0"))
     elif state == "CLEARED":
-        base.bg_color = Color("#2489A8")
-        base.border_color = Color("#9AF0FF")
+        base.bg_color = Color("#245B73")
+        base.border_color = Color("#55D6FF")
         button.add_theme_color_override("font_color", Color("#E8FAFF"))
     else:
-        base.bg_color = Color("#B87A22")
-        base.border_color = Color("#FFF0A0")
+        base.bg_color = Color("#6B4A19")
+        base.border_color = Color("#FFE16A")
         button.add_theme_color_override("font_color", Color("#FFF5C2"))
     if number == unlocked_level:
         base.set_border_width_all(4)
