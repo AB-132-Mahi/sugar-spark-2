@@ -420,18 +420,25 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 16)
+    # Raised jewel-like buttons: bright rim, soft drop shadow, clear press state.
     var normal := StyleBoxFlat.new()
-    normal.bg_color = Color("#50368A")
-    normal.set_corner_radius_all(14)
+    normal.bg_color = Color("#3E79B8")
+    normal.set_corner_radius_all(18)
     normal.set_border_width_all(2)
-    normal.border_color = Color("#A98BE8")
+    normal.border_color = Color("#9DEBFF")
+    normal.shadow_color = Color("#120B2A88")
+    normal.shadow_size = 5
+    normal.shadow_offset = Vector2(0, 3)
     var hover := normal.duplicate()
-    hover.bg_color = Color("#6949AA")
+    hover.bg_color = Color("#5599D8")
+    hover.border_color = Color("#D7FAFF")
     var pressed_style := normal.duplicate()
-    pressed_style.bg_color = Color("#392365")
+    pressed_style.bg_color = Color("#27517F")
+    pressed_style.shadow_size = 1
+    pressed_style.shadow_offset = Vector2(0, 1)
     pressed_style.border_color = Color("#FFE16A")
     var focus_style := normal.duplicate()
-    focus_style.bg_color = Color("#50368A")
+    focus_style.bg_color = Color("#3E79B8")
     focus_style.set_border_width_all(3)
     focus_style.border_color = Color("#FFE16A")
     button.add_theme_stylebox_override("normal", normal)
@@ -744,20 +751,23 @@ func _style_level_map_button(button: Button, number: int) -> void:
     # Distinguish cleared, current-frontier and locked nodes at a glance.
     var base := StyleBoxFlat.new()
     # Round, luminous level markers read as trail nodes on portrait mobile screens.
-    base.set_corner_radius_all(22)
-    base.set_border_width_all(2)
+    base.set_corner_radius_all(25)
+    base.set_border_width_all(3)
+    base.shadow_color = Color("#160A2A99")
+    base.shadow_size = 5
+    base.shadow_offset = Vector2(0, 3)
     var state := _level_map_state_text(number, unlocked_level)
     if state == "LOCKED":
         base.bg_color = Color("#302448")
         base.border_color = Color("#65547D")
         button.add_theme_color_override("font_color", Color("#B9A8D0"))
     elif state == "CLEARED":
-        base.bg_color = Color("#245B73")
-        base.border_color = Color("#55D6FF")
+        base.bg_color = Color("#2489A8")
+        base.border_color = Color("#9AF0FF")
         button.add_theme_color_override("font_color", Color("#E8FAFF"))
     else:
-        base.bg_color = Color("#6B4A19")
-        base.border_color = Color("#FFE16A")
+        base.bg_color = Color("#B87A22")
+        base.border_color = Color("#FFF0A0")
         button.add_theme_color_override("font_color", Color("#FFF5C2"))
     if number == unlocked_level:
         base.set_border_width_all(4)
@@ -1411,11 +1421,17 @@ func _refresh_board() -> void:
         objective_progress.value = _objective_progress_percent()
 
 func _cell_style() -> StyleBoxFlat:
+    # Glossy raised crystal tray with luminous edges and a soft jewel shadow.
+    # Individual sugar sprites supply their own highlights; this tray adds depth
+    # without expensive per-cell shaders or materials on Android.
     var style := StyleBoxFlat.new()
-    style.bg_color = Color("#34245B")
-    style.set_corner_radius_all(7)
-    style.set_border_width_all(1)
-    style.border_color = Color("#765CA8")
+    style.bg_color = Color("#4C3B82")
+    style.set_corner_radius_all(8)
+    style.set_border_width_all(2)
+    style.border_color = Color("#A8D9FF")
+    style.shadow_color = Color("#10092188")
+    style.shadow_size = 2
+    style.shadow_offset = Vector2(0, 2)
     return style
 
 func _on_cell_pressed(x: int, y: int) -> void:
