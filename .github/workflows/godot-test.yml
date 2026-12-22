@@ -1,4 +1,5 @@
 name: Sugar Spark Android APK Build
+# Builds and validates the installable portrait Android debug APK on every main update.
 
 concurrency:
   group: sugar-spark-android-${{ github.ref }}-${{ github.sha }}
