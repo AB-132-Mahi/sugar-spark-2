@@ -514,11 +514,13 @@ func _initialize() -> void:
     game.specials.clear()
     game.specials[combo_a] = "magic_star"
     game.specials[combo_b] = "magic_star"
+    game.board[0][0] = -2
     var double_magic_star: Dictionary = game._special_combo_forced(combo_a, combo_b)
     if double_magic_star.size() != BOARD_SIZE * BOARD_SIZE - 1 or double_magic_star.has(Vector2i(0, 0)):
         push_error("Magic Star + Magic Star must sweep the whole board while preserving blockers.")
         quit(1)
         return
+    game.board[0][0] = 0
 
     game.specials.clear()
     game.specials[combo_a] = "crystal_bomb"
