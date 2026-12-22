@@ -1928,6 +1928,19 @@ func _initialize() -> void:
         push_error("Moving the device clock backwards must not reopen a daily reward.")
         quit(1)
         return
+    # Ambient and festival soundtrack profiles stay distinct and softly mixed.
+    if game._event_music_theme_for_date(12, 24) != "christmas" or game._event_music_theme_for_date(10, 25) != "halloween" or game._event_music_theme_for_date(3, 10) != "holi" or game._event_music_theme_for_date(11, 2) != "diwali" or game._event_music_theme_for_date(11, 12) != "chhath" or game._event_music_theme_for_date(2, 8) != "lunar_new_year" or game._event_music_theme_for_date(6, 10) != "meadow":
+        push_error("Seasonal music theme selection must cover each festival window and return to the calm meadow theme.")
+        quit(1)
+        return
+    var meadow_music: Dictionary = game._music_profile_for_theme("meadow")
+    var christmas_music: Dictionary = game._music_profile_for_theme("christmas")
+    var holi_music: Dictionary = game._music_profile_for_theme("holi")
+    if meadow_music["pitch"] == christmas_music["pitch"] or meadow_music["pitch"] == holi_music["pitch"] or meadow_music["volume"] > -18.0:
+        push_error("Seasonal music profiles must be distinct and the default ambient mix must stay gentle.")
+        quit(1)
+        return
+
     if game._daily_reward_coins_for_streak(1) != 125 or game._daily_reward_coins_for_streak(36500) != 912600:
         push_error("Daily coin rewards must scale predictably and clamp the streak.")
         quit(1)
