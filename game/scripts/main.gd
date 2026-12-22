@@ -1395,7 +1395,7 @@ func _refresh_board() -> void:
                     cell.text = "🌟"
             cell.add_theme_color_override("font_color", COLORS[piece])
             cell.add_theme_color_override("font_hover_color", Color.WHITE)
-            cell.add_theme_stylebox_override("normal", _cell_style())
+            cell.add_theme_stylebox_override("normal", shared_cell_style)
             cell.add_theme_stylebox_override("hover", shared_cell_style)
             cell.add_theme_stylebox_override("pressed", shared_cell_style)
             cell.modulate = Color("#FFE16A") if selected == Vector2i(x, y) else Color.WHITE
@@ -1764,7 +1764,20 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             specials[keep] = create_kind
         # Avoid spawning dozens of simultaneous tweens on mobile GPUs.
         # Resolve the board state in one batch, then redraw the 9x9 grid once.
-        await get_tree().create_timer(0.07).timeout
+        # Animate normal match clears with one shared tween. Large special
+        # blasts skip per-cell animation to protect mobile frame rate.
+        if clear_set.size() <= 18 and cells.size() == SIZE:
+            var clear_tween := create_tween()
+            clear_tween.set_parallel(true)
+            for point in clear_set:
+                if point.y >= 0 and point.y < cells.size() and point.x >= 0 and point.x < cells[point.y].size():
+                    var matched_cell: Button = cells[point.y][point.x]
+                    matched_cell.pivot_offset = matched_cell.size / 2.0
+                    clear_tween.tween_property(matched_cell, "scale", Vector2(0.18, 0.18), 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+                    clear_tween.tween_property(matched_cell, "modulate:a", 0.12, 0.13)
+            await clear_tween.finished
+        else:
+            await get_tree().create_timer(0.07).timeout
         var broken_blockers := {}
         for point in clear_set:
             if board[point.y][point.x] == -2:
