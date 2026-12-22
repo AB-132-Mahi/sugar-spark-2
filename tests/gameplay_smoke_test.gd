@@ -496,6 +496,22 @@ func _initialize() -> void:
                 return
 
     game.specials.clear()
+    game.specials[combo_a] = "fire"
+    game.specials[combo_b] = "fire"
+    var double_fire: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_fire.size() < 25:
+        push_error("Fire + Fire must create overlapping expanded sugar bursts.")
+        quit(1)
+        return
+    game.board[0][0] = -2
+    var double_fire_with_blocker: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_fire_with_blocker.has(Vector2i(0, 0)):
+        push_error("Fire + Fire must respect stone blockers.")
+        quit(1)
+        return
+    game.board[0][0] = 0
+
+    game.specials.clear()
     game.specials[combo_a] = "striped"
     game.specials[combo_b] = "wrapped"
     var stripe_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
