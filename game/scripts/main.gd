@@ -1079,47 +1079,30 @@ func _show_game(rebuild_board: bool = true) -> void:
     var layout := _make_layout()
     layout.add_theme_constant_override("separation", 5)
 
-    # Fixed, compact navigation stays at the TOP of the screen. Previously it
-    # was appended after the scroll container, pushing the controls below it.
+    # Compact fixed portrait layout: the board owns the screen, not a scroll view.
     var top := HBoxContainer.new()
-    top.add_theme_constant_override("separation", 5)
-    var valley_button := _make_button("‹ VALLEY", _show_map, 40)
-    valley_button.add_theme_font_size_override("font_size", 13)
-    top.add_child(valley_button)
-    var level_label := _make_label("LEVEL %d" % level, 20, Color("#FFD86B"))
+    top.add_theme_constant_override("separation", 6)
+    var level_label := _make_label("SUGAR VALLEY  •  LEVEL %d" % level, 15, Color("#FFD86B"))
     level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(level_label)
-    var pause_button := _make_button("Ⅱ", _pause_game, 40)
-    pause_button.custom_minimum_size.x = 46
+    var valley_button := _make_button("⌂", _show_map, 34)
+    valley_button.custom_minimum_size.x = 42
+    valley_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+    valley_button.add_theme_font_size_override("font_size", 18)
+    top.add_child(valley_button)
+    var pause_button := _make_button("Ⅱ", _pause_game, 34)
+    pause_button.custom_minimum_size.x = 42
     pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
     top.add_child(pause_button)
-    var help_button := _make_button("?", _show_help, 40)
-    help_button.custom_minimum_size.x = 46
+    var help_button := _make_button("?", _show_help, 34)
+    help_button.custom_minimum_size.x = 42
     help_button.size_flags_horizontal = Control.SIZE_SHRINK_END
     top.add_child(help_button)
     layout.add_child(top)
 
-    # Only the game content scrolls; navigation remains visible at all times.
-    var game_scroll := ScrollContainer.new()
-    game_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    game_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    game_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    game_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-    game_scroll.follow_focus = true
-    layout.add_child(game_scroll)
-
-    var game_content := VBoxContainer.new()
-    game_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    game_content.add_theme_constant_override("separation", 4)
-    game_scroll.add_child(game_content)
-
-    game_content.add_child(_make_label(_chapter_banner_text(level), 13, Color("#BDA9E8")))
-    if level % 5 == 0:
-        var boss_info: Dictionary = _boss_encounter_info(level)
-        game_content.add_child(_make_label(_boss_banner_text(str(boss_info["name"]).to_upper(), str(boss_info["clue"])), 14, Color("#FFB1D5")))
-
-    var wallet := _make_label("🪙 %d     💎 %d     ⭐ %d" % [coins, gems, stars], 14, Color("#D9C8FF"))
-    game_content.add_child(wallet)
+    var wallet := _make_label("🪙 %d       💎 %d       ⭐ %d" % [coins, gems, stars], 13, Color("#D9C8FF"))
+    wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    layout.add_child(wallet)
 
     var hud := HBoxContainer.new()
     hud.add_theme_constant_override("separation", 8)
@@ -1131,12 +1114,13 @@ func _show_game(rebuild_board: bool = true) -> void:
     moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hud.add_child(score_label)
     hud.add_child(moves_label)
-    game_content.add_child(hud)
+    layout.add_child(hud)
 
-    goal_label = _make_label(_level_objective_text(), 16, Color("#FFE16A"))
-    game_content.add_child(goal_label)
+    goal_label = _make_label(_level_objective_text(), 15, Color("#FFE16A"))
+    goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    layout.add_child(goal_label)
     objective_progress = ProgressBar.new()
-    objective_progress.custom_minimum_size = Vector2(0, 10)
+    objective_progress.custom_minimum_size = Vector2(0, 9)
     objective_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     objective_progress.min_value = 0
     objective_progress.max_value = 100
@@ -1150,17 +1134,17 @@ func _show_game(rebuild_board: bool = true) -> void:
     progress_fill.set_corner_radius_all(8)
     objective_progress.add_theme_stylebox_override("background", progress_background)
     objective_progress.add_theme_stylebox_override("fill", progress_fill)
-    game_content.add_child(objective_progress)
+    layout.add_child(objective_progress)
 
     board_panel = PanelContainer.new()
     board_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     var panel_style := StyleBoxFlat.new()
     panel_style.bg_color = Color("#261747")
-    panel_style.set_corner_radius_all(12)
+    panel_style.set_corner_radius_all(10)
     panel_style.set_border_width_all(2)
-    panel_style.border_color = Color("#765CA8")
+    panel_style.border_color = Color("#9877D6")
     board_panel.add_theme_stylebox_override("panel", panel_style)
-    game_content.add_child(board_panel)
+    layout.add_child(board_panel)
 
     grid = GridContainer.new()
     grid.columns = SIZE
@@ -1172,54 +1156,52 @@ func _show_game(rebuild_board: bool = true) -> void:
     else:
         _create_board_cells()
 
+    # Sparky is a slim companion strip; no large panel competes with the board.
     var sparky_row := HBoxContainer.new()
-    sparky_row.add_theme_constant_override("separation", 6)
-    var sparky_avatar := _make_sparky_avatar(Vector2(54, 70), 18)
+    sparky_row.add_theme_constant_override("separation", 5)
+    var sparky_avatar := _make_sparky_avatar(Vector2(38, 44), 14)
     sparky_row.add_child(sparky_avatar)
-    _animate_sparky_idle(sparky_avatar, 0.02)
-    message_label = _make_label("Sparky: Let's make some magic!", 13, Color("#FFD86B"))
+    _animate_sparky_idle(sparky_avatar, 0.015)
+    message_label = _make_label("Sparky: Let's make some magic!", 12, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     sparky_row.add_child(message_label)
-    game_content.add_child(sparky_row)
+    layout.add_child(sparky_row)
 
-    if _should_show_adaptive_hint():
-        game_content.add_child(_make_label("💡 SPARKY'S HELP: " + _adaptive_hint_text(failed_attempts), 13, Color("#FFE16A")))
-    game_content.add_child(_make_label("SWAP TWO NEIGHBOURING PIECES", 12, Color("#D9C8FF")))
-
+    # One compact booster rail replaces the oversized three-button footer.
     var tools := HBoxContainer.new()
-    tools.add_theme_constant_override("separation", 5)
-    var hint_button := _make_button("💡 HINT", _give_hint, 38)
-    hint_button.add_theme_font_size_override("font_size", 12)
+    tools.add_theme_constant_override("separation", 4)
+    var hint_button := _make_button("✦ HINT", _give_hint, 34)
+    hint_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(hint_button)
     var shuffle_unlocked := _is_booster_unlocked("shuffle")
-    var shuffle_button := _make_button("🔀 ×%d" % booster_counts["shuffle"] if shuffle_unlocked else "🔒 LV20", _use_shuffle, 38)
+    var shuffle_button := _make_button("↻ %d" % booster_counts["shuffle"] if shuffle_unlocked else "🔒20", _use_shuffle, 34)
     shuffle_button.disabled = not shuffle_unlocked
-    shuffle_button.add_theme_font_size_override("font_size", 12)
+    shuffle_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(shuffle_button)
     var hammer_unlocked := _is_booster_unlocked("hammer")
-    var hammer_button := _make_button("🔨 ×%d" % booster_counts["hammer"] if hammer_unlocked else "🔒 LV50", _use_hammer, 38)
+    var hammer_button := _make_button("⌑ %d" % booster_counts["hammer"] if hammer_unlocked else "🔒50", _use_hammer, 34)
     hammer_button.disabled = not hammer_unlocked
-    hammer_button.add_theme_font_size_override("font_size", 12)
+    hammer_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(hammer_button)
-    game_content.add_child(tools)
-
-    var power_tools := HBoxContainer.new()
-    power_tools.add_theme_constant_override("separation", 5)
     var rainbow_available := _is_booster_unlocked("rainbow") and rainbow_unlocked
-    var nova_available := _is_booster_unlocked("nova") and nova_unlocked
-    var rainbow_button := _make_button("🌈 ×%d" % booster_counts["rainbow"] if rainbow_available else "🔒 LV100", _use_rainbow_burst, 38)
+    var rainbow_button := _make_button("🌈 %d" % booster_counts["rainbow"] if rainbow_available else "🔒100", _use_rainbow_burst, 34)
     rainbow_button.disabled = not rainbow_available
-    rainbow_button.add_theme_font_size_override("font_size", 12)
-    power_tools.add_child(rainbow_button)
-    var nova_button := _make_button("💎 ×%d" % booster_counts["nova"] if nova_available else "🔒 LV250", _use_crystal_nova, 38)
+    rainbow_button.add_theme_font_size_override("font_size", 11)
+    tools.add_child(rainbow_button)
+    var nova_available := _is_booster_unlocked("nova") and nova_unlocked
+    var nova_button := _make_button("💎 %d" % booster_counts["nova"] if nova_available else "🔒250", _use_crystal_nova, 34)
     nova_button.disabled = not nova_available
-    nova_button.add_theme_font_size_override("font_size", 12)
-    power_tools.add_child(nova_button)
-    game_content.add_child(power_tools)
-    game_content.add_child(_make_label(_booster_progress_text(), 12, Color("#D9C8FF")))
-    var restart_button := _make_button("↻ RESTART LEVEL", func(): _start_selected_level(level), 38)
-    restart_button.add_theme_font_size_override("font_size", 12)
-    game_content.add_child(restart_button)
+    nova_button.add_theme_font_size_override("font_size", 11)
+    tools.add_child(nova_button)
+    layout.add_child(tools)
+
+    # Keep the full 9x9 board inside the portrait width on narrow phones.
+    var viewport_width := get_viewport_rect().size.x
+    var cell_size := clampf((viewport_width - 58.0) / SIZE, 30.0, 72.0)
+    for row in cells:
+        for cell in row:
+            cell.custom_minimum_size = Vector2(cell_size, cell_size)
 
 func _pause_game_state() -> void:
     game_active = false
