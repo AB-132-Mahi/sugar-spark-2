@@ -1517,6 +1517,14 @@ func _special_combo_forced(a: Vector2i, b: Vector2i) -> Dictionary:
                 for x in range(maxi(0, center.x - 2), mini(SIZE, center.x + 3)):
                     if board[y][x] >= 0:
                         forced[Vector2i(x, y)] = true
+    # Fire + Fire launches two expanding 5x5 magical sugar bursts.
+    # Respect blockers while the resolver handles adjacent blocker damage.
+    elif kind_a == "fire" and kind_b == "fire":
+        for center in [a, b]:
+            for y in range(maxi(0, center.y - 2), mini(SIZE, center.y + 3)):
+                for x in range(maxi(0, center.x - 2), mini(SIZE, center.x + 3)):
+                    if board[y][x] >= 0:
+                        forced[Vector2i(x, y)] = true
     # Striped + Wrapped clears three rows and three columns around the swap.
     elif (kind_a == "striped" and kind_b == "wrapped") or (kind_a == "wrapped" and kind_b == "striped"):
         var center: Vector2i = a if kind_a == "wrapped" else b
