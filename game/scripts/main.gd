@@ -1510,6 +1510,19 @@ func _special_combo_forced(a: Vector2i, b: Vector2i) -> Dictionary:
             for x in range(SIZE):
                 if board[y][x] == colour:
                     forced[Vector2i(x, y)] = true
+    # Magic Star + Magic Star unleashes a full-board celestial sweep.
+    elif kind_a == "magic_star" and kind_b == "magic_star":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if board[y][x] >= 0:
+                    forced[Vector2i(x, y)] = true
+    # Crystal Bomb + Crystal Bomb creates two overlapping 7x7 crystal blasts.
+    elif kind_a == "crystal_bomb" and kind_b == "crystal_bomb":
+        for center in [a, b]:
+            for y in range(maxi(0, center.y - 3), mini(SIZE, center.y + 4)):
+                for x in range(maxi(0, center.x - 3), mini(SIZE, center.x + 4)):
+                    if board[y][x] >= 0:
+                        forced[Vector2i(x, y)] = true
     # Wrapped + Wrapped creates two overlapping 5x5 crystal blasts.
     elif kind_a == "wrapped" and kind_b == "wrapped":
         for center in [a, b]:
