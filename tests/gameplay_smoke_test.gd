@@ -1798,6 +1798,10 @@ func _initialize() -> void:
         push_error("Cascade score multiplier must clamp chain depth to a safe 1–10 range.")
         quit(1)
         return
+    if game._match_clear_delay(Vector2i(4, 4), Vector2i(4, 4)) != 0.0 or not is_equal_approx(game._match_clear_delay(Vector2i(5, 4), Vector2i(4, 4)), 0.012) or not is_equal_approx(game._match_clear_delay(Vector2i(8, 8), Vector2i(0, 0)), 0.072):
+        push_error("Match clear ripple must start at the origin and clamp distant tile delays.")
+        quit(1)
+        return
     if game._level_move_budget(1) != 30 or game._level_move_budget(100) != 29 or game._level_move_budget(1000) != 20 or game._level_move_budget(-5) != 30:
         push_error("Level move budget must scale gradually and respect its minimum.")
         quit(1)
