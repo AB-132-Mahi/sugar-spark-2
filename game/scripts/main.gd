@@ -57,6 +57,7 @@ var music_enabled := true
 var sfx_enabled := true
 var music_player: AudioStreamPlayer
 var game_active := false
+var resolving_turn := false
 var session_available := false
 var application_pause_pending := false
 var swipe_tracking := false
@@ -75,7 +76,7 @@ var board_panel: PanelContainer
 var root_layout: VBoxContainer
 
 func _input(event: InputEvent) -> void:
-    if not game_active:
+    if not game_active or resolving_turn:
         return
     if event is InputEventScreenTouch:
         var touch := event as InputEventScreenTouch
@@ -1366,6 +1367,9 @@ func _create_board_cells() -> void:
 func _refresh_board() -> void:
     if cells.is_empty():
         return
+    # Reuse one immutable visual style for every tile and state. Creating
+    # three StyleBox resources per tile on every tap caused avoidable churn.
+    var shared_cell_style := _cell_style()
     for y in range(SIZE):
         for x in range(SIZE):
             var piece: int = board[y][x]
@@ -1379,7 +1383,7 @@ func _refresh_board() -> void:
                 cell.disabled = true
                 cell.modulate = Color.WHITE
                 cell.add_theme_color_override("font_color", Color("#B9B9C5"))
-                cell.add_theme_stylebox_override("normal", _cell_style())
+                cell.add_theme_stylebox_override("normal", shared_cell_style)
                 continue
             cell.disabled = false
             var cell_kind: String = TYPE_NAMES[piece]
@@ -1410,8 +1414,8 @@ func _refresh_board() -> void:
             cell.add_theme_color_override("font_color", COLORS[piece])
             cell.add_theme_color_override("font_hover_color", Color.WHITE)
             cell.add_theme_stylebox_override("normal", _cell_style())
-            cell.add_theme_stylebox_override("hover", _cell_style())
-            cell.add_theme_stylebox_override("pressed", _cell_style())
+            cell.add_theme_stylebox_override("hover", shared_cell_style)
+            cell.add_theme_stylebox_override("pressed", shared_cell_style)
             cell.modulate = Color("#FFE16A") if selected == Vector2i(x, y) else Color.WHITE
     if score_label:
         score_label.text = "SCORE %d" % score
@@ -1430,7 +1434,7 @@ func _cell_style() -> StyleBoxFlat:
     return style
 
 func _on_cell_pressed(x: int, y: int) -> void:
-    if not game_active or moves <= 0 or collected >= target:
+    if not game_active or resolving_turn or moves <= 0 or collected >= target:
         return
     if y < 0 or y >= board.size() or x < 0 or x >= board[y].size():
         return
@@ -1471,11 +1475,13 @@ func _on_cell_pressed(x: int, y: int) -> void:
         _refresh_board()
         return
     _play_sfx(SFX_SWAP)
+    resolving_turn = true
     moves -= 1
     var forced := {}
     if activated_special:
         forced = _special_combo_forced(previous, current)
     await _resolve_matches(forced)
+    resolving_turn = false
     _save_progress()
     _check_game_state()
 
@@ -1774,13 +1780,9 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
                 safe_type = (safe_type + 1) % TYPES.size()
             board[keep.y][keep.x] = safe_type
             specials[keep] = create_kind
-        for point in clear_set:
-            if board[point.y][point.x] >= 0:
-                var matched_cell: Button = cells[point.y][point.x]
-                matched_cell.pivot_offset = matched_cell.size / 2.0
-                var pop_tween := create_tween()
-                pop_tween.tween_property(matched_cell, "scale", Vector2(0.15, 0.15), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-        await get_tree().create_timer(0.12).timeout
+        # Avoid spawning dozens of simultaneous tweens on mobile GPUs.
+        # Resolve the board state in one batch, then redraw the 9x9 grid once.
+        await get_tree().create_timer(0.07).timeout
         var broken_blockers := {}
         for point in clear_set:
             if board[point.y][point.x] == -2:
