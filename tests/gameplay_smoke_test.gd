@@ -512,6 +512,31 @@ func _initialize() -> void:
     game.board[0][0] = 0
 
     game.specials.clear()
+    game.specials[combo_a] = "magic_star"
+    game.specials[combo_b] = "magic_star"
+    var double_magic_star: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_magic_star.size() != BOARD_SIZE * BOARD_SIZE - 1 or double_magic_star.has(Vector2i(0, 0)):
+        push_error("Magic Star + Magic Star must sweep the whole board while preserving blockers.")
+        quit(1)
+        return
+
+    game.specials.clear()
+    game.specials[combo_a] = "crystal_bomb"
+    game.specials[combo_b] = "crystal_bomb"
+    var double_crystal_bomb: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_crystal_bomb.size() < 49:
+        push_error("Crystal Bomb + Crystal Bomb must create expanded 7x7 crystal blasts.")
+        quit(1)
+        return
+    game.board[0][0] = -2
+    var double_crystal_bomb_with_blocker: Dictionary = game._special_combo_forced(combo_a, combo_b)
+    if double_crystal_bomb_with_blocker.has(Vector2i(0, 0)):
+        push_error("Crystal Bomb + Crystal Bomb must preserve stone blockers.")
+        quit(1)
+        return
+    game.board[0][0] = 0
+
+    game.specials.clear()
     game.specials[combo_a] = "striped"
     game.specials[combo_b] = "wrapped"
     var stripe_wrap: Dictionary = game._special_combo_forced(combo_a, combo_b)
