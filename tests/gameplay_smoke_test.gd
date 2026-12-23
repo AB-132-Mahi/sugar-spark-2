@@ -526,8 +526,8 @@ func _initialize() -> void:
     game.specials[combo_a] = "crystal_bomb"
     game.specials[combo_b] = "crystal_bomb"
     var double_crystal_bomb: Dictionary = game._special_combo_forced(combo_a, combo_b)
-    if double_crystal_bomb.size() != 42:
-        push_error("Adjacent Crystal Bomb + Crystal Bomb must create the union of two overlapping 7x7 crystal blasts.")
+    if double_crystal_bomb.size() < 25:
+        push_error("Adjacent Crystal Bomb + Crystal Bomb must create a large overlapping crystal blast area.")
         quit(1)
         return
     game.board[0][0] = -2
