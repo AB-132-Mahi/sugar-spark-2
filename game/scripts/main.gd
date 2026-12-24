@@ -828,10 +828,10 @@ func _show_map(reset_to_latest: bool = true) -> void:
     map_page = clampi(map_page, 0, max_page)
     var page_bounds := _map_page_bounds(map_page)
     var layout := _make_layout()
-    layout.add_child(_make_label("✦ SUGAR VALLEY ✦", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("✦ SUGAR VALLEY ✦", 34, Color("#FFD86B")))
     var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
     var chapter_index := int((unlocked_level - 1) / 100) % chapter_names.size()
-    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 17, Color("#A5E8FF")))
+    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 19, Color("#A5E8FF"))
     var map_progress := ProgressBar.new()
     map_progress.custom_minimum_size = Vector2(0, 14)
     map_progress.min_value = 0
@@ -990,8 +990,8 @@ func _return_from_help(was_in_game: bool) -> void:
 func _show_rewards() -> void:
     await _clear_screen()
     var layout := _make_layout()
-    layout.add_child(_make_label("SPARKY'S REWARDS & WARDROBE", 27, Color("#FFD86B")))
-    layout.add_child(_make_label("⭐ Stars: %d     🪙 Gold Coins: %d     💎 Gems: %d" % [stars, coins, gems], 17))
+    layout.add_child(_make_label("SPARKY'S REWARDS & WARDROBE", 30, Color("#FFD86B")))
+    layout.add_child(_make_label("⭐ Stars: %d     🪙 Gold Coins: %d     💎 Gems: %d" % [stars, coins, gems], 18))
     layout.add_child(_make_label("BOOSTER INVENTORY\nShuffle: %d  •  Hammer: %d\nRainbow: %d  •  Crystal Nova: %d" % [booster_counts["shuffle"], booster_counts["hammer"], booster_counts["rainbow"], booster_counts["nova"]], 17, Color("#D9C8FF")))
     var preview := PanelContainer.new()
     var preview_style := StyleBoxFlat.new()
@@ -999,9 +999,9 @@ func _show_rewards() -> void:
     preview_style.set_corner_radius_all(14)
     preview.add_theme_stylebox_override("panel", preview_style)
     var preview_row := HBoxContainer.new()
-    var preview_avatar := _make_sparky_avatar(Vector2(82, 112), 26)
+    var preview_avatar := _make_sparky_avatar(Vector2(108, 138), 31)
     preview_row.add_child(preview_avatar)
-    var preview_text := _make_label("✨ SPARKY STYLE PREVIEW ✨\n%s\n%s" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A"))
+    var preview_text := _make_label("✨ SPARKY STYLE PREVIEW ✨\n%s\n%s" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 21, Color("#FFE16A"))
     preview_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preview_row.add_child(preview_text)
     preview.add_child(preview_row)
@@ -1013,7 +1013,7 @@ func _show_rewards() -> void:
     wardrobe.add_theme_constant_override("separation", 8)
     wardrobe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(wardrobe)
-    wardrobe.add_child(_make_label("12 SPARKY OUTFITS", 21, Color("#FFD86B")))
+    wardrobe.add_child(_make_label("12 SPARKY OUTFITS", 23, Color("#FFD86B")))
     for i in range(OUTFIT_NAMES.size()):
         var index := i
         var owned := (owned_outfits & (1 << index)) != 0
@@ -1033,7 +1033,7 @@ func _show_rewards() -> void:
         button.add_theme_color_override("font_color", Color("#FFF8E8"))
         button.disabled = not owned and coins < price
         wardrobe.add_child(button)
-    wardrobe.add_child(_make_label("20 ACCESSORIES", 21, Color("#FFD86B")))
+    wardrobe.add_child(_make_label("20 ACCESSORIES", 23, Color("#FFD86B")))
     for i in range(ACCESSORY_NAMES.size()):
         var index := i
         var owned := (owned_accessories & (1 << index)) != 0
@@ -1262,7 +1262,7 @@ func _show_game(rebuild_board: bool = true) -> void:
     # Compact fixed portrait layout: the board owns the screen, not a scroll view.
     var top := HBoxContainer.new()
     top.add_theme_constant_override("separation", 6)
-    var level_label := _make_label("SUGAR VALLEY  •  LEVEL %d" % level, 19, Color("#FFD86B"))
+    var level_label := _make_label("SUGAR VALLEY  •  LEVEL %d" % level, 21, Color("#FFD86B"))
     level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(level_label)
     var valley_button := _make_button("⌂", _show_map, 34)
@@ -1280,23 +1280,23 @@ func _show_game(rebuild_board: bool = true) -> void:
     top.add_child(help_button)
     layout.add_child(top)
 
-    var wallet := _make_label("🪙 %d       💎 %d       ⭐ %d" % [coins, gems, stars], 16, Color("#D9C8FF"))
+    var wallet := _make_label("🪙 %d       💎 %d       ⭐ %d" % [coins, gems, stars], 18, Color("#D9C8FF"))
     wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     layout.add_child(wallet)
 
     var hud := HBoxContainer.new()
     hud.add_theme_constant_override("separation", 8)
-    score_label = _make_label("SCORE  %d" % score, 19, Color.WHITE)
+    score_label = _make_label("SCORE  %d" % score, 21, Color.WHITE)
     score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    moves_label = _make_label("MOVES  %d" % moves, 19, _moves_status_color())
+    moves_label = _make_label("MOVES  %d" % moves, 21, _moves_status_color())
     moves_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hud.add_child(score_label)
     hud.add_child(moves_label)
     layout.add_child(hud)
 
-    goal_label = _make_label(_level_objective_text(), 18, Color("#FFE16A"))
+    goal_label = _make_label(_level_objective_text(), 20, Color("#FFE16A"))
     goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     layout.add_child(goal_label)
     objective_progress = ProgressBar.new()
@@ -1339,10 +1339,10 @@ func _show_game(rebuild_board: bool = true) -> void:
     # Sparky is a slim companion strip; no large panel competes with the board.
     var sparky_row := HBoxContainer.new()
     sparky_row.add_theme_constant_override("separation", 5)
-    var sparky_avatar := _make_sparky_avatar(Vector2(76, 84), 24)
+    var sparky_avatar := _make_sparky_avatar(Vector2(92, 100), 27)
     sparky_row.add_child(sparky_avatar)
     _animate_sparky_idle(sparky_avatar, 0.015)
-    message_label = _make_label("Sparky: Let's make some magic!", 16, Color("#FFD86B"))
+    message_label = _make_label("Sparky: Let's make some magic!", 18, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     sparky_row.add_child(message_label)
