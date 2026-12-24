@@ -416,7 +416,6 @@ func _make_label(value: String, size: int = 18, color: Color = Color.WHITE) -> L
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     label.add_theme_font_override("font", FONT_HEADING if size >= 26 else FONT_BODY)
-    label.add_theme_font_override("font", FONT_HEADING if size >= 26 else FONT_BODY)
     label.add_theme_font_size_override("font_size", size)
     label.add_theme_color_override("font_color", color)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -430,8 +429,7 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_override("font", FONT_HEADING)
-    button.add_theme_font_override("font", FONT_HEADING)
-    button.add_theme_font_size_override("font_size", 16)
+    button.add_theme_font_size_override("font_size", 18)
     # Raised jewel-like buttons: bright rim, soft drop shadow, clear press state.
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color("#3E79B8")
@@ -1157,12 +1155,12 @@ func _score_coin_bonus(score_value: int) -> int:
 func _show_game(rebuild_board: bool = true) -> void:
     await _clear_screen()
     var layout := _make_layout()
-    layout.add_theme_constant_override("separation", 5)
+    layout.add_theme_constant_override("separation", 8)
 
     # Compact fixed portrait layout: the board owns the screen, not a scroll view.
     var top := HBoxContainer.new()
     top.add_theme_constant_override("separation", 6)
-    var level_label := _make_label("SUGAR VALLEY  •  LEVEL %d" % level, 15, Color("#FFD86B"))
+    var level_label := _make_label("SUGAR VALLEY  •  LEVEL %d" % level, 19, Color("#FFD86B"))
     level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     top.add_child(level_label)
     var valley_button := _make_button("⌂", _show_map, 34)
@@ -1180,27 +1178,27 @@ func _show_game(rebuild_board: bool = true) -> void:
     top.add_child(help_button)
     layout.add_child(top)
 
-    var wallet := _make_label("🪙 %d       💎 %d       ⭐ %d" % [coins, gems, stars], 13, Color("#D9C8FF"))
+    var wallet := _make_label("🪙 %d       💎 %d       ⭐ %d" % [coins, gems, stars], 16, Color("#D9C8FF"))
     wallet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     layout.add_child(wallet)
 
     var hud := HBoxContainer.new()
     hud.add_theme_constant_override("separation", 8)
-    score_label = _make_label("SCORE  %d" % score, 15, Color.WHITE)
+    score_label = _make_label("SCORE  %d" % score, 19, Color.WHITE)
     score_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    moves_label = _make_label("MOVES  %d" % moves, 15, _moves_status_color())
+    moves_label = _make_label("MOVES  %d" % moves, 19, _moves_status_color())
     moves_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hud.add_child(score_label)
     hud.add_child(moves_label)
     layout.add_child(hud)
 
-    goal_label = _make_label(_level_objective_text(), 15, Color("#FFE16A"))
+    goal_label = _make_label(_level_objective_text(), 18, Color("#FFE16A"))
     goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     layout.add_child(goal_label)
     objective_progress = ProgressBar.new()
-    objective_progress.custom_minimum_size = Vector2(0, 9)
+    objective_progress.custom_minimum_size = Vector2(0, 13)
     objective_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     objective_progress.min_value = 0
     objective_progress.max_value = 100
@@ -1239,10 +1237,10 @@ func _show_game(rebuild_board: bool = true) -> void:
     # Sparky is a slim companion strip; no large panel competes with the board.
     var sparky_row := HBoxContainer.new()
     sparky_row.add_theme_constant_override("separation", 5)
-    var sparky_avatar := _make_sparky_avatar(Vector2(38, 44), 14)
+    var sparky_avatar := _make_sparky_avatar(Vector2(76, 84), 24)
     sparky_row.add_child(sparky_avatar)
     _animate_sparky_idle(sparky_avatar, 0.015)
-    message_label = _make_label("Sparky: Let's make some magic!", 12, Color("#FFD86B"))
+    message_label = _make_label("Sparky: Let's make some magic!", 16, Color("#FFD86B"))
     message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     sparky_row.add_child(message_label)
@@ -1251,26 +1249,26 @@ func _show_game(rebuild_board: bool = true) -> void:
     # One compact booster rail replaces the oversized three-button footer.
     var tools := HBoxContainer.new()
     tools.add_theme_constant_override("separation", 4)
-    var hint_button := _make_button("✦ HINT", _give_hint, 34)
+    var hint_button := _make_button("✦ HINT", _give_hint, 42)
     hint_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(hint_button)
     var shuffle_unlocked := _is_booster_unlocked("shuffle")
-    var shuffle_button := _make_button("↻ %d" % booster_counts["shuffle"] if shuffle_unlocked else "🔒20", _use_shuffle, 34)
+    var shuffle_button := _make_button("↻ %d" % booster_counts["shuffle"] if shuffle_unlocked else "🔒20", _use_shuffle, 42)
     shuffle_button.disabled = not shuffle_unlocked
     shuffle_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(shuffle_button)
     var hammer_unlocked := _is_booster_unlocked("hammer")
-    var hammer_button := _make_button("⌑ %d" % booster_counts["hammer"] if hammer_unlocked else "🔒50", _use_hammer, 34)
+    var hammer_button := _make_button("⌑ %d" % booster_counts["hammer"] if hammer_unlocked else "🔒50", _use_hammer, 42)
     hammer_button.disabled = not hammer_unlocked
     hammer_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(hammer_button)
     var rainbow_available := _is_booster_unlocked("rainbow") and rainbow_unlocked
-    var rainbow_button := _make_button("🌈 %d" % booster_counts["rainbow"] if rainbow_available else "🔒100", _use_rainbow_burst, 34)
+    var rainbow_button := _make_button("🌈 %d" % booster_counts["rainbow"] if rainbow_available else "🔒100", _use_rainbow_burst, 42)
     rainbow_button.disabled = not rainbow_available
     rainbow_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(rainbow_button)
     var nova_available := _is_booster_unlocked("nova") and nova_unlocked
-    var nova_button := _make_button("💎 %d" % booster_counts["nova"] if nova_available else "🔒250", _use_crystal_nova, 34)
+    var nova_button := _make_button("💎 %d" % booster_counts["nova"] if nova_available else "🔒250", _use_crystal_nova, 42)
     nova_button.disabled = not nova_available
     nova_button.add_theme_font_size_override("font_size", 11)
     tools.add_child(nova_button)
@@ -1534,10 +1532,12 @@ func _on_cell_pressed(x: int, y: int) -> void:
     selected = Vector2i(-1, -1)
     last_swap_to = current
     _swap(previous, current)
+    await _animate_swap_visual(previous, current)
     var matches := _find_matches()
     var activated_special := specials.has(previous) or specials.has(current)
     if matches.is_empty() and not activated_special:
         _swap(previous, current)
+        await _animate_swap_visual(previous, current)
         last_swap_to = Vector2i(-1, -1)
         message_label.text = "No match. Try another swap!"
         _react_sparky("oops")
@@ -1636,6 +1636,49 @@ func _animate_selected_cell(point: Vector2i) -> void:
     tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
     tween.tween_property(cell, "scale", Vector2(1.12, 1.12), 0.10)
     tween.tween_property(cell, "scale", Vector2.ONE, 0.12)
+
+func _animate_swap_visual(a: Vector2i, b: Vector2i) -> void:
+    # Move the actual glossy sugar sprites between their grid positions.
+    # GridContainer owns the buttons, so lightweight overlay sprites animate
+    # above the board while the underlying cells keep their layout stable.
+    if a.y < 0 or a.y >= cells.size() or b.y < 0 or b.y >= cells.size():
+        return
+    if a.x < 0 or a.x >= cells[a.y].size() or b.x < 0 or b.x >= cells[b.y].size():
+        return
+    var cell_a: Button = cells[a.y][a.x]
+    var cell_b: Button = cells[b.y][b.x]
+    if cell_a.icon == null or cell_b.icon == null:
+        _refresh_board()
+        return
+    var rect_a := cell_a.get_global_rect()
+    var rect_b := cell_b.get_global_rect()
+    var sprite_a := TextureRect.new()
+    sprite_a.texture = cell_a.icon
+    sprite_a.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    sprite_a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    sprite_a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    sprite_a.position = to_local(rect_a.position)
+    sprite_a.size = rect_a.size
+    var sprite_b := TextureRect.new()
+    sprite_b.texture = cell_b.icon
+    sprite_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    sprite_b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    sprite_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    sprite_b.position = to_local(rect_b.position)
+    sprite_b.size = rect_b.size
+    add_child(sprite_a)
+    add_child(sprite_b)
+    cell_a.icon = null
+    cell_b.icon = null
+    var tween := create_tween()
+    tween.set_parallel(true)
+    tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    tween.tween_property(sprite_a, "position", to_local(rect_b.position), 0.19)
+    tween.tween_property(sprite_b, "position", to_local(rect_a.position), 0.19)
+    await tween.finished
+    sprite_a.queue_free()
+    sprite_b.queue_free()
+    _refresh_board()
 
 func _swap(a: Vector2i, b: Vector2i) -> void:
     var temp: int = board[a.y][a.x]
