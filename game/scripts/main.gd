@@ -8,6 +8,8 @@ const COLORS := [
     Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
     Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
 ]
+const FONT_HEADING: Font = load("res://game/assets/fonts/Baloo2.ttf")
+const FONT_BODY: Font = load("res://game/assets/fonts/Nunito.ttf")
 const BACKGROUND_TEXTURE = preload("res://game/assets/sugar_valley_bg.svg")
 const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_azure.svg"),
@@ -411,6 +413,7 @@ func _make_label(value: String, size: int = 18, color: Color = Color.WHITE) -> L
     label.text = value
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_override("font", FONT_HEADING if size >= 26 else FONT_BODY)
     label.add_theme_font_size_override("font_size", size)
     label.add_theme_color_override("font_color", color)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -423,6 +426,7 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.focus_mode = Control.FOCUS_ALL
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.add_theme_font_override("font", FONT_HEADING)
     button.add_theme_font_size_override("font_size", 16)
     # Raised jewel-like buttons: bright rim, soft drop shadow, clear press state.
     var normal := StyleBoxFlat.new()
