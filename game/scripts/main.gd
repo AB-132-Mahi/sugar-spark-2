@@ -8,8 +8,8 @@ const COLORS := [
     Color("#55D6FF"), Color("#FF78B7"), Color("#FFE16A"),
     Color("#A78BFA"), Color("#72E6A0"), Color("#FF986B")
 ]
-const FONT_HEADING: Font = load("res://game/assets/fonts/Baloo2.ttf")
-const FONT_BODY: Font = load("res://game/assets/fonts/Nunito.ttf")
+var FONT_HEADING: Font
+var FONT_BODY: Font
 const BACKGROUND_TEXTURE = preload("res://game/assets/sugar_valley_bg.svg")
 const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_azure.svg"),
@@ -169,6 +169,8 @@ func _consume_application_pause() -> bool:
     return true
 
 func _ready() -> void:
+    FONT_HEADING = load("res://game/assets/fonts/Baloo2.ttf") as Font
+    FONT_BODY = load("res://game/assets/fonts/Nunito.ttf") as Font
     shared_cell_style = _cell_style()
     get_tree().set_quit_on_go_back(false)
     randomize()
