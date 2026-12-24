@@ -1247,7 +1247,7 @@ func _initialize() -> void:
         push_error("Restart must reset score and collection progress and apply the selected level objective.")
         quit(1)
         return
-    if game.moves != 27 or game.target != game._level_target_for_level(40, true) or not game.specials.is_empty():
+    if game.moves != maxi(15, game._level_move_budget(40) - game._boss_move_penalty(40)) or game.target != game._level_target_for_level(40, true) + game._boss_target_bonus(40) or not game.specials.is_empty():
         push_error("Restart must recalculate moves and target and remove previous special Sugar.")
         quit(1)
         return
