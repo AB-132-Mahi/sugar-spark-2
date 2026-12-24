@@ -1752,14 +1752,14 @@ func _animate_swap_visual(a: Vector2i, b: Vector2i) -> void:
     sprite_a.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     sprite_a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     sprite_a.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    sprite_a.position = to_local(rect_a.position)
+    sprite_a.position = (get_global_transform_with_canvas().affine_inverse() * rect_a.position)
     sprite_a.size = rect_a.size
     var sprite_b := TextureRect.new()
     sprite_b.texture = cell_b.icon
     sprite_b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     sprite_b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     sprite_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    sprite_b.position = to_local(rect_b.position)
+    sprite_b.position = (get_global_transform_with_canvas().affine_inverse() * rect_b.position)
     sprite_b.size = rect_b.size
     add_child(sprite_a)
     add_child(sprite_b)
@@ -1768,8 +1768,8 @@ func _animate_swap_visual(a: Vector2i, b: Vector2i) -> void:
     var tween := create_tween()
     tween.set_parallel(true)
     tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-    tween.tween_property(sprite_a, "position", to_local(rect_b.position), 0.19)
-    tween.tween_property(sprite_b, "position", to_local(rect_a.position), 0.19)
+    tween.tween_property(sprite_a, "position", (get_global_transform_with_canvas().affine_inverse() * rect_b.position), 0.19)
+    tween.tween_property(sprite_b, "position", (get_global_transform_with_canvas().affine_inverse() * rect_a.position), 0.19)
     await tween.finished
     sprite_a.queue_free()
     sprite_b.queue_free()
