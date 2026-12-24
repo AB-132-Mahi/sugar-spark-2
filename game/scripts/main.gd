@@ -517,6 +517,55 @@ func _play_booster_music() -> void:
         _set_music_theme(active_event_music)
     )
 
+func _play_magic_blast_sfx() -> void:
+    # A short procedural crystal-boom: low descending thump plus a bright,
+    # airy sparkle tail. Generated locally so no external audio asset is needed.
+    if not sfx_enabled:
+        return
+    var stream := AudioStreamGenerator.new()
+    stream.mix_rate = 22050.0
+    stream.buffer_length = 0.55
+    var player := AudioStreamPlayer.new()
+    player.stream = stream
+    player.volume_db = -5.0
+    add_child(player)
+    player.play()
+    var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
+    if playback == null:
+        player.queue_free()
+        return
+    var sample_count := 11025
+    var samples := PackedVector2Array()
+    samples.resize(sample_count)
+    for i in range(sample_count):
+        var t := float(i) / 22050.0
+        var decay := exp(-t * 7.5)
+        var thump := sin(TAU * (92.0 - 48.0 * t) * t) * exp(-t * 11.0)
+        var sparkle := sin(TAU * (720.0 + 900.0 * t) * t) * exp(-t * 5.0)
+        var shimmer := sin(TAU * 1480.0 * t) * exp(-t * 8.0)
+        var noise := sin(float(i * 17 + 31) * 12.9898) * exp(-t * 18.0)
+        var sample := clampf(thump * 0.48 + sparkle * 0.19 + shimmer * 0.08 + noise * 0.12, -0.9, 0.9) * decay
+        samples[i] = Vector2(sample, sample)
+    playback.push_buffer(samples)
+    player.finished.connect(player.queue_free)
+
+func _play_magic_blast_visual(center: Vector2i) -> void:
+    # Quick luminous pulse and restrained screen nudge; keep it readable on phones.
+    if is_instance_valid(root_layout):
+        var original := root_layout.position
+        var shake := create_tween()
+        shake.tween_property(root_layout, "position", original + Vector2(5, -3), 0.035)
+        shake.tween_property(root_layout, "position", original + Vector2(-4, 2), 0.045)
+        shake.tween_property(root_layout, "position", original + Vector2(2, -1), 0.04)
+        shake.tween_property(root_layout, "position", original, 0.05)
+    if cells.size() == SIZE and center.y >= 0 and center.y < cells.size() and center.x >= 0 and center.x < cells[center.y].size():
+        var target_cell: Button = cells[center.y][center.x]
+        target_cell.pivot_offset = target_cell.size / 2.0
+        var burst := create_tween()
+        burst.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        burst.tween_property(target_cell, "scale", Vector2(1.42, 1.42), 0.10)
+        burst.tween_property(target_cell, "scale", Vector2.ONE, 0.20)
+
 func _play_sfx(stream: AudioStream) -> void:
     if not sfx_enabled:
         return
@@ -1925,6 +1974,12 @@ func _resolve_matches(forced: Dictionary = {}) -> void:
             if not specials.has(point) or board[point.y][point.x] < 0:
                 continue
             var kind: String = specials[point]
+            if kind == "crystal_bomb" or kind == "fire" or kind == "wrapped":
+                _play_magic_blast_sfx()
+                _play_magic_blast_visual(point)
+                _react_sparky("mega")
+            elif kind == "magic_star" or kind == "rainbow":
+                _react_sparky("cheer")
             if kind == "striped" or kind == "lightning":
                 for i in range(SIZE):
                     pending.append(Vector2i(i, point.y))
