@@ -314,14 +314,14 @@ func _initialize() -> void:
             return
 
     # Validate every boss milestone through level 100, not just the first few.
-    # Consecutive encounters must rotate boss identity and authored board lanes
-    # across the expanded eight-layout boss pattern cycle.
+    # Boss identity stays consistent within each 100-level world while authored board lanes
+    # continue to vary across the expanded eight-layout boss pattern cycle.
     var formation_signatures: Array[String] = []
     var previous_boss_index := -1
     for milestone in range(10, 101, 5):
         game.level = milestone
         game._create_board()
-        var boss_index := int(milestone / 5 - 1) % 3
+        var boss_index := int((milestone - 1) / 100) % 3
         if game._boss_index_for_level(milestone) != boss_index:
             push_error("Boss rotation is incorrect at level %d." % milestone)
             quit(1)
