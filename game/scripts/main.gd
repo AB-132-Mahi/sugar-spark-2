@@ -1085,7 +1085,8 @@ func _boss_banner_text(boss_name: String, boss_line: String) -> String:
     return "👑 BOSS ENCOUNTER: %s\n%s" % [boss_name, boss_line]
 
 func _boss_index_for_level(level_number: int) -> int:
-    return int(level_number / 5 - 1) % 3 if level_number > 0 and level_number % 5 == 0 else -1
+    # Keep every boss gate inside a 100-level world aligned with that world's guardian.
+    return int((level_number - 1) / 100) % 3 if level_number > 0 and level_number % 5 == 0 else -1
 
 func _boss_move_penalty(level_number: int) -> int:
     return 3 if _boss_index_for_level(level_number) == 1 else 0
