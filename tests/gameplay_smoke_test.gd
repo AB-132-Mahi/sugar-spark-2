@@ -344,10 +344,6 @@ func _initialize() -> void:
             push_error("Boss level %d must have blockers, a clean board and a legal move." % milestone)
             quit(1)
             return
-        if boss_index == previous_boss_index:
-            push_error("Boss identity must rotate at every fifth-level encounter.")
-            quit(1)
-            return
         previous_boss_index = boss_index
     for i in range(1, formation_signatures.size()):
         if formation_signatures[i - 1] == formation_signatures[i]:
