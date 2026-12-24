@@ -677,35 +677,81 @@ func _show_settings() -> void:
 func _show_home() -> void:
     await _clear_screen()
     var layout := _make_layout()
-    # Home is the most content-heavy screen. A vertical scroll region prevents
-    # clipped buttons and Sparky art on short Android phones while keeping
-    # every control comfortably sized for touch.
+    layout.add_theme_constant_override("separation", 8)
+
     var home_scroll := ScrollContainer.new()
     home_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
     home_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     home_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     layout.add_child(home_scroll)
+
     var content := VBoxContainer.new()
     content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    content.add_theme_constant_override("separation", 10)
+    content.add_theme_constant_override("separation", 12)
     home_scroll.add_child(content)
-    content.add_child(_make_label("✨ SUGAR SPARK 2.0 ✨", 32, Color("#FFD86B")))
-    content.add_child(_make_label("A MAGICAL SUGAR ADVENTURE", 16, Color("#D9C8FF")))
-    var sparky_avatar := _make_sparky_avatar(Vector2(160, 225), 30)
+
+    # Bright Sugar Spark title treatment and a colourful hero panel make the
+    # first screen feel like entering the game's own magical world.
+    var logo := _make_label("✦ SUGAR SPARK ✦", 38, Color("#FFF1A8"))
+    logo.add_theme_color_override("font_shadow_color", Color("#E94FAE"))
+    logo.add_theme_constant_override("shadow_offset_x", 2)
+    logo.add_theme_constant_override("shadow_offset_y", 3)
+    content.add_child(logo)
+    content.add_child(_make_label("2.0  •  MAGICAL MATCH-3 ADVENTURE", 17, Color("#9DF4FF")))
+    content.add_child(_make_label("✧  WELCOME TO SUGAR VALLEY  ✧", 22, Color("#FF9ED4")))
+
+    var hero := PanelContainer.new()
+    hero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    var hero_style := StyleBoxFlat.new()
+    hero_style.bg_color = Color("#542A91")
+    hero_style.set_corner_radius_all(28)
+    hero_style.set_border_width_all(3)
+    hero_style.border_color = Color("#FF9ED4")
+    hero_style.shadow_color = Color("#08051EAA")
+    hero_style.shadow_size = 12
+    hero_style.shadow_offset = Vector2(0, 5)
+    hero.add_theme_stylebox_override("panel", hero_style)
+    content.add_child(hero)
+
+    var hero_content := VBoxContainer.new()
+    hero_content.add_theme_constant_override("separation", 5)
+    hero_content.add_theme_constant_override("margin_top", 10)
+    hero_content.add_theme_constant_override("margin_bottom", 10)
+    hero.add_child(hero_content)
+
+    var sparky_avatar := _make_sparky_avatar(Vector2(220, 270), 38)
     sparky_avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    content.add_child(sparky_avatar)
-    _animate_sparky_idle(sparky_avatar, 0.02)
-    content.add_child(_make_label("⭐ SPARKY ⭐\n%s • %s\nHey Champion! Ready to make some magic?" % [OUTFIT_NAMES[equipped_outfit], ACCESSORY_NAMES[equipped_accessory]], 19, Color("#FFE16A")))
-    content.add_child(_make_label("LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 16))
+    hero_content.add_child(sparky_avatar)
+    _animate_sparky_idle(sparky_avatar, 0.035)
+    hero_content.add_child(_make_label("⭐  SPARKY  ⭐", 25, Color("#FFE16A")))
+    hero_content.add_child(_make_label("Your magical match-3 buddy!", 17, Color("#BDF7FF")))
+    hero_content.add_child(_make_label("Ready to make some magic, Champion?", 18, Color("#FFF0FA")))
+
+    var stats := PanelContainer.new()
+    var stats_style := StyleBoxFlat.new()
+    stats_style.bg_color = Color("#173D78")
+    stats_style.set_corner_radius_all(18)
+    stats_style.set_border_width_all(2)
+    stats_style.border_color = Color("#65E7F2")
+    stats.add_theme_stylebox_override("panel", stats_style)
+    content.add_child(stats)
+    var stats_label := _make_label("🏆 LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17, Color("#FFF4B8"))
+    stats.add_child(stats_label)
+
+    var play_button := _make_button("▶  LET'S PLAY!  •  LEVEL %d" % unlocked_level, _start_level, 66)
+    play_button.add_theme_font_size_override("font_size", 22)
+    content.add_child(play_button)
     if session_available:
-        content.add_child(_make_button("▶  RESUME LEVEL %d" % level, _resume_saved_game, 56))
-    content.add_child(_make_button("▶  PLAY LEVEL %d" % unlocked_level, _start_level, 56))
-    content.add_child(_make_button("🗺  SUGAR VALLEY MAP", _show_map, 50))
+        var resume_button := _make_button("⏵  RESUME MY ADVENTURE", _resume_saved_game, 58)
+        resume_button.add_theme_font_size_override("font_size", 20)
+        content.add_child(resume_button)
+
+    content.add_child(_make_button("🗺  EXPLORE SUGAR VALLEY", _show_map, 54))
+    content.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward, 52))
+    content.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards, 52))
     content.add_child(_make_button("❔  HOW TO PLAY", _show_help, 50))
-    content.add_child(_make_button("🎁  DAILY SPARK REWARD", _show_daily_reward, 50))
-    content.add_child(_make_button("🎒  SPARKY & REWARDS", _show_rewards, 50))
     content.add_child(_make_button("⚙  SETTINGS", _show_settings, 48))
-    content.add_child(_make_label("Match • Discover • Shine", 14, Color("#BDA9E8")))
+    content.add_child(_make_label("MATCH  •  DISCOVER  •  SHINE", 16, Color("#A9F5FF")))
 
 func _resume_saved_game() -> void:
     if not _can_resume_saved_game():
