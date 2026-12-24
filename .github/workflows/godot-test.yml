@@ -83,6 +83,14 @@ jobs:
           grep -q '^const SIZE := 9$' game/scripts/main.gd
           grep -q '^const BOARD_SIZE := 9$' tests/gameplay_smoke_test.gd
 
+      - name: Download open-license game UI fonts (Baloo 2 and Nunito)
+        run: |
+          mkdir -p game/assets/fonts
+          curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf" -o game/assets/fonts/Baloo2.ttf
+          curl -fL --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf" -o game/assets/fonts/Nunito.ttf
+          test -s game/assets/fonts/Baloo2.ttf
+          test -s game/assets/fonts/Nunito.ttf
+
       - name: Import and validate project
         run: |
           ./Godot_v4.8-stable_linux.x86_64 --headless --editor --path . --quit
