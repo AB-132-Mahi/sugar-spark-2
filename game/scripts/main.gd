@@ -10,8 +10,6 @@ const COLORS := [
 ]
 const FONT_HEADING: Font = load("res://game/assets/fonts/Baloo2.ttf")
 const FONT_BODY: Font = load("res://game/assets/fonts/Nunito.ttf")
-const FONT_HEADING: Font = load("res://game/assets/fonts/Baloo2.ttf")
-const FONT_BODY: Font = load("res://game/assets/fonts/Nunito.ttf")
 const BACKGROUND_TEXTURE = preload("res://game/assets/sugar_valley_bg.svg")
 const SUGAR_TEXTURES := [
     preload("res://game/assets/sugar_azure.svg"),
