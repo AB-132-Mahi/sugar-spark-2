@@ -829,9 +829,11 @@ func _show_map(reset_to_latest: bool = true) -> void:
     var page_bounds := _map_page_bounds(map_page)
     var layout := _make_layout()
     layout.add_child(_make_label("✦ SUGAR VALLEY ✦", 34, Color("#FFD86B")))
-    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
+    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy", "Frosted Forest", "Jelly Lagoon", "Starlight Harbor", "Crystal Canyon", "Aurora Heights", "Sugar Blossom Bay", "Celestial Palace"]
     var chapter_index := int((unlocked_level - 1) / 100) % chapter_names.size()
-    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 19, Color("#A5E8FF")))
+    var stage_number := int((unlocked_level - 1) / 100) + 1
+    layout.add_child(_make_label("WORLD %d  •  %s" % [stage_number, chapter_names[chapter_index]], 20, Color("#A5E8FF")))
+    layout.add_child(_make_label("👾 STAGE VILLAIN: %s  •  BOSS GATES EVERY 5 LEVELS" % _stage_villain_name(stage_number), 16, Color("#FF9ACD")))
     var map_progress := ProgressBar.new()
     map_progress.custom_minimum_size = Vector2(0, 14)
     map_progress.min_value = 0
@@ -877,8 +879,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
             if map_state == "LOCKED":
                 b.text = "🔒"
             elif number % 5 == 0:
-                var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
-                var villain_name: String = villains[int(number / 5 - 1) % villains.size()]
+                var villain_name := _stage_villain_name(int((number - 1) / 100) + 1)
                 b.text = _boss_level_button_text(number)
                 b.tooltip_text = "Boss Level • " + villain_name
             else:
@@ -911,8 +912,7 @@ func _level_map_tooltip(number: int) -> String:
     if number < unlocked_level:
         return "Level %d • Completed. Tap to replay this challenge." % number
     if number % 5 == 0:
-        var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
-        return "Level %d • Boss encounter: %s • Current frontier. Tap to challenge!" % [number, villains[int(number / 5 - 1) % villains.size()]]
+        return "Level %d • Boss encounter: %s • Current frontier. Tap to challenge!" % [number, _stage_villain_name(int((number - 1) / 100) + 1)]
     return "Level %d • Your current frontier. Tap to play!" % number
 
 func _style_level_map_button(button: Button, number: int) -> void:
@@ -969,7 +969,7 @@ func _change_map_page(delta: int) -> void:
     _show_map(false)
 
 func _help_rules_text() -> String:
-    return "MOVE & MATCH\n• Tap a Sugar piece, then tap a neighbour to swap—or swipe across the board.\n• Match 3+ identical shapes. Matches clear pieces, gravity drops new Sugar, and cascades can trigger extra matches.\n\nLEVEL GOAL\n• Read the objective at the top: collect any Sugar or the named colour. Finish it before moves reach zero.\n• Stone blockers cannot be swapped or collected directly; clear nearby Sugar to crack them.\n\nSPECIAL SUGAR\n• 4 in a line → STRIPED (row/column blast).\n• 5 in a line → RAINBOW (clears a chosen colour).\n• T/L shape → WRAPPED (area blast).\n• Bigger patterns may create FIRE, LIGHTNING, CRYSTAL BOMB or rare MAGIC STAR.\n• Swap a special piece to activate it; swap two specials together for a combo blast.\n\nBOOSTERS & PROGRESS\n• Shuffle opens at Level 20, Hammer at 50, Rainbow Burst at 100, Crystal Nova at 250.\n• Boosters are limited-use—check your inventory before spending one.\n• Stars and Gold Coins are level rewards; Gems are rarer. Every fifth level features a villain challenge.\n\nNEED A TIP?\n• Tap the ? button during a level for this guide. Sparky's hint highlights a useful swap when you're stuck."
+    return "MOVE & MATCH\n• Tap a Sugar piece, then tap a neighbour to swap—or swipe across the board.\n• Match 3+ identical shapes. Matches clear pieces, gravity drops new Sugar, and cascades can trigger extra matches.\n\nLEVEL GOAL\n• Read the objective at the top: collect any Sugar or the named colour. Finish it before moves reach zero.\n• Stone blockers cannot be swapped or collected directly; clear nearby Sugar to crack them.\n\nSPECIAL SUGAR\n• 4 in a line → STRIPED (row/column blast).\n• 5 in a line → RAINBOW (clears a chosen colour).\n• T/L shape → WRAPPED (area blast).\n• Bigger patterns may create FIRE, LIGHTNING, CRYSTAL BOMB or rare MAGIC STAR.\n• Swap a special piece to activate it; swap two specials together for a combo blast.\n\nBOOSTERS & PROGRESS\n• Shuffle opens at Level 20, Hammer at 50, Rainbow Burst at 100, Crystal Nova at 250.\n• Boosters are limited-use—check your inventory before spending one.\n• Stars and Gold Coins are level rewards; Gems are rarer. Every fifth level features a villain encounter, with a stage guardian theme across each 100-level world.\n\nNEED A TIP?\n• Tap the ? button during a level for this guide. Sparky's hint highlights a useful swap when you're stuck."
 
 func _show_help() -> void:
     var was_in_game := game_active
@@ -1074,6 +1074,10 @@ func _choose_accessory(index: int) -> void:
     _save_progress()
     _show_rewards()
 
+func _stage_villain_name(stage_number: int) -> String:
+    var villains := ["Choco Doom", "Jelly Jinx", "Lord Licorice"]
+    return villains[(maxi(1, stage_number) - 1) % villains.size()]
+
 func _boss_level_button_text(level_number: int) -> String:
     return "👑\n%d" % level_number
 
@@ -1134,7 +1138,7 @@ func _sugar_piece_tooltip(piece: int, special_kind: String = "") -> String:
 
 func _chapter_banner_text(level_number: int) -> String:
     var chapter := maxi(1, int((maxi(1, level_number) - 1) / 100) + 1)
-    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
+    var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy", "Frosted Forest", "Jelly Lagoon", "Starlight Harbor", "Crystal Canyon", "Aurora Heights", "Sugar Blossom Bay", "Celestial Palace"]
     return "SUGAR VALLEY • CHAPTER %d: %s" % [chapter, chapter_names[(chapter - 1) % chapter_names.size()]]
 
 func _moves_pressure_text(remaining_moves: int) -> String:
