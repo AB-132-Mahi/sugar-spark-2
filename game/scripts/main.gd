@@ -80,6 +80,8 @@ var grid: GridContainer
 var board_panel: PanelContainer
 var root_layout: VBoxContainer
 var shared_cell_style: StyleBoxFlat
+var gem_idle_timer: Timer
+var gem_idle_row := 0
 
 func _input(event: InputEvent) -> void:
     if not game_active or resolving_turn:
@@ -172,6 +174,11 @@ func _ready() -> void:
     FONT_HEADING = load("res://game/assets/fonts/Baloo2.ttf") as Font
     FONT_BODY = load("res://game/assets/fonts/Nunito.ttf") as Font
     shared_cell_style = _cell_style()
+    gem_idle_timer = Timer.new()
+    gem_idle_timer.wait_time = 0.82
+    gem_idle_timer.timeout.connect(_animate_gem_idle_wave)
+    add_child(gem_idle_timer)
+    gem_idle_timer.start()
     get_tree().set_quit_on_go_back(false)
     randomize()
     _load_progress()
@@ -1721,6 +1728,24 @@ func _special_combo_forced(a: Vector2i, b: Vector2i) -> Dictionary:
                 if board[i][center.x] >= 0: forced[Vector2i(center.x, i)] = true
     # Other pairs still activate both specials; their normal effects chain together.
     return forced
+
+func _animate_gem_idle_wave() -> void:
+    # Animate one row at a time: the whole board feels gently alive without
+    # creating 81 simultaneous tweens on lower-powered Android phones.
+    if not game_active or cells.size() != SIZE:
+        return
+    var row_index := gem_idle_row % SIZE
+    gem_idle_row = (gem_idle_row + 1) % SIZE
+    for x in range(SIZE):
+        if x >= cells[row_index].size() or board[row_index][x] < 0:
+            continue
+        var gem: Button = cells[row_index][x]
+        if gem.disabled or gem.scale != Vector2.ONE:
+            continue
+        gem.pivot_offset = gem.size / 2.0
+        var idle := create_tween()
+        idle.tween_property(gem, "scale", Vector2(1.045, 1.045), 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+        idle.tween_property(gem, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _animate_selected_cell(point: Vector2i) -> void:
     if point.y < 0 or point.y >= cells.size() or point.x < 0 or point.x >= cells[point.y].size():
