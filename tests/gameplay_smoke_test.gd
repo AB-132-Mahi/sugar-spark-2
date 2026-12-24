@@ -873,14 +873,18 @@ func _initialize() -> void:
     game.music_enabled = true
     game.sfx_enabled = true
 
-    # Boss identity and difficulty modifiers rotate in a predictable three-villain cycle.
+    # Boss identity is fixed for a world and changes at the next 100-level stage.
     var boss_expectations := [
         [5, 0, 0, 0],
-        [10, 1, 3, 0],
-        [15, 2, 0, 15],
+        [10, 0, 0, 0],
+        [15, 0, 0, 0],
         [20, 0, 0, 0],
-        [25, 1, 3, 0],
-        [30, 2, 0, 15]
+        [25, 0, 0, 0],
+        [30, 0, 0, 0],
+        [105, 1, 3, 0],
+        [115, 1, 3, 0],
+        [205, 2, 0, 15],
+        [215, 2, 0, 15]
     ]
     for boss_check in boss_expectations:
         var boss_level := int(boss_check[0])
