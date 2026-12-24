@@ -831,7 +831,7 @@ func _show_map(reset_to_latest: bool = true) -> void:
     layout.add_child(_make_label("✦ SUGAR VALLEY ✦", 34, Color("#FFD86B")))
     var chapter_names := ["Sparkling Meadow", "Crystal Caves", "Moonlit Sugar", "Rainbow Summit", "Golden Galaxy"]
     var chapter_index := int((unlocked_level - 1) / 100) % chapter_names.size()
-    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 19, Color("#A5E8FF"))
+    layout.add_child(_make_label("CHAPTER %d • %s" % [int((unlocked_level - 1) / 100) + 1, chapter_names[chapter_index]], 19, Color("#A5E8FF")))
     var map_progress := ProgressBar.new()
     map_progress.custom_minimum_size = Vector2(0, 14)
     map_progress.min_value = 0
