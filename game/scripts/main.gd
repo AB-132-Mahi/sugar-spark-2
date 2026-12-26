@@ -422,7 +422,9 @@ func _make_label(value: String, size: int = 18, color: Color = Color.WHITE) -> L
     label.text = value
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    label.add_theme_font_override("font", FONT_HEADING if size >= 26 else FONT_BODY)
+    var selected_font: Font = FONT_HEADING if size >= 26 else FONT_BODY
+    if selected_font != null:
+        label.add_theme_font_override("font", selected_font)
     label.add_theme_font_size_override("font_size", size)
     label.add_theme_color_override("font_color", color)
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -435,7 +437,8 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.focus_mode = Control.FOCUS_ALL
     button.custom_minimum_size = Vector2(0, min_height)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.add_theme_font_override("font", FONT_HEADING)
+    if FONT_HEADING != null:
+        button.add_theme_font_override("font", FONT_HEADING)
     button.add_theme_font_size_override("font_size", 18)
 
     # Brighter, more playful jewel palette: menu actions get their own candy-
