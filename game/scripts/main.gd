@@ -437,34 +437,55 @@ func _make_button(value: String, callback: Callable, min_height: float = 52.0) -
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_override("font", FONT_HEADING)
     button.add_theme_font_size_override("font_size", 18)
-    # Raised jewel-like buttons: bright rim, soft drop shadow, clear press state.
+
+    # Brighter, more playful jewel palette: menu actions get their own candy-
+    # inspired colour families while keeping Sugar Spark's readable white text.
+    var accent := Color("#62E8FF")
+    var base_colour := Color("#286BAA")
+    var label_text := value.to_upper()
+    if label_text.contains("PLAY") or label_text.contains("RESUME"):
+        accent = Color("#FFE66D")
+        base_colour = Color("#A95C18")
+    elif label_text.contains("MAP") or label_text.contains("EXPLORE"):
+        accent = Color("#9AF4D0")
+        base_colour = Color("#287C71")
+    elif label_text.contains("REWARD") or label_text.contains("GIFT"):
+        accent = Color("#FFB8EA")
+        base_colour = Color("#9C438D")
+    elif label_text.contains("SPARKY") or label_text.contains("WARDROBE"):
+        accent = Color("#FFD28B")
+        base_colour = Color("#7750A8")
+    elif label_text.contains("HINT") or label_text.contains("BOOST"):
+        accent = Color("#A9F4FF")
+        base_colour = Color("#365EAA")
+
     var normal := StyleBoxFlat.new()
-    normal.bg_color = Color("#3E79B8")
-    normal.set_corner_radius_all(18)
+    normal.bg_color = base_colour
+    normal.set_corner_radius_all(20)
     normal.set_border_width_all(2)
-    normal.border_color = Color("#9DEBFF")
-    normal.shadow_color = Color("#120B2A88")
-    normal.shadow_size = 5
-    normal.shadow_offset = Vector2(0, 3)
+    normal.border_color = accent
+    normal.shadow_color = Color("#10051FCC")
+    normal.shadow_size = 7
+    normal.shadow_offset = Vector2(0, 4)
     var hover := normal.duplicate()
-    hover.bg_color = Color("#5599D8")
-    hover.border_color = Color("#D7FAFF")
+    hover.bg_color = base_colour.lightened(0.18)
+    hover.border_color = Color("#FFFFFF")
+    hover.shadow_size = 10
     var pressed_style := normal.duplicate()
-    pressed_style.bg_color = Color("#27517F")
+    pressed_style.bg_color = base_colour.darkened(0.22)
     pressed_style.shadow_size = 1
     pressed_style.shadow_offset = Vector2(0, 1)
-    pressed_style.border_color = Color("#FFE16A")
+    pressed_style.border_color = Color("#FFF6A8")
     var focus_style := normal.duplicate()
-    focus_style.bg_color = Color("#3E79B8")
     focus_style.set_border_width_all(3)
-    focus_style.border_color = Color("#FFE16A")
+    focus_style.border_color = Color("#FFF6A8")
     button.add_theme_stylebox_override("normal", normal)
     button.add_theme_stylebox_override("hover", hover)
     button.add_theme_stylebox_override("pressed", pressed_style)
     button.add_theme_stylebox_override("focus", focus_style)
-    button.add_theme_color_override("font_color", Color("#FFF8FF"))
-    button.add_theme_color_override("font_hover_color", Color("#FFE16A"))
-    button.add_theme_color_override("font_pressed_color", Color("#FFFFFF"))
+    button.add_theme_color_override("font_color", Color("#FFF9FF"))
+    button.add_theme_color_override("font_hover_color", Color("#FFF6A8"))
+    button.add_theme_color_override("font_pressed_color", Color.WHITE)
     button.pressed.connect(callback)
     return button
 
