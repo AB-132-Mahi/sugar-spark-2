@@ -44,7 +44,7 @@ func _initialize() -> void:
             push_error("Menu buttons must define a visible %s interaction style." % style_name)
             quit(1)
             return
-    if menu_button.get_theme_color("font_color") != Color("#FFF8FF") or menu_button.get_theme_color("font_hover_color") != Color("#FFE16A"):
+    if menu_button.get_theme_color("font_color") != Color("#FFF9FF") or menu_button.get_theme_color("font_hover_color") != Color("#FFF6A8"):
         push_error("Menu button text must remain high contrast and visibly respond to hover.")
         quit(1)
         return
