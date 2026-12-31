@@ -12,7 +12,7 @@ The repository is configured to build an Android debug APK through GitHub Action
 2. Select the latest **Sugar Spark Android APK Build** run.
 3. Download the `SugarSpark-Android-debug` artifact.
 
-The workflow installs the Android SDK and Godot export templates, imports and validates the project, runs headless startup and gameplay-logic smoke tests, verifies portrait display/export settings and the Android package ID, exports the Android APK, and uploads the artifact. See [the release checklist](docs/RELEASE_CHECKLIST.md) before preparing a store submission.
+The workflow installs the Android SDK and Godot export templates, imports and validates the project, runs headless startup and gameplay-logic smoke tests, verifies portrait display/export settings and the Android package ID, exports the Android APK, and uploads the artifact. See [the release checklist](docs/RELEASE_CHECKLIST.md) before preparing a store submission. For the first real-phone pass, use the [Android device test plan](docs/DEVICE_TEST_PLAN.md).
 
 ## Implemented gameplay
 
