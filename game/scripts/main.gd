@@ -906,11 +906,15 @@ func _show_map(reset_to_latest: bool = true) -> void:
                 var villain_name := _stage_villain_name(int((number - 1) / 100) + 1)
                 b.text = _boss_level_button_text(number)
                 b.tooltip_text = "Boss Level • " + villain_name
+            elif map_state == "CLEARED":
+                b.text = "★\n%d" % number
             else:
-                b.text = "✦\n%d" % number
-            b.custom_minimum_size = Vector2(54, 58)
+                b.text = "✧\n%d" % number
+            # Bigger trail nodes with clear star/current-level symbols improve
+            # touch targets and make progress readable on portrait phones.
+            b.custom_minimum_size = Vector2(62, 68)
             b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-            b.add_theme_font_size_override("font_size", 15 if number % 5 == 0 else 17)
+            b.add_theme_font_size_override("font_size", 17 if number % 5 == 0 else 19)
             _style_level_map_button(b, number)
             b.tooltip_text = _level_map_tooltip(number)
             b.pressed.connect(func(): _start_selected_level(number))
