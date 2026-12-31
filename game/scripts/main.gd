@@ -1626,12 +1626,12 @@ func _cell_style() -> StyleBoxFlat:
     # Individual sugar sprites supply their own highlights; this tray adds depth
     # without expensive per-cell shaders or materials on Android.
     var style := StyleBoxFlat.new()
-    style.bg_color = Color("#4C3B82")
-    style.set_corner_radius_all(8)
+    style.bg_color = Color("#35245F")
+    style.set_corner_radius_all(11)
     style.set_border_width_all(2)
-    style.border_color = Color("#A8D9FF")
-    style.shadow_color = Color("#10092188")
-    style.shadow_size = 2
+    style.border_color = Color("#71E9FF")
+    style.shadow_color = Color("#08031FCC")
+    style.shadow_size = 3
     style.shadow_offset = Vector2(0, 2)
     return style
 
