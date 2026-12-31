@@ -783,13 +783,13 @@ func _show_home() -> void:
     var hero := PanelContainer.new()
     hero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     var hero_style := StyleBoxFlat.new()
-    hero_style.bg_color = Color("#542A91")
+    hero_style.bg_color = Color("#6B2FC2")
     hero_style.set_corner_radius_all(28)
     hero_style.set_border_width_all(3)
-    hero_style.border_color = Color("#FF9ED4")
+    hero_style.border_color = Color("#FFE16A")
     hero_style.shadow_color = Color("#08051EAA")
-    hero_style.shadow_size = 12
-    hero_style.shadow_offset = Vector2(0, 5)
+    hero_style.shadow_size = 18
+    hero_style.shadow_offset = Vector2(0, 7)
     hero.add_theme_stylebox_override("panel", hero_style)
     content.add_child(hero)
 
@@ -809,16 +809,16 @@ func _show_home() -> void:
 
     var stats := PanelContainer.new()
     var stats_style := StyleBoxFlat.new()
-    stats_style.bg_color = Color("#173D78")
+    stats_style.bg_color = Color("#214F9A")
     stats_style.set_corner_radius_all(18)
     stats_style.set_border_width_all(2)
-    stats_style.border_color = Color("#65E7F2")
+    stats_style.border_color = Color("#9AF4D0")
     stats.add_theme_stylebox_override("panel", stats_style)
     content.add_child(stats)
     var stats_label := _make_label("🏆 LEVEL %d     🪙 %d     💎 %d     ⭐ %d" % [unlocked_level, coins, gems, stars], 17, Color("#FFF4B8"))
     stats.add_child(stats_label)
 
-    var play_button := _make_button("▶  LET'S PLAY!  •  LEVEL %d" % unlocked_level, _start_level, 66)
+    var play_button := _make_button("▶  LET'S PLAY!  •  LEVEL %d" % unlocked_level, _start_level, 72)
     play_button.add_theme_font_size_override("font_size", 22)
     content.add_child(play_button)
     if session_available:
